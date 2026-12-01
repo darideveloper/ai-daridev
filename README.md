@@ -77,6 +77,10 @@ instruction block. It installs nothing else and never edits MCP or JSON config.
 
 A `git pull` updates everything: skills and commands are symlinks.
 
+`skills/` also ships `pdf-report`, the markdown → PDF standard: one stylesheet, a cover from the
+frontmatter, running furniture and page numbers. It is not part of the flow — no command, no card —
+and the agent invokes it whenever a PDF is asked for; its `SKILL.md` is the contract.
+
 ## Odoo is per session
 
 Declare the project in the repo’s `AGENTS.md`:

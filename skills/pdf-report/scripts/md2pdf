@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# md2pdf — markdown -> PDF con el estándar de marca (brand.css).
+# Uso: md2pdf informe.md [salida.pdf] [args extra para pandoc]
+# Ej:  md2pdf informe.md --toc        (índice automático)
+set -euo pipefail
+
+src="${1:?uso: md2pdf archivo.md [salida.pdf] [args pandoc]}"
+[ -f "$src" ] || { echo "md2pdf: no existe $src" >&2; exit 1; }
+shift || true
+
+# realpath portable: `readlink -f` es GNU y no existe en macOS (BSD)
+resolve() {
+  if [ -n "$(readlink -f "$1" 2>/dev/null)" ]; then readlink -f "$1"
+  else (cd -P "$(dirname "$1")" && printf '%s/%s\n' "$(pwd -P)" "$(basename "$1")")
+  fi
+}
+
+skill="$(cd "$(dirname "$(resolve "$0")")/.." && pwd)"
+src_abs="$(resolve "$src")"
+dir="$(dirname "$src_abs")"
+base="$(basename "$src_abs" .md)"
+
+if [ "${1:-}" != "" ] && [ "${1#--}" = "$1" ]; then
+  out="$1"; shift
+else
+  out="$dir/$base.pdf"
+fi
+
+# El HTML temporal vive junto al .md para que las imágenes relativas resuelvan.
+tmp="$(mktemp "$dir/.md2pdf-XXXXXX.html")"
+trap 'rm -f "$tmp"' EXIT
+
+# Sin frontmatter no se inventa portada: `pagetitle` da título al PDF
+# (metadatos) sin generar el bloque de portada.
+pandoc "$src_abs" \
+  -f markdown+wikilinks_title_after_pipe+mark+task_lists+pipe_tables+footnotes+smart \
+  -t html5 -s \
+  --css "$skill/brand.css" \
+  --lua-filter "$skill/obsidian.lua" \
+  --metadata "lang=es" \
+  --metadata "pagetitle=$base" \
+  --resource-path="$dir:$dir/attachments:$dir/../attachments" \
+  -o "$tmp" "$@"
+
+weasyprint "$tmp" "$out" 2> >(grep -viE 'unknown property|invalid media|user-select' >&2)
+
+echo "$out"
