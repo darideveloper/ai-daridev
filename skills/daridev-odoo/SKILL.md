@@ -89,6 +89,16 @@ match inside `odoo_project`, and the reference is still unclear → `odoo_search
 with `name ilike` on its longest word, `limit 20`; report the project the card came from; 2+ → list
 `#<id> "<name>" · <project>`, never guess.
 
+## Tags
+
+A card carries exactly the resolved `card_tag` plus `card_tag_extra` when the block declares it —
+no other tag, ever. No `card_tag` on an on session → ask once, never guess.
+
+Creation is the only tag write: `tag_ids: [[6, 0, [<ids>]]]` in the split's create call, then a
+re-read of `tag_ids` and a fix plus report on a mismatch. No phase writes `tag_ids` on an update. A
+card found with extra tags is reported in one line, never silently rewritten; normalising one takes
+my explicit request.
+
 ## Moves
 
 A move is one write: `stage_id` + `state` (+ `date_end`) together. The one state-only write is
@@ -215,6 +225,7 @@ while that surface is not deployed.
 | `docs/decisions/NNNN-<slug>.md` | archive, on approval |
 | `1_done`, `docs/records/log.md` | archive |
 | `user_ids` set | plan, pair, review; archive closes agent-only |
+| `tag_ids` | plan's split, create only — exactly `card_tag` + `card_tag_extra`; no phase rewrites it |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the
 only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`.

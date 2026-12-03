@@ -97,6 +97,9 @@ The block supplies the parameters, never the switch. `--odoo` / `--no-odoo`, you
 reference decide the session; `plan` with a one-liner is off without asking. Every phase prints the
 mode first, so it is never a guess. With Odoo off, no cards are written and only the files are.
 
+A card carries exactly `card_tag` plus `card_tag_extra` when declared — no other tag. Tags are
+written once when the card is created; no phase adds or rewrites them later.
+
 Identity is per developer, never in the block: your agent is your MCP account, and `.daridev.local`
 beside `AGENTS.md` (untracked) carries your own uid and name. Every on session prints
 `Identity: agent 17 · you Dari (2, local)` as its second line.

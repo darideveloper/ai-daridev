@@ -56,7 +56,8 @@ the project and its parameters; whether a session writes cards is decided per se
 - A block with no keys (just the two markers) is valid for a files-only repo.
 - `odoo_project` must be the **exact** name in Odoo. Zero or two matches → the skill stops and
   lists the real ones.
-- `card_tag` is the primary tag; `card_tag_extra` adds a second one to every card.
+- `card_tag` is the only tag a card carries; `card_tag_extra` adds a second one when declared. No
+  phase adds another tag, and an update never rewrites `tag_ids`.
 - **Two users, one card.** The agent user is the MCP connection user — one dedicated agent account
   per developer, never shared, because the chatter is the audit trail. **You** are the manual user;
   the card carries you only while the next open step is a `[you]` step. Both identities are

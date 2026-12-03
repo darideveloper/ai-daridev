@@ -41,9 +41,11 @@ One question at a time, recommended answer first. New project → stack only, no
 about the expensive decisions (tenancy, roles, offline/sync, i18n/currency) without designing them.
 Output: `Context` + ≤10 one-line briefs as plain bullets (they are scope, not steps), first one a
 walking skeleton; `Requires: #N` only when a story cannot stand alone. On
-approval (Odoo on) create the cards: backlog stage, `sequence` max+10, primary tag +
-`card_tag_extra`, agent assignee (`[[6, 0, [agent]]]`), `Requires` as `depend_on_ids`, description
-`<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks. Off → print
+approval (Odoo on) create the cards: backlog stage, `sequence` max+10, exactly the resolved
+`card_tag` + `card_tag_extra` as `tag_ids: [[6, 0, [<ids>]]]` (`../daridev-odoo/SKILL.md` §Tags),
+agent assignee (`[[6, 0, [agent]]]`), `Requires` as `depend_on_ids`, description
+`<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks. After the
+batch, re-read each card's `tag_ids` and fix a mismatch before the report. Off → print
 the block. Guards: no self-link, no duplicate, same project, no cycle, never remove a link.
 
 ## Card
