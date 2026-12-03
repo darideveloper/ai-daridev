@@ -26,7 +26,8 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
   line and what unblocks it. Re-read `stage_id`, `state`, `user_ids` and `tag_ids` before the first
   write and before each step's flip; a change since you loaded the card → stop in one line and
   reload it, then move the card to the in-progress column (one write, reported, not asked; skip
-  when it is already there, validated, Cancelled or `1_done`). Checklist = the `Steps` block of the
+  when it is already there, validated, Cancelled or `1_done`). Every card write reconciles
+  `next:you` against the next open step. Checklist = the `Steps` block of the
   description; the subtasks supply only `state`, by `sequence`, and the block's `check:` line is
   what step 1 runs. No `Steps` block → legacy card: read the subtask names and descriptions, and
   say so once.
@@ -65,8 +66,8 @@ A `[you]` step, in any pace:
   ```
 
 The step line is the only checklist item; `what/files/check/then` are its fields, not checks.
-When p5 becomes the next open step, one card write adds `next:you`; the flip that closes it clears
-the tag.
+When p5 becomes the next open step, one card write adds `next:you`; the card write that accompanies
+the flip reconciles the tag against the new next open step.
 
 A check that is a command: run it on "done" and flip on green. Nothing runnable (a decision, an
 approval, a key): observe what the step names — a URL, a value, a file — and capture it; otherwise my

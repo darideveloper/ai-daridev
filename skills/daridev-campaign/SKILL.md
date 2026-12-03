@@ -16,14 +16,15 @@ is the point, so the gate is printed once and then it runs.
 ## 1. Inputs and selection
 
 ```
-/daridev-campaign                          # everything in the in-progress column
+/daridev-campaign                          # list the in-progress column and ask
 /daridev-campaign tags:Shell,Terminals
 /daridev-campaign cards:#14842 "#14850"
 /daridev-campaign fresh                     # ignore the journal
 /daridev-campaign --dry-run cards:#<id>
 ```
 
-- Selection = the cards named in the invocation, in order. None named → list the in-progress column
+- Selection = the cards the invocation names — ids or a tag filter — in order. None named → list
+  the in-progress column
   (`limit`/`offset`, excluding archived, canceled, hidden subtasks, backlog and validated, except a
   parked card whose `[you]` step is now `1_done`) and ask once. Never auto-start a batch.
 - Skip a card whose `user_ids` holds a uid other than this session's, and report it as
@@ -77,18 +78,19 @@ dev-server stop, worktree reset, prune, `branch -d`, `fetch -p` — and nothing 
 
 - move each card to the in-progress column (`stage_id` + `state=01_in_progress`); a card already at
   `03_approved` keeps that state, and one re-entering from the validated column keeps its column;
-- the planner applies each plan generated in pre-flight — description, `Steps`, subtasks — once the
+- the planner applies each plan generated in pre-flight — description, `Steps`, subtasks, the
+  `next:you` tag — once the
   gate is answered; the column move is this gate's, never the plan's; the plan check applies its
   description and subtask updates, including a legacy card's `Steps` backfill;
 - flip steps to `1_done`, attach screenshots to the card and append or re-capture the evidence
-  gallery, create the hidden park step and mirror its line into `Steps`, reconcile `tag_ids` and an
-  empty `user_ids`;
+  gallery, create the hidden park step and mirror its line into `Steps`, reconcile `next:you`
+  against the new next open step and an empty `user_ids`;
 - commit the worktree on the card's branch, push it, fetch, rebase, run the suite, `merge --ff-only`
   into main, `git revert` a landed card, push main;
 - wait for the deploy (100s, then up to four probes of `deploy_url`, ~400s), re-capture each visual
   step on that surface, and run review's probes on it;
 - write the green dot in place at pair's close — green means built, awaiting validation — then let
-  review add `date_end` + the validated move; review's fail is the only `03→02` write, on the card
+  review add the validated move; review's fail is the only `03→02` write, on the card
   and its failing steps, and the park keeps it;
 - archive each green card (`state=1_done`, `date_end` when empty), then commit and push `log.md`;
 - remove the card's worktree after a successful archive.
@@ -133,7 +135,7 @@ parked at archive in the validated column → 5; anything else → 1.
 4. **Review:** a fresh subagent runs `/daridev-review` in campaign mode — it probes the surface and
    never asks; `skip` probes the app root and takes review's not-deployed branch (`surface: local —
    prod unproven`, never a FAIL for a missing deploy) — with the gallery already re-captured unless
-   the run is `skip`; review never captures. Approved → it adds `date_end` + the validated move.
+   the run is `skip`; review never captures. Approved → it adds the validated move.
    Changes requested → the scheduler reverts the landed commit, pushes, waits for the deploy to
    prove the revert is live (`skip` → no wait), then `git reset --hard origin/main` on `feat/<slug>`
    so the next attempt cannot re-merge it; the implementer re-enters with the findings. Three

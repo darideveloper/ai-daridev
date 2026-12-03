@@ -69,8 +69,9 @@ from the root block. The block keeps its tolerance: dashed or bare keys, an opti
 `## Workflow config` heading, keys alone with no prose. Identity is never read from it — it is the
 MCP uid (§Mode).
 
-Resolve the project and tags by exact name; 0 or 2+ → stop and list. No `card_tag` on an on session
-→ ask once, never guess. Resolve stages inside that project (`project.task.type` whose
+Resolve the project by exact name, and each tag by exact name inside it — a tag matches when its
+`project_ids` is empty or contains the project; 0 or 2+ → stop and list. No `card_tag` on an on
+session → ask once, never guess. Resolve stages inside that project (`project.task.type` whose
 `project_ids` contains it). Backlog = lowest `sequence`; sprint = name matches `sprint backlog`;
 in progress = `in progress` (case-insensitive); validated = `odoo_stage_done`. Cards are found by
 `<p><em>daridev: card/<slug></em></p>`; legacy `story/`, `ai-daridev: story/` and `engram: story/`
@@ -89,17 +90,19 @@ plus at most two system tags:
 
 Creation writes `tag_ids: [[6, 0, [<ids>]]]` with `card_tag`, `card_tag_extra` and `agent`, then
 re-reads `tag_ids` and fixes a mismatch before reporting. The write that establishes the next open
-step adds `next:you` when that step is `[you]`; no other tag, and no other tag write on an update. A
-card found with extra tags is reported in one line, never silently rewritten; normalising one takes
-my explicit request.
+step adds `next:you` when that step is `[you]` and clears it otherwise; no other tag, and no other
+tag write on an update. A card found with extra tags is reported in one line, never silently
+rewritten; normalising one takes my explicit request.
 
 ## Moves
 
-A move is one write: `stage_id` + `state` (+ `date_end`) together. The one state-only write is
+A move is one write: `stage_id` + `state` (+ `date_end` only when the state is `1_done`) together.
+The one state-only write is
 `pair`'s close: `state=03_approved`, `stage_id` and `date_end` untouched, when no step is open and I
 said yes (in a campaign, the §2 gate is that yes). It is the green dot in the column the card
 already sits in, never the validated move.
-→ validated = `03_approved` + `date_end` (review) or `1_done` + `date_end` (archive skip-review);
+→ validated = `03_approved` (review) or `1_done` (archive skip-review); `date_end` is stamped when
+the card reaches `1_done`, because Odoo clears it on any other state;
 → an active stage = `01_in_progress`; → backlog = explicit reopen only; → Cancelled = `1_canceled`
 with my approval. Never move a subtask or an archived card. Never enter validated without review
 unless it is archive's skip-review close.
@@ -111,12 +114,12 @@ second one says so in one line.
 ## Assignees
 
 One identity. The card's assignee is the MCP uid, written at creation and when the card has none; a
-card owned by any other uid is left alone and reported as `owned by uid <n>`. A named person resolves
-exactly. Derived, reported, not asked.
+card owned by any other uid keeps that owner and reports it as `owned by uid <n>`. A named person
+resolves exactly. Derived, reported, not asked.
 
 `next:you` mirrors the next open step: lowest `sequence` child not `1_done`/`1_canceled`;
 `02_changes_requested` is open, for its own owner. Set it in the same write that makes a `[you]`
-step next; clear it in the same write that flips or closes it. Re-read `stage_id`, `state`,
+step next; clear it in the write that flips, cancels or closes it. Re-read `stage_id`, `state`,
 `user_ids` and `tag_ids` immediately before a write that touches any of them; a change since the
 load → stop in one line and reload the card.
 
@@ -219,7 +222,7 @@ while that surface is not deployed.
 | `spec.md`, `evidence/`, `docs/records/` | pair |
 | `docs/decisions/NNNN-<slug>.md` | archive, on approval |
 | `1_done`, `docs/records/log.md` | archive |
-| `user_ids` | plan at creation, campaign when empty; never replaces another uid |
+| `user_ids` | creation, or the first write when the card has none; never replaces another uid |
 | `tag_ids` | plan at creation: `card_tag` + `card_tag_extra` + `agent`; `next:you` in the write that changes the next open step |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the

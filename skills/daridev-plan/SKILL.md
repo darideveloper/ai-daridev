@@ -77,12 +77,12 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
    touches — the description top, N subtasks, the stage. The mechanics (the `<pre>`, `sequence`, the
    assignee list) print only on `show writes`. Stop.
 6. Apply. On: one description write carrying the whole brief and `Steps` (preserving the review
-   block, the evidence gallery, the slug line and any legacy tail) + the subtasks in the
+   block, the evidence gallery, the slug line and any legacy tail) and `next:you` — set when p1 is
+   `[you]`, cleared otherwise — + the subtasks in the
    `../daridev-odoo/SKILL.md` §Subtasks shape, each with an empty description, + the move to the
-   sprint column (or in progress when there is no sprint stage; the same move adds `next:you` when
-   p1 is `[you]`) — only from the backlog or sprint column; a card already in progress, validated
-   or complete keeps its stage and the gate says so — re-reading `write_date`, `stage_id`, `state`,
-   `user_ids` and `tag_ids` first. After the subtask batch,
+   sprint column (or in progress when there is no sprint stage) — only from the backlog or sprint
+   column; a card already in progress, validated or complete keeps its stage and the gate says so —
+   re-reading `write_date`, `stage_id`, `state`, `user_ids` and `tag_ids` first. After the subtask batch,
    re-read the children once — count, `parent_id`, `sequence`, `display_in_project` false and the
    `— [owner]` name — and fix a mismatch before the report. A card that already has a `Steps` block
    gets no second subtask set unless I say **refine**: then `Steps` is rewritten and the subtasks
@@ -98,7 +98,7 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
   block built from its subtask names and descriptions, shown in the plan gate, then the one
   description write; leave the legacy subtask text as history. A step a subtask has and `Steps`
   lacks is a finding, and the backfill appends it. Audit, then two gates — the plan, then the
-  writes. Update only the description top and the subtasks. Never move or create a card.
+  writes. Update only the description top, the subtasks and `next:you`. Never move or create a card.
 - **Standalone** (no card): no Odoo, no MCP, no writes to the board or docs. It reads the files the
   plan names and runs the `check:` commands; outside a repo it audits the text only. Never asks
   about Odoo. The two-gate rule does not apply; ask one question at a time while auditing.

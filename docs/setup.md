@@ -58,13 +58,15 @@ the project and its parameters; whether a session writes cards is decided per se
   lists the real ones.
 - `card_tag` is the primary tag; `card_tag_extra` adds a second one when declared. Two system tags
   ride along: `agent` at creation, and `next:you` while the next open step is `[you]` — the only tag
-  a later write may change. No other tag, and no other tag write. Create both tags in every project
-  before the first card; the skill stops if a tag is missing.
+  a later write may change. No other tag, and no other tag write. Create both tags once, with no
+  project (global), before the first card; a tag scoped to another project is ignored, and the skill
+  stops on 0 or 2+ matches.
 - **One user, one card.** The MCP connection account is you: one Odoo account per developer, never
-  shared. The card's assignee is always you; a card owned by another developer is left alone. The
+  shared. The card's assignee is you; a card owned by another developer keeps its owner. The
   assignee is never put in this block.
-- `odoo_stage_done` is the validated column. Review moves an approved card there and stamps
-  `date_end`; `pair`'s close sets the green dot without moving the card; archive closes a green card
+- `odoo_stage_done` is the validated column. Review moves an approved card there; `date_end` is
+  stamped when archive closes the card as `1_done`; `pair`'s close sets the green dot without moving
+  the card; archive closes a green card
   there, or closes a self-verified card you explicitly release (which lands there **without** the
   green dot). It must match exactly one stage inside the project. Archived cards (`1_done`) are
   hidden by the default board filter.
@@ -152,7 +154,7 @@ paste the screenshots into the card’s `Evidence (daridev)` section — the lab
 One account per developer. The old agent accounts are retired; every card is owned by a person.
 
 1. `git pull` in the ai-daridev clone — skills and commands are symlinks, nothing is reinstalled.
-2. Create the `agent` and `next:you` tags in every project the skills use.
+2. Create the `agent` and `next:you` tags once, with no project (global).
 3. Reassign every open card from `<name> Agent` to `<name>`. Archived cards keep their author.
 4. Delete `odoo_assignee_uid`, `odoo_assignee_manual_uid` and `odoo_assignee_manual_name` from every
    committed block.

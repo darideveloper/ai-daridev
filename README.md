@@ -43,8 +43,8 @@ read-only report: no gate, and its block is the last output of every close.
 `Problem` / `Done when` brief and a `Steps` markdown checklist with every owner, check and file, so
 a teammate without MCP can copy it whole; one hidden subtask per step for tracking only, its
 description empty; a screenshot in the card's `Evidence` gallery, attached to the card; one
-`Review` block written by review; the green dot at pair's close, in place; validated column +
-`date_end` on a review pass; `1_done` at archive. `stage_id` and `state` travel in the same write,
+`Review` block written by review; the green dot at pair's close, in place; validated column on a
+review pass; `1_done` and `date_end` at archive. `stage_id` and `state` travel in the same write,
 except pair's close, which writes `state` alone. The assignee is you, set at creation or when the
 card has none; a card owned by another person is never stolen. `next:you` marks the handoff while
 the next open step is `[you]`.
