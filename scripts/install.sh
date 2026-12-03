@@ -194,4 +194,6 @@ say '    "odoo": { "type": "local", "command": ["<path>/mcp.sh"], "disabled": fa
 say "  Claude    claude mcp add --scope user odoo -- <path>/mcp.sh"
 say '  Codex     ~/.codex/config.toml: [mcp_servers.odoo] command = "<path>/mcp.sh"'
 say ""
+say "Create the tags 'agent' and 'next:you' in every project the skills use."
+say ""
 say "Then run: $FORK/scripts/install.sh --check"

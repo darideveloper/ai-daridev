@@ -41,11 +41,11 @@ One question at a time, recommended answer first. New project → stack only, no
 about the expensive decisions (tenancy, roles, offline/sync, i18n/currency) without designing them.
 Output: `Context` + ≤10 one-line briefs as plain bullets (they are scope, not steps), first one a
 walking skeleton; `Requires: #N` only when a story cannot stand alone. On
-approval (Odoo on) create the cards: backlog stage, `sequence` max+10, exactly the resolved
-`card_tag` + `card_tag_extra` as `tag_ids: [[6, 0, [<ids>]]]` (`../daridev-odoo/SKILL.md` §Tags),
-agent assignee (`[[6, 0, [agent]]]`), `Requires` as `depend_on_ids`, description
-`<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks. After the
-batch, re-read each card's `tag_ids` and fix a mismatch before the report. Off → print
+approval (Odoo on) create the cards: backlog stage, `sequence` max+10, the resolved `card_tag`,
+`card_tag_extra` and `agent` tags as `tag_ids: [[6, 0, [<ids>]]]` (`../daridev-odoo/SKILL.md`
+§Tags), assignee `[[6, 0, [<uid>]]]`, `Requires` as `depend_on_ids`, description
+`<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks.
+After the batch, re-read each card's `tag_ids` and fix a mismatch before the report. Off → print
 the block. Guards: no self-link, no duplicate, same project, no cycle, never remove a link.
 
 ## Card
@@ -79,9 +79,10 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
 6. Apply. On: one description write carrying the whole brief and `Steps` (preserving the review
    block, the evidence gallery, the slug line and any legacy tail) + the subtasks in the
    `../daridev-odoo/SKILL.md` §Subtasks shape, each with an empty description, + the move to the
-   sprint column (or in progress when there is no sprint stage) — only from the backlog or sprint
-   column; a card already in progress, validated or complete keeps its stage and the gate says so —
-   re-reading `write_date`, `stage_id`, `state` and `user_ids` first. After the subtask batch,
+   sprint column (or in progress when there is no sprint stage; the same move adds `next:you` when
+   p1 is `[you]`) — only from the backlog or sprint column; a card already in progress, validated
+   or complete keeps its stage and the gate says so — re-reading `write_date`, `stage_id`, `state`,
+   `user_ids` and `tag_ids` first. After the subtask batch,
    re-read the children once — count, `parent_id`, `sequence`, `display_in_project` false and the
    `— [owner]` name — and fix a mismatch before the report. A card that already has a `Steps` block
    gets no second subtask set unless I say **refine**: then `Steps` is rewritten and the subtasks

@@ -40,10 +40,12 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
    line each. Screenshots are not graded; the probe is.
 7. **Gate.** Show the verdict and the exact writes.
    - Pass → flip every step that passed to `1_done` (one update), then one card update
-     (`03_approved`, `date_end`, validated column, assignee set) plus the `Review` block. A step
-     that is not `1_done`/`1_canceled` blocks the green dot: list it instead of approving.
+     (`03_approved`, `date_end`, validated column, `next:you` cleared if present) plus the `Review`
+     block. A step that is not `1_done`/`1_canceled` blocks the green dot: list it instead of
+     approving.
    - Fail → one card update (`state=02_changes_requested` + move to **In Progress** from Backlog,
-     Sprint Backlog, In Progress or Sprint Complete); stop from a later stage. Then the `Review`
+     Sprint Backlog, In Progress or Sprint Complete; `next:you` kept consistent with the new next
+     open step); stop from a later stage. Then the `Review`
      block, the failing steps to `02_changes_requested`, and missing work appended to `Steps` **and**
      created as new subtasks with `state=02_changes_requested` (yellow).
 8. Apply, then print the verdict and the checklist states: `- ☑ pN "<step>" — [agent|you]` for a

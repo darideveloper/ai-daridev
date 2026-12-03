@@ -54,7 +54,7 @@ and `next` names the step. The archive gate was missed once; the block reports i
 
 ## Read
 
-One card read: `name, stage_id, state, user_ids, date_end, write_date, description, child_ids`.
+One card read: `name, stage_id, state, date_end, write_date, description, child_ids`.
 Then, read-only: `git status --porcelain`, `git log @{u}..HEAD`, `git cherry <default> <branch>` and
 `git worktree list`, one GET on `deploy_url`, and the memory under the root. Read git where the
 card's branch lives — the worktree when there is one — and the memory from the canonical checkout.

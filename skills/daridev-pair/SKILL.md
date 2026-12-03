@@ -23,14 +23,13 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
 - Worktree: in the canonical checkout, ask `Worktree or current branch? [worktree]` before p1 and
   follow the `AGENTS.md` worktree block — it owns when to ask and what follows.
 - On: read `depend_on_ids` first. A blocker not `1_done` outside Cancelled stops the run with one
-  line and what unblocks it. Re-read `stage_id`, `state` and `user_ids` before the first write and
-  before each step's flip; a change since you loaded the card → stop in one line and reload it. Then
-  move the card to the in-progress column (one write, reported, not asked; skip when already there,
-  in the validated
-  column, Cancelled or `1_done`). Checklist = the
-  `Steps` block of the description; the subtasks supply only `state`, by `sequence`, and the block's
-  `check:` line is what step 1 runs. No `Steps` block → legacy card: read the subtask names and
-  descriptions, and say so once.
+  line and what unblocks it. Re-read `stage_id`, `state`, `user_ids` and `tag_ids` before the first
+  write and before each step's flip; a change since you loaded the card → stop in one line and
+  reload it, then move the card to the in-progress column (one write, reported, not asked; skip
+  when it is already there, validated, Cancelled or `1_done`). Checklist = the `Steps` block of the
+  description; the subtasks supply only `state`, by `sequence`, and the block's `check:` line is
+  what step 1 runs. No `Steps` block → legacy card: read the subtask names and descriptions, and
+  say so once.
 - Off: the checklist is the approved steps in the conversation.
 
 ## Pace
@@ -66,6 +65,8 @@ A `[you]` step, in any pace:
   ```
 
 The step line is the only checklist item; `what/files/check/then` are its fields, not checks.
+When p5 becomes the next open step, one card write adds `next:you`; the flip that closes it clears
+the tag.
 
 A check that is a command: run it on "done" and flip on green. Nothing runnable (a decision, an
 approval, a key): observe what the step names — a URL, a value, a file — and capture it; otherwise my
@@ -109,7 +110,8 @@ missing or wrong check is a plan change — stop and ask.
 - List open steps as `- ☐ pN "<step>" — [agent|you]`; a flipped one prints `- ☑`, a dropped one
   stays `- ☐` with `(dropped)`, never deleted (`1_canceled`).
 - **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
-  untouched, no `date_end` — green in the column it already sits in, never the validated column.
+  untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
+  never the validated column.
   Skip an archived, cancelled, validated or already-green card. It is not a review pass: only the
   `Review` block proves that.
 - Propose one sentence for `docs/records/spec.md` under `## <domain>` when behaviour changed; on

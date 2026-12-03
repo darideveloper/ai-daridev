@@ -22,10 +22,9 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `docs/ai-daridev/`) and the related ADRs (`rg docs/decisions/ 2>/dev/null`, or the legacy
    `docs/ai-daridev/decisions.md`, read-only).
 2. **Gate.** Every step must be `1_done`/`1_canceled`. Then:
-   - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, agent-only
-     assignees;
+   - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
    - card in an active column, all steps closed, and I say **skip review** → one write:
-     `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, agent-only assignees. **No green dot.**
+     `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
      Skip review only when the Done-when were probed on the accepted surface. A card proven only
      locally goes through review, which greens it and records `surface: local — prod unproven`.
 

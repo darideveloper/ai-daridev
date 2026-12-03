@@ -45,8 +45,9 @@ a teammate without MCP can copy it whole; one hidden subtask per step for tracki
 description empty; a screenshot in the card's `Evidence` gallery, attached to the card; one
 `Review` block written by review; the green dot at pair's close, in place; validated column +
 `date_end` on a review pass; `1_done` at archive. `stage_id` and `state` travel in the same write,
-except pair's close, which writes `state` alone. Assignees are replaced each write — the agent, plus
-you while the next open step is `[you]` — and whoever it dropped is named.
+except pair's close, which writes `state` alone. The assignee is you, set at creation or when the
+card has none; a card owned by another person is never stolen. `next:you` marks the handoff while
+the next open step is `[you]`.
 Archived cards are hidden by the default board filter.
 
 **In the repo:** `docs/records/spec.md` (one sentence per behaviour), `docs/records/log.md`
@@ -93,12 +94,12 @@ The block supplies the parameters, never the switch. `--odoo` / `--no-odoo`, you
 reference decide the session; `plan` with a one-liner is off without asking. Every phase prints the
 mode first, so it is never a guess. With Odoo off, no cards are written and only the files are.
 
-A card carries exactly `card_tag` plus `card_tag_extra` when declared — no other tag. Tags are
-written once when the card is created; no phase adds or rewrites them later.
+A card carries `card_tag` plus `card_tag_extra` when declared, plus at most two system tags: `agent`
+at creation and `next:you` while the next open step is `[you]`. `next:you` is the only tag a later
+write may change. No other tag is added or rewritten.
 
-Identity is per developer, never in the block: your agent is your MCP account, and `.daridev.local`
-beside `AGENTS.md` (untracked) carries your own uid and name. Every on session prints
-`Identity: agent 17 · you Dari (2, local)` as its second line.
+There is one Odoo identity per developer: you are the MCP account. Every on session prints
+`Identity: <username> (uid <n>)` as its second line.
 
 ## Principles
 

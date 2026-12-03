@@ -56,24 +56,13 @@ the project and its parameters; whether a session writes cards is decided per se
 - A block with no keys (just the two markers) is valid for a files-only repo.
 - `odoo_project` must be the **exact** name in Odoo. Zero or two matches → the skill stops and
   lists the real ones.
-- `card_tag` is the only tag a card carries; `card_tag_extra` adds a second one when declared. No
-  phase adds another tag, and an update never rewrites `tag_ids`.
-- **Two users, one card.** The agent user is the MCP connection user — one dedicated agent account
-  per developer, never shared, because the chatter is the audit trail. **You** are the manual user;
-  the card carries you only while the next open step is a `[you]` step. Both identities are
-  per-machine: never put them in this block.
-- **`.daridev.local`, per developer.** Beside this `AGENTS.md`, untracked:
-
-  ```md
-  - odoo_assignee_manual_uid: 2
-  - odoo_assignee_manual_name: Dari
-  ```
-
-  Same `key: value` lines, no markers; only these two plus `deploy_url` and `deploy_expect` are read
-  from it, and it wins over the block. Run `git check-ignore .daridev.local` first; no output → add
-  the name to `.gitignore` and commit that line. A missing file is not an error: the skill asks once.
-  The block is read where the session is (it commits with the branch); the local file is read from
-  the canonical checkout, so a worktree keeps it.
+- `card_tag` is the primary tag; `card_tag_extra` adds a second one when declared. Two system tags
+  ride along: `agent` at creation, and `next:you` while the next open step is `[you]` — the only tag
+  a later write may change. No other tag, and no other tag write. Create both tags in every project
+  before the first card; the skill stops if a tag is missing.
+- **One user, one card.** The MCP connection account is you: one Odoo account per developer, never
+  shared. The card's assignee is always you; a card owned by another developer is left alone. The
+  assignee is never put in this block.
 - `odoo_stage_done` is the validated column. Review moves an approved card there and stamps
   `date_end`; `pair`'s close sets the green dot without moving the card; archive closes a green card
   there, or closes a self-verified card you explicitly release (which lands there **without** the
@@ -121,7 +110,7 @@ Register it:
 
 Verify by calling a read tool in a **new session**, not by listing servers.
 
-The agent’s Odoo allowlist must include `ir.attachment` (read/create only, scoped to
+The MCP account’s Odoo allowlist must include `ir.attachment` (read/create only, scoped to
 `project.task` attachments) so pair can attach the step screenshot. Attachments are created on the
 **card**, and `Evidence (daridev)` renders them by `/web/image/{id}`.
 
@@ -148,9 +137,8 @@ dependencies.
 
 1. Clone the installer repo and run `./scripts/install.sh`.
 2. Clone the project. Its `AGENTS.md` block is committed, so the project config is already there.
-3. With Odoo: your own agent account in your own `~/.config/odoo-mcp.env` (§Odoo MCP) — one account
-   per developer, never a shared one — and a `.daridev.local` with your own uid and name (§Repo
-   block). Nothing else to configure.
+3. With Odoo: your own Odoo account in your own `~/.config/odoo-mcp.env` (§Odoo MCP) — one account
+   per developer, never shared. Nothing else to configure.
 4. No Engram, no preflight. Open the agent in the repo and use a command.
 
 Without Odoo credentials the skills print the manual checklist and still write the files; captures
@@ -159,25 +147,22 @@ directly; without MCP, they paste the card text and the skill works on that. Wit
 paste the screenshots into the card’s `Evidence (daridev)` section — the label is printed by
 `pair` — or send the files to the reviewer if they cannot edit the card.
 
-## Upgrading a repo that already uses the skills
+## Upgrading to one Odoo identity
 
-`odoo_assignee_uid` is retired: the agent is always the MCP connection user. A block that still
-carries it is read with the key ignored; remove it, because it pins every other developer's agent to
-one account.
+One account per developer. The old agent accounts are retired; every card is owned by a person.
 
 1. `git pull` in the ai-daridev clone — skills and commands are symlinks, nothing is reinstalled.
-2. Delete `odoo_assignee_uid` from the block.
-3. `git check-ignore .daridev.local`; no output → add `.daridev.local` to `.gitignore` and commit
-   that line.
-4. Each developer creates `.daridev.local` with their own uid and name.
-5. Delete `odoo_assignee_manual_uid` from the block once **your own** file exists there. The other
-   developer's file can come later: without it their session asks once instead of being assigned
-   someone else, which is the failure you want.
-6. The first write after the upgrade replaces the card's assignees and names whoever it dropped — a
-   person added by hand in Odoo is removed, deliberately. Existing subtask assignees stay where they
-   are and are never rewritten.
+2. Create the `agent` and `next:you` tags in every project the skills use.
+3. Reassign every open card from `<name> Agent` to `<name>`. Archived cards keep their author.
+4. Delete `odoo_assignee_uid`, `odoo_assignee_manual_uid` and `odoo_assignee_manual_name` from every
+   committed block.
+5. Delete the untracked `.daridev.local` on each machine; `.gitignore` may keep the name.
+6. Point `~/.config/odoo-mcp.env` at your own login.
+7. Deactivate the agent users in Odoo — never delete them, the chatter keeps their authorship.
+8. The first write after the upgrade fills an empty assignee; a card owned by another person is
+   reported, never stolen.
 
-A solo repo can stop after step 2: with no local file the block is read exactly as it was.
+A solo repo skips step 3 when it has no agent account.
 
 ## Existing repos
 
@@ -204,7 +189,7 @@ A solo repo can stop after step 2: with no local file the block is read exactly 
 | Two command sets after upgrading | re-run `./scripts/install.sh`; it removes `ai-daridev-*` links |
 | The agent says the Odoo project has 0 or 2 matches | make `odoo_project` match exactly one project |
 | No cards are created | the session is off — say `--odoo`; or the block has no `odoo_project`, or MCP is not registered |
-| A card assigns the wrong person | the block still carries `odoo_assignee_manual_uid`, or `.daridev.local` is stale — the `Identity:` line names the source that won |
+| A card assigns the wrong person | it is owned by another uid — the skill reports it and never steals; reassign it by hand |
 | No `Identity:` line | Odoo is off, or the server exposes no uid — the skill asks once |
 | Evidence is not on the step | the session was chat-only, or the upload failed; the file is under `docs/records/evidence/`, and a no-MCP teammate pastes it into the card gallery |
 | `docs/records/evidence/` shows in `git status` | commit its `.gitignore` (`*` and `!.gitignore`); the images stay untracked |

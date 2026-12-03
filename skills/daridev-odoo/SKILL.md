@@ -44,12 +44,8 @@ and `evidence/.gitignore` (`*`, `!.gitignore`); `archive` creates `log.md` with 
 - `--no-odoo` beats a card: off, and the card is ignored in one line.
 - First line of every phase: `Odoo: on · <project> · card #<id> "<name>"` or `Odoo: off · chat-only`.
 - Second line of every on session, before any other output:
-  `Identity: agent <uid> · you <name> (<uid>, <source>)` — `source` is `local` when the local file
-  sets the uid and `block` otherwise, never inferred from which value differs; the name is read from
-  either file, and the label follows the uid. `you` is omitted when there is no manual uid, and its
-  name may be omitted (`you 2 (local)`). The uid alone prints on this line and in an assignee
-  report, nowhere else. The agent uid is `odoo_connection_info`'s `uid`; no such tool → ask once,
-  never guess, and with MCP unavailable the line is omitted.
+  `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once,
+  never guess; with MCP unavailable the line is omitted.
 - On with no `odoo_project` → ask for the exact project and offer the block line.
 - MCP unavailable → print what it would write, continue in chat, never guess an id.
 
@@ -68,34 +64,32 @@ cannot get.
 
 ## Config
 
-Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `odoo_assignee_manual_uid`,
-`odoo_assignee_manual_name`, `deploy_url`, `deploy_expect` from the root block, with the
-per-developer override below.
+Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`
+from the root block. The block keeps its tolerance: dashed or bare keys, an optional
+`## Workflow config` heading, keys alone with no prose. Identity is never read from it — it is the
+MCP uid (§Mode).
 
-A `.daridev.local` file beside that `AGENTS.md` is the per-developer layer: the same `key: value`
-lines (the leading `-` is optional), never committed, and it may set only `odoo_assignee_manual_uid`,
-`odoo_assignee_manual_name`, `deploy_url`, `deploy_expect` — anything else in it is ignored. Read the
-block where the session is (it commits with the branch), then the local file from the canonical
-checkout (`git worktree list --porcelain | sed -n '1s/^worktree //p'`, same directory), then ask
-once. The block keeps its tolerance: dashed or bare keys, an optional `## Workflow config` heading,
-keys alone with no prose. Agent identity is never read from either — it is the MCP uid (§Mode).
-
-Resolve the project and tags by exact name; 0 or 2+ → stop and list. Resolve stages inside that
-project (`project.task.type` whose `project_ids` contains it). Backlog = lowest `sequence`;
-sprint = name matches `sprint backlog`; in progress = `in progress` (case-insensitive);
-validated = `odoo_stage_done`. Cards are found by `<p><em>daridev: card/<slug></em></p>`; legacy
-`story/`, `ai-daridev: story/` and `engram: story/` are accepted on read. No `#id`, no slug, no
-match inside `odoo_project`, and the reference is still unclear → `odoo_search_read project.task`
-with `name ilike` on its longest word, `limit 20`; report the project the card came from; 2+ → list
-`#<id> "<name>" · <project>`, never guess.
+Resolve the project and tags by exact name; 0 or 2+ → stop and list. No `card_tag` on an on session
+→ ask once, never guess. Resolve stages inside that project (`project.task.type` whose
+`project_ids` contains it). Backlog = lowest `sequence`; sprint = name matches `sprint backlog`;
+in progress = `in progress` (case-insensitive); validated = `odoo_stage_done`. Cards are found by
+`<p><em>daridev: card/<slug></em></p>`; legacy `story/`, `ai-daridev: story/` and `engram: story/`
+are accepted on read. No `#id`, no slug, no match inside `odoo_project`, and the reference is still
+unclear → `odoo_search_read project.task` with `name ilike` on its longest word, `limit 20`; report
+the project the card came from; 2+ → list `#<id> "<name>" · <project>`, never guess.
 
 ## Tags
 
-A card carries exactly the resolved `card_tag` plus `card_tag_extra` when the block declares it —
-no other tag, ever. No `card_tag` on an on session → ask once, never guess.
+A card carries exactly the resolved `card_tag` plus `card_tag_extra` when the block declares it,
+plus at most two system tags:
 
-Creation is the only tag write: `tag_ids: [[6, 0, [<ids>]]]` in the split's create call, then a
-re-read of `tag_ids` and a fix plus report on a mismatch. No phase writes `tag_ids` on an update. A
+- `agent` — added at creation by plan, never removed.
+- `next:you` — present exactly while the next open step is `[you]`; the only tag a later write may
+  change, and only in the same call as the write that changes the next open step.
+
+Creation writes `tag_ids: [[6, 0, [<ids>]]]` with `card_tag`, `card_tag_extra` and `agent`, then
+re-reads `tag_ids` and fixes a mismatch before reporting. The write that establishes the next open
+step adds `next:you` when that step is `[you]`; no other tag, and no other tag write on an update. A
 card found with extra tags is reported in one line, never silently rewritten; normalising one takes
 my explicit request.
 
@@ -116,14 +110,15 @@ second one says so in one line.
 
 ## Assignees
 
-The card carries exactly two identities: the agent (the MCP uid) and the manual user, the second only
-while the next open step is `[you]`. Next open = lowest `sequence` child not `1_done`/`1_canceled`;
-`02_changes_requested` is open, for its own owner. Every assignee write replaces the set —
-`[[6, 0, [agent, manual]]]`, or `[[6, 0, [agent]]]` — and reports what it dropped: a name and a uid
-when the read returns them, `uid <n>` when the server returns ids only. Read `user_ids` with the
-card. Re-read `stage_id`, `state` and `user_ids` immediately before the write; any change since the
-load → stop in one line and reload the card. Derived, reported, not asked. No manual uid → no
-handoff; ask once and offer the two `.daridev.local` lines. A named person resolves exactly.
+One identity. The card's assignee is the MCP uid, written at creation and when the card has none; a
+card owned by any other uid is left alone and reported as `owned by uid <n>`. A named person resolves
+exactly. Derived, reported, not asked.
+
+`next:you` mirrors the next open step: lowest `sequence` child not `1_done`/`1_canceled`;
+`02_changes_requested` is open, for its own owner. Set it in the same write that makes a `[you]`
+step next; clear it in the same write that flips or closes it. Re-read `stage_id`, `state`,
+`user_ids` and `tag_ids` immediately before a write that touches any of them; a change since the
+load → stop in one line and reload the card.
 
 ## Description — four zones
 
@@ -224,8 +219,8 @@ while that surface is not deployed.
 | `spec.md`, `evidence/`, `docs/records/` | pair |
 | `docs/decisions/NNNN-<slug>.md` | archive, on approval |
 | `1_done`, `docs/records/log.md` | archive |
-| `user_ids` set | plan, pair, review; archive closes agent-only |
-| `tag_ids` | plan's split, create only — exactly `card_tag` + `card_tag_extra`; no phase rewrites it |
+| `user_ids` | plan at creation, campaign when empty; never replaces another uid |
+| `tag_ids` | plan at creation: `card_tag` + `card_tag_extra` + `agent`; `next:you` in the write that changes the next open step |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the
 only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`.
