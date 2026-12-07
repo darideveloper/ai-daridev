@@ -81,40 +81,185 @@ the project and its parameters; whether a session writes cards is decided per se
 
 ## Odoo MCP
 
-The agent talks to Odoo through an MCP server. Any server that exposes `project.task` works. Keep
-credentials in one 600 file and register a wrapper, so nothing secret lives in an agent config:
+The agent talks to Odoo through an MCP server. Any server that exposes `project.task` works; this
+guide uses [`oconsole/odoo-mcp-server`](https://github.com/oconsole/odoo-mcp-server) (PyPI package
+`odoo-simple-mcp`), the one the skills are tested against. It auto-detects the instance: classic
+JSON-RPC on Odoo 17–18, the JSON-2 API on 19+, falling back to JSON-RPC when JSON-2 is unavailable.
+
+### 1. uv
+
+`uv` runs the server and provisions Python, so nothing else is needed.
 
 ```bash
-# ~/.config/odoo-mcp.env   (chmod 600)
-ODOO_URL=https://odoo.example.com
-ODOO_DB=odoo_db
-ODOO_USER=...
-ODOO_PASSWORD=...
+curl -LsSf https://astral.sh/uv/install.sh | sh     # Linux/macOS → ~/.local/bin
+uv --version
 ```
+
+Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`, or
+`winget install --id=astral-sh.uv -e` (binary in `%USERPROFILE%\.local\bin`, which must be on `PATH`).
+
+### 2. The server — pick one path and stick to it
+
+**Clone** — code from `main`. The clone is not idempotent: a re-run is a pull, not a second clone.
+
+```bash
+git clone https://github.com/oconsole/odoo-mcp-server ~/tools/odoo-mcp-server
+```
+
+**Package** — no clone; `uv` resolves the published wheel on every start.
+
+```bash
+uv tool run --from odoo-simple-mcp odoo-mcp-server
+uvx --from odoo-simple-mcp odoo-mcp-server   # the same command, short form
+```
+
+Do not pin `@0.1.1`: the repo's `pyproject.toml` carries that version, but PyPI's latest release is
+`0.1.0`, so the pin cannot resolve. The script in the clone and the published wheel are the same
+file, so both paths give the same server. Never combine them — the command you register has to match
+the path you installed.
+
+### 3. Credentials in one 600 file
+
+```bash
+# ~/.config/odoo-mcp.env   → chmod 600
+ODOO_URL=https://odoo.example.com
+ODOO_DB=your-database
+ODOO_USER=your-login@example.com
+ODOO_PASSWORD=           # your password, or an Odoo API key (API keys work over RPC on 17–18)
+```
+
+`ODOO_READONLY=true` makes the server read-only: `create`, `update`, `delete` and `execute` refuse
+every call. Use it on browse-only machines.
+
+A wrapper is the only place that knows where the server and its credentials live, so no agent config
+holds a secret and a GUI-launched agent still works.
 
 ```bash
 #!/usr/bin/env bash
+# ~/tools/odoo-mcp-server/mcp.sh   → chmod 755
 set -eu
-set -a; . "$HOME/.config/odoo-mcp.env"; set +a
-exec <your-odoo-mcp-command> "$@"
+
+ENVF="${ODOO_MCP_ENV:-$HOME/.config/odoo-mcp.env}"
+[ -f "$ENVF" ] || { echo "missing $ENVF" >&2; exit 1; }
+
+UV_BIN="${UV_BIN:-$HOME/.local/bin/uv}"
+[ -x "$UV_BIN" ] || UV_BIN="$(command -v uv || true)"
+[ -n "$UV_BIN" ] || { echo "uv not found (set UV_BIN)" >&2; exit 1; }
+
+set -a
+. "$ENVF"
+set +a
+
+exec "$UV_BIN" run --python 3.12 --script "$HOME/tools/odoo-mcp-server/odoo_mcp_server.py"
 ```
 
-Register it:
+On the package path, the last line becomes
+`exec "$UV_BIN" tool run --from odoo-simple-mcp odoo-mcp-server`.
 
-- **OpenCode** — `~/.config/opencode/opencode.json`, under `mcp.servers`:
-  `"odoo": { "type": "local", "command": ["<path>/mcp.sh"], "disabled": false }`.
-  Inside Code Mode the tools are `tools.odoo.odoo_search_read` (there is no `odoo_search`),
-  `odoo_search_count`, `odoo_get_fields`, `odoo_create`, `odoo_update`, `odoo_delete`. Servers
-  name these differently, so verify before the first call.
-- **Claude Code** — `claude mcp add --scope user odoo -- <path>/mcp.sh`.
-- **Codex** — `~/.codex/config.toml`: `[mcp_servers.odoo]` with `command = "<path>/mcp.sh"`.
-- **Gemini, Continue, Windsurf, Kiro, Devin** — register the same command in their MCP settings.
+**Odoo side, once per developer.** Use your own account — one per developer, never a shared login.
+Preferences → Account Security → New API Key; use the key as `ODOO_PASSWORD`. Keep **Project /
+Administrator** and **Timesheets**. **Technical Features** is needed only by the metadata tools
+(`odoo_model_info`, `odoo_get_view`, `odoo_modify_action`); core project/task work does not need it.
 
-Verify by calling a read tool in a **new session**, not by listing servers.
+### 4. Register the wrapper
 
-The MCP account’s Odoo allowlist must include `ir.attachment` (read/create only, scoped to
-`project.task` attachments) so pair can attach the step screenshot. Attachments are created on the
-**card**, and `Evidence (daridev)` renders them by `/web/image/{id}`.
+Four clients are covered. Every one needs the **absolute** path: clients spawn the command from the
+project directory, so a relative path breaks.
+
+**OpenCode** — `~/.config/opencode/opencode.json`, under `mcp.servers`:
+
+```json
+"odoo": { "type": "local", "command": ["/absolute/path/mcp.sh"], "disabled": false }
+```
+
+V2 groups servers under `mcp.servers` and inverts the old `enabled` into `disabled`. An `"enabled"`
+key inside a `mcp.servers` entry is silently ignored — no error, no warning, and the server stays
+enabled. Permissions are an array of rules, evaluated in order with the last match winning and `ask`
+as the default:
+
+```json
+"permissions": [
+  { "action": "odoo_odoo_create", "resource": "*", "effect": "allow" },
+  { "action": "odoo_odoo_delete", "resource": "*", "effect": "ask" }
+]
+```
+
+**Claude Code** — `claude mcp add --scope user odoo -- /absolute/path/mcp.sh`. The `--` keeps the
+server's own flags out of Claude's parser; stdio is the default transport, so no `type` is needed.
+
+**Codex** — `codex mcp add odoo -- /absolute/path/mcp.sh`, which writes `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.odoo]
+command = "/absolute/path/mcp.sh"
+```
+
+**Gemini** — `gemini mcp add -s user odoo /absolute/path/mcp.sh`. The scope matters: the default is
+`project`, which registers the server for one repository only. It writes `~/.gemini/settings.json`:
+
+```json
+"mcpServers": { "odoo": { "command": "/absolute/path/mcp.sh" } }
+```
+
+### 5. Verify
+
+Call a read tool in a **new session**: `odoo_connection_info` (URL, database, user, version, uid),
+then a small `odoo_search_count` on `project.task`. Do not gate on `opencode mcp list`: it reports
+the MCP runtime of the current directory, not the configuration. A cold directory prints
+"No MCP servers configured" while the servers work, a standalone/private server always prints it,
+and the exit code is `0` either way.
+
+### 6. What the server exposes
+
+Fifteen tools: `odoo_search_read`, `odoo_search_count`, `odoo_export`, `odoo_create`, `odoo_update`,
+`odoo_delete`, `odoo_execute`, `odoo_list_models`, `odoo_get_fields`, `odoo_doctor`,
+`odoo_model_info`, `odoo_set_default`, `odoo_get_view`, `odoo_modify_action`,
+`odoo_connection_info`. There is no `odoo_search` — reads go through `odoo_search_read`.
+
+Clients prefix the tools with the server name, hence `odoo_odoo_create`; a permission rule matches
+that full name. Pass `limit`/`offset` to `odoo_search_read` on large tables — `project.task` can hold
+tens of thousands of rows.
+
+### 7. Windows
+
+Three routes, in order of support.
+
+1. **WSL (recommended).** Run the agent inside WSL and follow §1–§5 verbatim: bash, `~/.local/bin`,
+   the wrapper and `~/.config/odoo-mcp.env` all behave as on Linux, and Odoo is reached over the
+   network.
+2. **Native, no wrapper.** Native Windows cannot execute a bash script, so put the four variables in
+   the agent's own MCP entry — `environment` on OpenCode, `env` on the others — and register
+   `["uv", "run", "--python", "3.12", "--script", "C:/Users/<you>/tools/odoo-mcp-server/odoo_mcp_server.py"]`.
+   Use forward slashes. This works, but the credentials then live in the config; that is the reason
+   route 1 exists.
+3. **Native with a PowerShell equivalent** of the wrapper (untested here):
+
+   ```powershell
+   # ~/tools/odoo-mcp-server/mcp.ps1
+   $ErrorActionPreference = 'Stop'
+   $envf = if ($env:ODOO_MCP_ENV) { $env:ODOO_MCP_ENV } else { "$HOME\.config\odoo-mcp.env" }
+   if (-not (Test-Path $envf)) { Write-Error "missing $envf"; exit 1 }
+   Get-Content $envf | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
+     $k, $v = $_ -split '=', 2
+     Set-Item -Path "env:$($k.Trim())" -Value $v.Trim()
+   }
+   & uv run --python 3.12 --script "$HOME/tools/odoo-mcp-server/odoo_mcp_server.py"
+   ```
+
+   Register the command as
+   `["powershell.exe", "-NoProfile", "-File", "C:/Users/<you>/tools/odoo-mcp-server/mcp.ps1"]`.
+
+### 8. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `MCP error -32000: Connection closed` | the `ODOO_*` variables were not visible to the process. Run the wrapper by hand with closed stdin: it prints `Set ODOO_URL, ODOO_DB, and ODOO_USER environment variables.` and `Also set ODOO_PASSWORD (v17-18) or ODOO_API_KEY (v19+).` on stderr and exits `1` before the server starts. |
+| First start takes 1–2 minutes | uv is downloading Python and `fastmcp`/`httpx`; later starts are cached. |
+| `odoo_model_info`, `odoo_get_view`, `odoo_modify_action` fail | the Odoo user lacks **Technical Features**, which those tools need (`ir.model`, `ir.ui.view`, `ir.actions`). Core project/task CRUD works without it. |
+| Auth fails after rotating a password or API key | update `~/.config/odoo-mcp.env` on every machine and restart the agent. |
+| `git clone` says the destination already exists | the clone is not idempotent: `git -C ~/tools/odoo-mcp-server pull` instead. |
+| Reads work, every write is refused | `ODOO_READONLY=true` is set. |
+
 
 ## Permissions
 
@@ -133,7 +278,8 @@ bulk-update.
 
 Use WSL and run `./scripts/install.sh`. Without WSL, copy `skills/*` into your agent’s skills
 directory and `commands/*.md` into `~/.config/opencode/commands` by hand; the skills have no
-dependencies.
+dependencies. The Odoo MCP wrapper is bash, so native Windows needs one of the routes in
+[§Odoo MCP → Windows](#7-windows).
 
 ## Teammates
 
