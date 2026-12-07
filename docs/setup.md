@@ -85,6 +85,7 @@ The agent talks to Odoo through an MCP server. Any server that exposes `project.
 guide uses [`oconsole/odoo-mcp-server`](https://github.com/oconsole/odoo-mcp-server) (PyPI package
 `odoo-simple-mcp`), the one the skills are tested against. It auto-detects the instance: classic
 JSON-RPC on Odoo 17–18, the JSON-2 API on 19+, falling back to JSON-RPC when JSON-2 is unavailable.
+This guide is tested on **Odoo 17–18**; the 19+ path is implemented but untested here.
 
 ### 1. uv
 
@@ -97,6 +98,9 @@ uv --version
 
 Windows: `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`, or
 `winget install --id=astral-sh.uv -e` (binary in `%USERPROFILE%\.local\bin`, which must be on `PATH`).
+
+macOS needs nothing else: the same `curl` line installs uv, and the bash wrapper runs under the
+system bash.
 
 ### 2. The server — pick one path and stick to it
 
@@ -122,10 +126,12 @@ the path you installed.
 
 ```bash
 # ~/.config/odoo-mcp.env   → chmod 600
+# ODOO_PASSWORD: your password, or an Odoo API key (keys work over RPC on 17–18).
+# Keep comments on their own line — a trailing "# …" becomes part of the value.
 ODOO_URL=https://odoo.example.com
 ODOO_DB=your-database
 ODOO_USER=your-login@example.com
-ODOO_PASSWORD=           # your password, or an Odoo API key (API keys work over RPC on 17–18)
+ODOO_PASSWORD=
 ```
 
 `ODOO_READONLY=true` makes the server read-only: `create`, `update`, `delete` and `execute` refuse
@@ -163,7 +169,7 @@ Administrator** and **Timesheets**. **Technical Features** is needed only by the
 
 ### 4. Register the wrapper
 
-Four clients are covered. Every one needs the **absolute** path: clients spawn the command from the
+Five clients are covered. Every one needs the **absolute** path: clients spawn the command from the
 project directory, so a relative path breaks.
 
 **OpenCode** — `~/.config/opencode/opencode.json`, under `mcp.servers`:
@@ -196,6 +202,12 @@ command = "/absolute/path/mcp.sh"
 
 **Gemini** — `gemini mcp add -s user odoo /absolute/path/mcp.sh`. The scope matters: the default is
 `project`, which registers the server for one repository only. It writes `~/.gemini/settings.json`:
+
+```json
+"mcpServers": { "odoo": { "command": "/absolute/path/mcp.sh" } }
+```
+
+**Windsurf** — `~/.codeium/windsurf/mcp_config.json`:
 
 ```json
 "mcpServers": { "odoo": { "command": "/absolute/path/mcp.sh" } }
@@ -240,7 +252,7 @@ Three routes, in order of support.
    $envf = if ($env:ODOO_MCP_ENV) { $env:ODOO_MCP_ENV } else { "$HOME\.config\odoo-mcp.env" }
    if (-not (Test-Path $envf)) { Write-Error "missing $envf"; exit 1 }
    Get-Content $envf | Where-Object { $_ -match '^\s*[^#].*=' } | ForEach-Object {
-     $k, $v = $_ -split '=', 2
+     $k, $v = ($_ -replace '\s+#.*$', '') -split '=', 2
      Set-Item -Path "env:$($k.Trim())" -Value $v.Trim()
    }
    & uv run --python 3.12 --script "$HOME/tools/odoo-mcp-server/odoo_mcp_server.py"
