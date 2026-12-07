@@ -54,10 +54,20 @@ for a in "${AGENT_HOMES[@]}"; do
 done
 
 migrate_block() {
-  local file="$1" tmp n
-  [ -f "$file" ] || return 0
+  local file="$1" tmp n dir
+  dir="$(dirname "$file")"
+  [ -d "$dir" ] || return 0
+  if [ ! -f "$file" ]; then
+    printf '%s\n' "$BLOCK" > "$file"
+    say "block $file (created)"
+    return 0
+  fi
   n="$(grep -cE '<!-- (ai-daridev|daridev) -->' "$file" || true)"
-  if [ "$n" -eq 0 ]; then return 0; fi
+  if [ "$n" -eq 0 ]; then
+    printf '\n%s\n' "$BLOCK" >> "$file"
+    say "block $file (appended)"
+    return 0
+  fi
   if [ "$n" -lt 2 ]; then say "skip $file (single marker)"; return 0; fi
   tmp="$(mktemp)"
   awk -v block="$BLOCK" '
@@ -129,10 +139,19 @@ check() {
     say "STALE legacy command $f"; rc=1
   done
   for f in "${INSTRUCTIONS[@]}"; do
-    [ -f "$f" ] || continue
+    if [ ! -d "$(dirname "$f")" ]; then
+      say "skip  block $f (agent home absent)"
+      continue
+    fi
+    if [ ! -f "$f" ]; then
+      say "MISS  block $f"
+      rc=1
+      continue
+    fi
     n="$(grep -cE '<!-- (ai-daridev|daridev) -->' "$f" || true)"
     if [ "$n" -lt 2 ]; then
-      say "skip  block $f (no marker pair)"
+      say "STALE block $f (no marker pair)"
+      rc=1
       continue
     fi
     found="$(awk '/<!-- (ai-daridev|daridev) -->/ { n++; if (n == 1) { print; next } else if (n == 2) { print; exit } } n == 1 { print }' "$f")"
@@ -188,11 +207,9 @@ for f in "${INSTRUCTIONS[@]}"; do migrate_block "$f"; done
 
 # 5. MCP
 say ""
-say "Odoo is optional and chosen per session (--odoo / --no-odoo). To use it, register the MCP:"
+say "Odoo MCP setup: docs/odoo.md#install-the-mcp"
 say "  OpenCode  ~/.config/opencode/opencode.json, under mcp.servers:"
-say '    "odoo": { "type": "local", "command": ["<path>/mcp.sh"], "disabled": false }'
-say "  Claude    claude mcp add --scope user odoo -- <path>/mcp.sh"
-say '  Codex     ~/.codex/config.toml: [mcp_servers.odoo] command = "<path>/mcp.sh"'
+say '    "odoo": { "type": "local", "command": ["/absolute/path/mcp.sh"], "disabled": false }'
 say ""
 say "Create the tags 'agent' and 'next:you' once, with no project (global)."
 say ""

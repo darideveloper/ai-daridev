@@ -1,21 +1,41 @@
 # Workflow
 
+Audience: a developer or reviewer learning the phases.
+Last verified: 2026-12-07
+
 Investigate → plan → validate → do → verify → archive. Two approvals: the plan and the close.
 Everything else is reported.
 
-Every ask is a question-tool call — the phase's prompt as the question, one call per question or one
+Every ask is a question-tool call — the phase’s prompt as the question, one call per question or one
 call for a batch — never a prompt printed and waited behind.
 
-`pair` asks once for the pace before p1 — step by step, straight through, or manual steps batched.
+`pair` asks once for the pace before p1: step by step, straight through, or manual steps batched.
 `run` is the default; two gates is the norm and `step` adds one per step, only when you ask for it.
 
-```
-/daridev-plan   →   /daridev-pair   →   /daridev-review   →   /daridev-archive
-brief + steps       steps at your        probes the            closes the card
-+ one gate          pace                 Done-when             + 4-line log
+## The phases
+
+```mermaid
+flowchart LR
+  P["/daridev-plan<br/>brief + steps + gate"] --> A["/daridev-pair<br/>steps at your pace"]
+  A --> R["/daridev-review<br/>probes the Done-when"]
+  R --> X["/daridev-archive<br/>closes the card + log"]
+  A -. "skip review" .-> X
+  L["light: no card"] -.-> A
 ```
 
-`review` is skipped when there is no card, or when you say **skip review** at the archive gate.
+| Command | Does | Never does |
+|---|---|---|
+| `/daridev-plan` | Splits an idea into ≤10 one-line briefs, or refines one card into `Problem` / `Done when` / 3–7 steps with checks. Audits a plan read-only. | Write code, move a card in check mode, invent a requirement. |
+| `/daridev-pair` | Executes the approved steps: check red → minimum code → green → screenshot, then the green dot at the close. Asks the pace once; never implements a `[you]` step without `do it`. | Review itself, archive, move the card, set `1_done`, commit without your yes. |
+| `/daridev-review` | Runs the `Done when` probes as the lowest-privilege actor and writes one `Review` block. | Capture evidence, archive, invent a verdict. |
+| `/daridev-archive` | Closes a green validated card, or a self-verified one you release, and appends a 4-line log. | Set the green dot, cancel a card, invent a retro. |
+| `/daridev-campaign` | Runs the flow over a batch: one worktree per card, plan → pair → integrate → deploy → review → archive. | Skip review, waive evidence, archive drift. |
+| `/daridev-status` | Reads the card, the branch and the deploy, then prints one five-row block. | Write anything, probe a `Done when`, fetch, capture. |
+
+Each phase ends waiting for your approval — two gates per work item: the plan and the close.
+Everything else — a step passing, a card moving to in-progress, a subtask flipping — is reported,
+not asked. `step` pace adds one gate per step, only when you ask. `/daridev-status` is the one
+read-only report: no gate, and its block is the last output of every close.
 
 ## The card
 
@@ -29,43 +49,102 @@ Steps:        a markdown checklist, 3–7 steps, each with owner, check and file
 No persona, no separate acceptance criteria. `Done when` names every surface a gate, permission,
 limit or export must hold on. The brief above `Steps` is at most 10 lines and `Steps` is 3–7;
 anything longer belongs in the conversation or an ADR. The description is the whole plan — a
-teammate without Odoo MCP copies it and has every step, check and file; the subtasks are a
-checklist of names and states, never a document.
+teammate without Odoo MCP copies it and has every step, check and file. The description zones and
+the subtask shape are in [Odoo](odoo.md#the-card-description).
 
-The description has four zones: the brief and its `Steps`, `Review (daridev)` (the probes),
-`Evidence (daridev)` (the screenshots, one per step, labelled `pN "<step>" · prod|local`, attached
-to the card), and the `daridev: card/<slug>` line. Old cards keep their `Evidence (ai-daridev)`
-tail below it.
+## The two gates
+
+1. **The plan.** Shown before the first write; nothing is written until you approve.
+2. **The close.** Every step green, then the green dot / validated move and the log.
+
+A step passing is reported, not asked. `step` pace adds a yes after every step. A `[you]` step is a
+handoff in any pace: the agent prints the command, files and check, then waits for `done` or
+`do it`.
 
 ## Three paths
 
-**Light — no card.**
-```
+**Light — no card.** Odoo off, one gate.
+
+```text
 /daridev-plan <one-liner>      Odoo: off, one gate
 /daridev-plan check            optional; reads the code and runs the checks
 /daridev-pair                  consumes the approved plan
 /daridev-archive               log + spec sentence, no card
 ```
 
-**Carded — small fix, no review.**
-```
+**Carded — small fix, no review.** Odoo on, a real card.
+
+```text
 /daridev-plan <card>           card + Steps + tracking subtasks
 /daridev-pair                  steps, screenshots in the card gallery
-/daridev-archive               "skip review" → done, no review pass
+/daridev-archive               "skip review" → validated without the green dot
 ```
 
 **Full — delegated or risky.**
-```
+
+```text
 /daridev-plan → /daridev-pair → /daridev-review → /daridev-archive
 ```
+
+## Pace and handoff
+
+- `run` (default) — every step in order.
+- `step` — stop after every step for your yes.
+- `batch` — every `[agent]` step first, then the `[you]` ones as one block, but only those nothing
+  later depends on.
+
+A `[you]` step in any pace:
+
+```text
+- ☐ p5 "<step>" — [you]
+
+  what:  <the command, click path or value, exactly>
+  files: <the step's files: line>
+  check: <the step's check: line, or what to look at>
+  then:  say done with its output — or "do it" and I take p5.
+```
+
+The step line is the only checklist item; `what/files/check/then` are its fields, not checks. Never
+touch the files a `[you]` step names while it is open. A plan that changes stops the run.
+
+## Card lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> Backlog
+  Backlog --> Sprint: plan
+  Sprint --> InProgress: pair
+  InProgress --> InProgress: step passes
+  InProgress --> Green: pair close (state only)
+  Green --> Validated: review pass
+  InProgress --> Validated: skip review
+  InProgress --> ChangesRequested: review fail
+  ChangesRequested --> InProgress: fix
+  Validated --> Done: archive
+  Done --> [*]
+```
+
+**Green** means approved — `pair` sets `state=03_approved` at its close and leaves the stage
+untouched. **Validated** is the column; only `review` moves a card there, so the column — not the
+dot — proves someone else looked. A skip-review card lands in the validated column **without** the
+green dot. `archive` closes a green validated card as `1_done` and stamps `date_end`. Stage and
+state travel in one write; `pair`’s close is the one state-only write.
+
+## One card, one session
+
+The in-progress column is the claim. A session that finds the card changed under it stops and
+reloads; two sessions never work the same card. A card owned by another uid keeps its owner and is
+reported, never stolen.
 
 ## Worktree, not branch
 
 `pair` and ad-hoc edits ask once `Worktree or current branch? [worktree]` before the first write,
 after the mode line, and keep the answer. A worktree is a sibling of the canonical checkout, named
-`<repo>-<slug>` and on `feat/<slug>`; the close reports `worktree: removed|kept <path>`. Read-only
-phases, doc-only writes and `/daridev-campaign` never ask. OpenCode removes nothing by itself:
-removal is `worktree_remove`, or `git worktree remove` + `prune` + `branch -d` once merged.
+`<repo>-<slug>` and on `feat/<slug>`; the close reports `worktree: removed|kept <path>`.
+
+Read-only phases, documentation-only writes and `/daridev-campaign` never ask. OpenCode removes
+nothing by itself: removal is `worktree_remove`, or `git worktree remove` + `prune` + `branch -d`
+once merged.
 
 ## Odoo is per session
 
@@ -73,23 +152,18 @@ The block supplies the project; the session decides whether cards are written. `
 `--no-odoo`, a card reference, or your words decide it; `plan` with a pasted one-liner is off
 without asking; `plan` with nothing asks once, default no. Every phase prints
 `Odoo: on · <project>` or `Odoo: off · chat-only` first. With Odoo off, stories live in the
-conversation and only the files are written.
-
-Green means **approved** — by `pair` when the close is accepted (a campaign's §2 gate is that
-acceptance), by `review` when it passes. The validated column means **reviewed and finished**: only
-review moves a card there, so the column — not the dot — is what proves someone else looked at it.
-A skip-review card lands there without the green dot.
+conversation and only the files are written. Full rules: [Odoo → Mode](odoo.md#mode-and-identity).
 
 ## Evidence surface
 
 `pair` asks once `Screenshots from prod, staging or local? [prod]`; `review` asks once
 `Probe against prod or local? [prod]`. A probe on local, or on a card that is not deployed, is
 recorded as `surface: local — prod unproven`; it can still pass and green the card, and the block
-names the surface. It is not a failure.
+names the surface. It is not a failure. Details: [Odoo → Evidence](odoo.md#evidence).
 
 ## Memory
 
-```
+```text
 docs/records/
 ├── spec.md        what the product does now, one sentence per behaviour
 ├── log.md         4 lines per closed card
@@ -97,25 +171,20 @@ docs/records/
 ```
 
 Lasting decisions are ADRs under `docs/decisions/NNNN-<slug>.md`, numbered per repo from `0001`
-(next = highest + 1), referenced by path from the log. A legacy `docs/ai-daridev/decisions.md` is
-read-only and frozen to `docs/decisions/legacy-decisions.md` by the first ADR. Memory is created by
-the write that needs it: `pair` for `spec.md` and `evidence/`, `archive` for `log.md`. The root is
-the nearest `AGENTS.md` with `<!-- daridev:start -->`; memory follows the code, so each code repo
-has its own. Nothing is written above the root.
-
-Legacy reads: the old `ai-daridev:start` marker, `docs/ai-daridev/`, `ai-daridev: story/<slug>`
-and `Review (ai-daridev)` still work; new writes use the new names. An old `Evidence (ai-daridev)`
-tail is preserved unless you approve collapsing it to one attachment pointer.
+(next = highest + 1), referenced by path from the log. Memory is created by the write that needs
+it: `pair` for `spec.md` and `evidence/`, `archive` for `log.md`. The root is the nearest
+`AGENTS.md` with `<!-- daridev:start -->`; memory follows the code, so each code repo has its own.
+Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 
 ## Outside the flow
 
-- `/daridev-plan check` — standalone, reads the code the plan names and runs its `check:`
-  commands, no Odoo and no writes; on a card it also backfills `Steps` and updates the subtasks.
+- `/daridev-plan check` — standalone; reads the code the plan names and runs its `check:` commands,
+  no Odoo and no writes; on a card it also backfills `Steps` and updates the subtasks.
 - `/daridev-campaign` — runs the flow over a batch, unattended, one worktree per card.
 - `/daridev-plan split` — one idea into ≤10 one-line briefs and cards.
 - `/daridev-status` — read-only, no gate: one five-row block (done, pushed, merged, deployed,
   next), printed as the last output of every phase close and on demand. It never writes, never runs
-  a Done-when probe and never fetches.
+  a `Done when` probe and never fetches.
 
 ## Caps
 
@@ -127,3 +196,21 @@ tail is preserved unless you approve collapsing it to one attachment pointer.
 | Log entry | 4 lines |
 | Status block | 5 rows |
 | Gates per work item | 2 · +1 per step in `step` pace |
+
+## What each phase writes
+
+| Write | Owner |
+|---|---|
+| description top: the brief and `Steps` | `plan`; `review` for a new or refused step; `campaign` for a park |
+| subtasks create/rename/sequence | `plan`; `review` for new steps |
+| subtask state | `plan` (open), `pair` (done/drop), `review` (changes and new steps) |
+| attachment and `Evidence (daridev)` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
+| `stage_id` + `state` | `plan` (sprint), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
+| `Review` block | `review` |
+| `spec.md`, `evidence/`, `docs/records/` | `pair` |
+| `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |
+| `1_done`, `docs/records/log.md` | `archive` |
+| `user_ids` | creation, or the first write when the card has none |
+| `tag_ids` | `plan` at creation; `next:you` in the write that changes the next open step |
+
+The full command, key and artifact tables are in [Reference](reference.md).
