@@ -80,6 +80,9 @@ by hand. Details: [Getting started](docs/getting-started.md).
 |---|---|
 | [Getting started](docs/getting-started.md) | install, first session, agent setup |
 | [Workflow](docs/workflow.md) | phases, gates, card lifecycle, memory |
+| [Skills](docs/skills.md) | choose a skill or a variant |
+| [Campaign](docs/campaign.md) | run a batch unattended |
+| [Status](docs/status.md) | read the five-row block |
 | [Odoo](docs/odoo.md) | board preparation, MCP, stages, evidence |
 | [Examples](docs/examples.md) | eight exercises, a quiz, a sample transcript |
 | [Reference](docs/reference.md) | commands, keys, caps, artifacts |

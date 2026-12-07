@@ -31,8 +31,8 @@ SSH alternative:
 git clone git@github.com:darideveloper/ai-daridev.git
 ```
 
-Keep the clone. `install.sh` symlinks `skills/*` and `commands/*.md` into the agent homes, so
-deleting the folder breaks the install.
+Keep the clone. `install.sh` symlinks `skills/*` into the agent homes and `commands/*.md` into
+`~/.config/opencode/commands`, so deleting the folder breaks the install.
 
 What `install.sh` does:
 
@@ -53,14 +53,15 @@ installed agent’s instruction file is missing the block; re-run the installer 
 ### Windows
 
 Use WSL and run `./scripts/install.sh`. Without WSL, copy `skills/*` into the agent’s skills
-directory and `commands/*.md` into `~/.config/opencode/commands`; the skills have no dependencies.
+directory and, if you use OpenCode, `commands/*.md` into `~/.config/opencode/commands`; the
+skills have no dependencies.
 The Odoo MCP wrapper is bash, so native Windows needs the route in
 [Odoo → Windows](odoo.md#windows).
 
 ### Update and uninstall
 
 `git pull` updates the skills and commands because they are symlinks. To uninstall, remove the
-symlinks the installer created, the command links and the global block; there is no uninstall
+symlinks the installer created, the command links and the blocks it created; there is no uninstall
 script.
 
 ## Give the project a memory root
@@ -136,10 +137,13 @@ You do not need the internals to use the flow. The phases ask the questions.
 
 Only OpenCode has command wrappers installed by `install.sh`. Every skill sets
 `disable-model-invocation: true`, so the model does not invoke it on its own; you or your client
-invokes it. If the agent cannot invoke a skill, open `skills/<name>/SKILL.md` and follow it.
+invokes it. If the agent cannot invoke a skill, open `~/.agents/skills/<name>/SKILL.md` and follow
+it.
 
 ## Next
 
+- [Skills](skills.md) — every skill, its variants and when to use it.
 - [Workflow](workflow.md) — phases, gates, lifecycle.
+- [Campaign](campaign.md) and [Status](status.md) — batch runs and the five-row block.
 - [Examples](examples.md) — eight exercises and a quiz.
 - [Odoo](odoo.md) — the optional board.

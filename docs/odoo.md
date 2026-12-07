@@ -237,9 +237,17 @@ More: [Troubleshooting](troubleshooting.md).
 
 ## Mode and identity
 
-The switch is per session, not in the block. `--odoo`/`--no-odoo`, a card reference or your words
-decide it; a one-liner is off; `plan` with nothing asks once, default no. Every phase prints
-`Odoo: on · <project>` or `Odoo: off · chat-only` first.
+The switch is per session, not in the block. `--no-odoo` beats a card: off, and the card is
+ignored in one line. Otherwise `--odoo`, a card reference or your words decide it. Every phase
+prints `Odoo: on · <project>` or `Odoo: off · chat-only` first.
+
+| Invocation | Default |
+|---|---|
+| `plan` with a pasted one-liner | off |
+| `plan` with nothing | asks once, default no |
+| `pair` with nothing | off, no question |
+| `review` / `archive` bare | on; they list cards. Off needs a pasted card |
+| `campaign` | on; no `odoo_project` stops in one line |
 
 The second line of an on session is `Identity: <username> (uid <n>)`, from `odoo_connection_info`.
 If the server exposes no uid, the skill asks once; it never guesses. With MCP unavailable, it
@@ -253,7 +261,7 @@ card has none. A card owned by another person keeps its owner and is reported, n
 | Stage or state | Meaning |
 |---|---|
 | Backlog | the lowest `sequence` stage; new cards start here |
-| Sprint Backlog | the refinement column; `plan` moves a card here |
+| Sprint Backlog | the refinement column; `plan` moves a card here, or to In Progress when the project has no sprint stage |
 | In Progress | the claim; one card, one session |
 | Validated (`odoo_stage_done`) | reviewed and finished; only `review` moves a card here |
 | `1_done` | archived by `archive`; `date_end` is stamped |
@@ -280,7 +288,7 @@ that owner. No other tag or assignee is invented.
 
 ## The card description
 
-The description has four zones:
+The description has four live zones plus a legacy tail:
 
 ```
 [plan]      <h1>, Problem, Done when, Out of scope, Touched, Steps
@@ -291,9 +299,10 @@ The description has four zones:
 ```
 
 The `Steps` block is one `<pre>` of markdown, so a copy keeps its shape. Every step line stays
-`- [ ]`; the subtask state is the status. Subtasks mirror the step names and carry an empty
-description — they track, they are never a document. The description is the whole plan: a teammate
-without MCP copies it and has every step, owner, check and file.
+`- [ ]`; the subtask state is the status. Subtasks mirror the step names, carry an empty description
+and are hidden from the project view (`display_in_project=False`) — they track, they are never a
+document. The description is the whole plan: a teammate without MCP copies it and has every step,
+owner, check and file.
 
 ## Evidence
 

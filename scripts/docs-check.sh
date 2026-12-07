@@ -14,6 +14,9 @@ FILES=(
   docs/README.md
   docs/getting-started.md
   docs/workflow.md
+  docs/skills.md
+  docs/campaign.md
+  docs/status.md
   docs/odoo.md
   docs/reference.md
   docs/glossary.md

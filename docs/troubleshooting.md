@@ -11,7 +11,7 @@ Last verified: 2026-12-07
 | Two command sets after upgrading | re-run `./scripts/install.sh`; it removes `ai-daridev-*` links |
 | The global block is missing | re-run `./scripts/install.sh`; it creates `~/.config/opencode/AGENTS.md` and the other agent files whose home exists |
 | `--check` reports `STALE block` | the marker pair is present but the text is old; re-run the installer |
-| `--check` reports a missing block for an agent you do not use | install that agent or ignore the line; only existing agent homes are checked |
+| `--check` reports a missing block for an unused agent whose home exists | re-run the installer to create the block, or remove the unused agent home |
 | Skills link but commands do not | OpenCode commands are the only wrappers installed; other agents invoke the skill directly |
 | The clone was deleted | re-clone and re-run `./scripts/install.sh`; the skills are symlinks into the clone |
 
@@ -22,7 +22,7 @@ Last verified: 2026-12-07
 | The agent does not invoke a skill | every skill sets `disable-model-invocation: true`; invoke it yourself or via the command wrapper |
 | `/daridev-plan` works but `/daridev-pair` does not | check that the command file exists in `~/.config/opencode/commands`; re-run the installer |
 | An agent is unverified | OpenCode is the verified client; Claude Code, Codex, Gemini, Continue, Windsurf, Kiro and Devin are documented but unverified |
-| A skill prints a question and waits | use an agent with a question tool; without one, the skill takes the documented default |
+| A skill prints a question and waits | use an agent with a question tool; without one, the skill prints the question and stops, and a subagent or a dismissed question takes the documented default |
 
 ## Odoo MCP
 
@@ -45,7 +45,7 @@ Full setup: [Odoo](odoo.md).
 | The skill says the Odoo project has 0 or 2 matches | make `odoo_project` match exactly one project |
 | No cards are created | the session is off — say `--odoo`; or the block has no `odoo_project`, or MCP is not registered |
 | A card assigns the wrong person | it is owned by another uid — the skill reports it and never steals; reassign it by hand |
-| No `Identity:` line | Odoo is off, or the server exposes no uid — the skill asks once |
+| No `Identity:` line | Odoo is off, MCP is unavailable, or the server exposes no uid — the skill asks once when the tool is missing |
 | A refined card stays in Backlog | the project has no `Sprint Backlog` stage, or the card was not in the backlog stage |
 | Files land in the wrong repo | a parent `AGENTS.md` has the block; add one where you want the root |
 | A card is in the validated column without the green dot | it was closed with **skip review**; only `review` sets the green dot |
@@ -67,7 +67,8 @@ Full setup: [Odoo](odoo.md).
 | `pair` asks “Worktree or current branch?” | answer for this session; a doc-only or read-only turn skips the question |
 | A worktree is left after a merge | `git worktree remove <path>`, `git worktree prune`, `git branch -d <branch>` |
 | `status` says `N behind (stale)` | it never fetches; run `git fetch` yourself and re-run |
-| `status` shows `deployed ✗` | the branch is unmerged, `deploy_url` is missing, or the probe did not return the expected commit marker |
+| `status` shows `deployed —` | `deploy_url` is missing or the branch is unmerged |
+| `status` shows `deployed ✗` | the probe failed or did not return the expected commit marker |
 
 ## Docs
 

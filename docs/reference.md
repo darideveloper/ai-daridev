@@ -7,15 +7,16 @@ Last verified: 2026-12-07
 
 | Command | Modes and flags | Writes |
 |---|---|---|
-| `/daridev-plan` | `split`; `check`; `check --no-tests`; a card; a one-liner; nothing. `--odoo` / `--no-odoo`. `refine` rewrites an existing `Steps` block. `show writes` prints the card payloads; `show audit` prints the audit detail. | No code. Card mode writes the description, the subtasks and the sprint move on approval. |
+| `/daridev-plan` | `split`; `check`; `check --no-tests`; a card; a one-liner; nothing. `--odoo` / `--no-odoo`. `refine` rewrites an existing `Steps` block. `show writes` prints the card payloads; `show audit` prints the audit detail. | No code. Card mode writes the description, the subtasks and the sprint move on approval when Odoo is on; off, it prints them. |
 | `/daridev-pair` | Pace `run` (default), `step` or `batch`; `--odoo` / `--no-odoo`. | Code and tests at the approved steps; the green dot at the close; the evidence gallery. |
-| `/daridev-review` | A card; `--no-odoo`; the surface question. | One `Review` block; the validated move; step flips; missing work appended. |
+| `/daridev-review` | A card; `--no-odoo`; the surface question; self mode is allowed. | One `Review` block; the validated move; step flips; the gallery check; missing work appended. |
 | `/daridev-archive` | A card or slug; `--no-odoo`; **skip review**. | `1_done`, `date_end`, the log; an ADR on approval. |
-| `/daridev-campaign` | `tags:Shell,Terminals`; `cards:#14842 "#14850"`; `fresh`; `--dry-run`; `--parallel N`; `--max N`. | One worktree per card, merge, deploy wait, review, archive. |
+| `/daridev-campaign` | `tags:Shell,Terminals`; `cards:#14842 "#14850"`; `fresh`; `--dry-run`; `--parallel N` (default 4); `--max N` (default 10). Always Odoo-on. | One worktree per card, merge, deploy wait, review, archive. Full contract: [Campaign](campaign.md). |
 | `/daridev-status` | A card or slug. | Nothing; read-only. |
 
 `plan` with a pasted block is a standalone check, not a plan. A one-liner is card mode with Odoo
-off. A bare number is not a card: `14842` is reported and treated as standalone.
+off. A multi-line pasted block is a standalone check; a one-liner is card mode with Odoo off. A
+bare number is not a card: `14842` is reported and treated as standalone.
 
 ## Config
 
@@ -81,7 +82,7 @@ Rules:
 | subtask state | `plan` (open), `pair` (done/drop), `review` (changes and new steps) |
 | attachment on the card | `pair`, the campaign’s re-capture, or a no-MCP teammate |
 | `Evidence (daridev)` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
-| `stage_id` + `state` | `plan` (sprint), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
+| `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
 | `spec.md`, `evidence/`, `docs/records/` | `pair` |
 | `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |
@@ -120,7 +121,10 @@ the model does not invoke it on its own.
 | Topic | Source |
 |---|---|
 | phase behaviour | `skills/*/SKILL.md` |
+| skill inventory | [Skills](skills.md) |
 | Odoo contract | `skills/daridev-odoo/SKILL.md` and [Odoo](odoo.md) |
+| campaign | [Campaign](campaign.md) and `skills/daridev-campaign/SKILL.md` |
+| status | [Status](status.md) and `skills/daridev-status/SKILL.md` |
 | installer | `scripts/install.sh` |
 | decisions | [Decisions](decisions/) |
 | docs index | [Docs](README.md) |

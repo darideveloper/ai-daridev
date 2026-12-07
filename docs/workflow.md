@@ -37,11 +37,22 @@ Everything else — a step passing, a card moving to in-progress, a subtask flip
 not asked. `step` pace adds one gate per step, only when you ask. `/daridev-status` is the one
 read-only report: no gate, and its block is the last output of every close.
 
+The shared `daridev-odoo` contract is not a command; see [Skills](skills.md).
+
+## Commit offer
+
+When a run leaves uncommitted changes, `pair` and `archive` ask once with the branch, the explicit
+paths and the message: `Commit and push` (recommended), `Commit, no push`, `Leave it`. A dismissal
+is `Leave it` and is not re-asked; a subagent takes it. A clean tree, or changes from an earlier
+turn, prints the message only.
+
 ## The card
 
 ```
 Problem:      <observed, with the path or surface>
 Done when:    <outcome, one per surface>
+Out of scope: <one line>
+Touched:      <files / systems>
 Steps:        a markdown checklist, 3–7 steps, each with owner, check and files
               (subtasks mirror the names; they track, they carry no text)
 ```
@@ -111,6 +122,7 @@ touch the files a `[you]` step names while it is open. A plan that changes stops
 
 ```mermaid
 stateDiagram-v2
+  state "02_changes_requested (still In Progress)" as ChangesRequested
   [*] --> Backlog
   Backlog --> Sprint: plan
   Sprint --> InProgress: pair
@@ -180,11 +192,13 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 
 - `/daridev-plan check` — standalone; reads the code the plan names and runs its `check:` commands,
   no Odoo and no writes; on a card it also backfills `Steps` and updates the subtasks.
-- `/daridev-campaign` — runs the flow over a batch, unattended, one worktree per card.
-- `/daridev-plan split` — one idea into ≤10 one-line briefs and cards.
+- `/daridev-campaign` — runs the flow over a batch, unattended, one worktree per card. Full
+  contract: [Campaign](campaign.md).
+- `/daridev-plan split` — one idea into ≤10 one-line briefs and, with Odoo on, cards; off, it
+  prints the briefs.
 - `/daridev-status` — read-only, no gate: one five-row block (done, pushed, merged, deployed,
   next), printed as the last output of every phase close and on demand. It never writes, never runs
-  a `Done when` probe and never fetches.
+  a `Done when` probe and never fetches. Full contract: [Status](status.md).
 
 ## Caps
 
@@ -205,7 +219,7 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 | subtasks create/rename/sequence | `plan`; `review` for new steps |
 | subtask state | `plan` (open), `pair` (done/drop), `review` (changes and new steps) |
 | attachment and `Evidence (daridev)` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
-| `stage_id` + `state` | `plan` (sprint), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
+| `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
 | `spec.md`, `evidence/`, `docs/records/` | `pair` |
 | `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |

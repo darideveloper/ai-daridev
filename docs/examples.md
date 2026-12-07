@@ -76,7 +76,17 @@ then works in a sibling folder; remove it after the run or choose current branch
 **Goal:** run the carded path without a review pass.
 
 **Setup:** an Odoo project with the backlog, `Sprint Backlog`, `In Progress` and validated stages,
-and the `agent` and `next:you` tags. Create a card in Backlog.
+and the `agent` and `next:you` tags. In the repo’s `AGENTS.md`, set:
+
+```md
+<!-- daridev:start -->
+- odoo_project: <project>
+- odoo_stage_done: <validated stage>
+- card_tag: <tag>
+<!-- daridev:end -->
+```
+
+Create a card in Backlog.
 
 **Steps:**
 
@@ -186,8 +196,10 @@ step first.
 
 ```text
 /daridev-pair
-/daridev-archive
+/daridev-archive --no-odoo
 ```
+
+Use the slug or the pasted brief when archive asks; `--no-odoo` keeps it off the board.
 
 For a visual step, follow the printed upload block: the screenshot is under
 `docs/records/evidence/<date>-<slug>/pN-<step>.png`; open the card and paste the label and image
