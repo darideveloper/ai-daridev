@@ -1,0 +1,143 @@
+From 1db81203ad8eb19a7ff315d6d1cf2df2fc80dce3 Mon Sep 17 00:00:00 2001
+From: daridev <darideveloper@gmail.com>
+Date: Tue, 8 Dec 2026 16:53:28 -0600
+Subject: [PATCH] feat: cap record reads at 30k chars
+
+odoo_search_read and odoo_export drop whole records until the payload fits
+CAP_CHARS (ODOO_MCP_MAX_CHARS, 30000 by default) and report truncated,
+returned and next_offset, so a capped page is still valid JSON. A single
+record is kept whole; ResponseLimitingMiddleware is the absolute ceiling.
+
+Measured on a 15k-task instance: all-fields read 67473 -> 27264 chars
+(8 of 20 records), export at limit 50 271673 -> 27277, lean 50-row board
+unchanged at 7939.
+---
+ odoo_mcp_server.py | 68 +++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 58 insertions(+), 10 deletions(-)
+
+diff --git a/odoo_mcp_server.py b/odoo_mcp_server.py
+index 3d0a5ff..b092901 100644
+--- a/odoo_mcp_server.py
++++ b/odoo_mcp_server.py
+@@ -41,9 +41,13 @@ from typing import Any, Optional
+ 
+ import httpx
+ from fastmcp import FastMCP
++from fastmcp.server.middleware.response_limiting import ResponseLimitingMiddleware
+ 
+ logger = logging.getLogger(__name__)
+ 
++#: Hard budget for a record read. A tool that returns more is paid again in every later turn.
++CAP_CHARS = int(os.environ.get("ODOO_MCP_MAX_CHARS", "30000"))
++
+ # ---------------------------------------------------------------------------
+ # Odoo client (self-contained — no imports from the rest of the project)
+ # ---------------------------------------------------------------------------
+@@ -253,12 +257,45 @@ def _check_writable() -> None:
+         raise PermissionError(_READONLY_ERROR)
+ 
+ 
++def _fit(records: list) -> list:
++    """Keep whole records only, so a capped payload is still valid JSON.
++
++    A single record bigger than the budget is returned whole: truncating a description would
++    corrupt it for the caller, and the middleware is the absolute ceiling.
++    """
++    kept: list = []
++    used = 0
++    for record in records:
++        size = len(json.dumps(record, default=str)) + 2
++        if kept and used + size > CAP_CHARS - 1024:
++            break
++        kept.append(record)
++        used += size
++    return kept
++
++
++def _cap_note(returned: int, total: int) -> dict:
++    """The fields that tell the caller the payload was cut, never a silent short list."""
++    if returned >= total:
++        return {}
++    return {
++        "truncated": True,
++        "returned": returned,
++        "note": f"capped at {CAP_CHARS} chars: ask for fewer fields, or page with offset",
++    }
++
++
+ # ---------------------------------------------------------------------------
+ # MCP Server
+ # ---------------------------------------------------------------------------
+ 
+ mcp = FastMCP("odoo")
+ 
++# Absolute ceiling: applies even if a tool forgets `_fit`, and it names what is likely: the two
++# record reads are the ones that grow with the data.
++mcp.add_middleware(ResponseLimitingMiddleware(
++    max_size=CAP_CHARS, tools=["odoo_search_read", "odoo_export"]))
++
+ 
+ # -- Tools -------------------------------------------------------------------
+ 
+@@ -276,18 +313,24 @@ def odoo_search_read(
+     Args:
+         model: Odoo model technical name (e.g. "res.partner", "sale.order").
+         domain: Search filter as a list of tuples, e.g. [["state","=","sale"]].
+-        fields: List of field names to return. None returns all fields.
++        fields: Field names to return. None returns all fields, which is usually a mistake: pass
++            the minimum the question needs.
+         limit: Maximum number of records (default 20).
+         offset: Number of records to skip for pagination.
+         order: Sort string, e.g. "create_date desc".
+ 
+     Returns:
+-        JSON string with matching records.
++        JSON string with the records that fit in CAP_CHARS. When the budget cuts the page the
++        payload carries `truncated`, `returned` and a note; page with `offset` to continue.
+     """
+     records = odoo.search_read(model, domain=domain, fields=fields,
+                                limit=limit, offset=offset, order=order)
+-    return json.dumps({"model": model, "count": len(records),
+-                       "records": records}, default=str)
++    kept = _fit(records)
++    payload = {"model": model, "count": len(kept), "records": kept}
++    if len(kept) < len(records):
++        payload["next_offset"] = offset + len(kept)
++    payload.update(_cap_note(len(kept), len(records)))
++    return json.dumps(payload, default=str)
+ 
+ 
+ @mcp.tool()
+@@ -331,18 +374,23 @@ def odoo_export(
+         order: Sort string, e.g. "id asc".
+ 
+     Returns:
+-        JSON string with records, count returned, and offset for next page.
++        JSON string with the records that fit in CAP_CHARS, the offset of the next page, and
++        `truncated`/`returned` when the budget cut the page.
+     """
+     limit = min(limit, 2000)
+     records = odoo.search_read(model, domain=domain, fields=fields,
+                                limit=limit, offset=offset, order=order)
+-    return json.dumps({
++    kept = _fit(records)
++    cut = len(kept) < len(records)
++    payload = {
+         "model": model,
+-        "count": len(records),
++        "count": len(kept),
+         "offset": offset,
+-        "next_offset": offset + len(records) if len(records) == limit else None,
+-        "records": records,
+-    }, default=str)
++        "next_offset": offset + len(kept) if cut or len(records) == limit else None,
++        "records": kept,
++    }
++    payload.update(_cap_note(len(kept), len(records)))
++    return json.dumps(payload, default=str)
+ 
+ 
+ @mcp.tool()
+-- 
+2.43.0
+

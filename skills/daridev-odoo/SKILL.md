@@ -80,8 +80,8 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 | Read | `fields` | `limit` |
 |---|---|---|
 | a card by name or slug | `id, name, project_id, stage_id` | 20 |
-| one card before a write | `stage_id, state, date_end, write_date, user_ids, tag_ids` | by `id` |
-| one card's description | `description` | by `id` |
+| one card before a write | `stage_id, state, date_end, write_date, user_ids, tag_ids` | 1, filtered by `id` |
+| one card's description | `description` | 1, filtered by `id` |
 | its subtasks | `id, name, state, parent_id, sequence, display_in_project` | its children |
 | the board or a column | `id, name, stage_id, user_ids, tag_ids, priority, date_deadline` | 20, or 50 with `id, name, stage_id` |
 | the evidence attachment | `id, name, mimetype, file_size, res_id` | 20, `order: id desc` |

@@ -209,6 +209,18 @@ ceiling. A fresh clone or the PyPI package does not have it, so a session there 
 read. The contract holds because the session reads it. [Tokens](tokens.md) carries the measurement
 and the targets.
 
+To put the cap on another machine, from that machine's own clone:
+
+```bash
+git -C ~/tools/odoo-mcp-server apply <path>/ai-daridev/scripts/odoo-mcp-cap.patch
+grep -q CAP_CHARS ~/tools/odoo-mcp-server/odoo_mcp_server.py && echo applied
+opencode service restart
+```
+
+The patch is against `oconsole/odoo-mcp-server` at `5763b26`. Run `git apply --check` first: on a
+different upstream version it fails cleanly instead of applying halfway, and then the clone is better
+left unpatched — the contract still holds, it just stops being mechanical.
+
 daridev uses a subset of these tools: the project models, `ir.attachment` read/create for evidence,
 and `odoo_connection_info` for the identity line. It never uses `odoo_execute`, `odoo_model_info`,
 `odoo_get_view`, `odoo_modify_action` or `odoo_set_default`.
