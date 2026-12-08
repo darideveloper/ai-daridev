@@ -24,9 +24,9 @@ does not carry a target project’s `docs/records/`.
 2. removes old `ai-daridev-*` skill and command links;
 3. removes shadowing `~/.config/opencode/skills/daridev-*` copies;
 4. symlinks `commands/*.md` into `~/.config/opencode/commands`;
-5. creates the global block in `~/.config/opencode/AGENTS.md`, and in the Claude, Gemini and Codex
-   instruction files when that agent’s home exists; migrates an existing marker pair and keeps a
-   timestamped backup;
+5. creates the two global blocks — `daridev` and `tokens` — in `~/.config/opencode/AGENTS.md`, and
+   in the Claude, Gemini and Codex instruction files when that agent’s home exists; migrates each
+   existing marker pair separately and keeps a timestamped backup;
 6. prints the Odoo MCP pointer.
 
 It never installs packages, never edits JSON/TOML, and never touches credentials.

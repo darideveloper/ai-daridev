@@ -10,7 +10,7 @@ Last verified: 2026-12-07
 | `/daridev-plan` missing in OpenCode | run `./scripts/install.sh`; commands live in `~/.config/opencode/commands` |
 | Two command sets after upgrading | re-run `./scripts/install.sh`; it removes `ai-daridev-*` links |
 | The global block is missing | re-run `./scripts/install.sh`; it creates `~/.config/opencode/AGENTS.md` and the other agent files whose home exists |
-| `--check` reports `STALE block` | the marker pair is present but the text is old; re-run the installer |
+| `--check` reports `STALE block` | one of the marker pairs is present but its text is old; the message names it (`daridev` or `tokens`); re-run the installer |
 | `--check` reports a missing block for an unused agent whose home exists | re-run the installer to create the block, or remove the unused agent home |
 | Skills link but commands do not | OpenCode commands are the only wrappers installed; other agents invoke the skill directly |
 | The clone was deleted | re-clone and re-run `./scripts/install.sh`; the skills are symlinks into the clone |

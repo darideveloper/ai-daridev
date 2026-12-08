@@ -62,6 +62,30 @@ Without such a tool, print the question with its default and stop. A dismissed q
 default as well. A subagent has nobody to answer: take the phase's default, never a question it
 cannot get.
 
+## Reads
+
+Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read returns every field of
+`project.task` — descriptions included — 67k characters that every later turn pays again.
+
+- `limit` 20 by default, 50 only with three fields or fewer (`id`, `name`, `stage_id`). Never widen
+  a page to see more of a column — page with `offset`, after `odoo_search_count`.
+- `order` always, so a bounded window is deterministic; newest rows read `id desc`.
+- `description` never in a listing: one card, by `id`, when its plan or steps are needed. Only a
+  campaign selection and `status`'s single-card read carry it, to spot a parked card and read steps.
+- `odoo_export`, `odoo_model_info`, `odoo_get_view`, `odoo_modify_action` and `odoo_get_fields` are
+  not reads: none of them runs on a normal read, and `odoo_export` only when I ask for it.
+- `odoo_connection_info` once per session — the identity line.
+
+| Read | `fields` | `limit` |
+|---|---|---|
+| a card by name or slug | `id, name, project_id, stage_id` | 20 |
+| one card before a write | `stage_id, state, date_end, write_date, user_ids, tag_ids` | by `id` |
+| one card's description | `description` | by `id` |
+| its subtasks | `id, name, state, parent_id, sequence, display_in_project` | its children |
+| the board or a column | `id, name, stage_id, user_ids, tag_ids, priority, date_deadline` | 20, or 50 with `id, name, stage_id` |
+| the evidence attachment | `id, name, mimetype, file_size, res_id` | 20, `order: id desc` |
+| who am I | — `odoo_connection_info` | once a session |
+
 ## Config
 
 Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`
@@ -204,7 +228,8 @@ while that surface is not deployed.
   worktree cannot delete it. The folder's `.gitignore` (`*`, `!.gitignore`) is created in the root
   that receives the PNGs — the canonical memory root — when missing, and committed there.
 - Verify before flipping: the image resolves and the attachment row is on the card, `image/*`,
-  `file_size > 0`; for a code line, the text is non-empty. Never a
+  `file_size > 0`; for a code line, the text is non-empty. Read them `order: id desc` (§Reads) so a
+  card with history keeps its newest capture inside the window. Never a
   `.txt` link as the only proof; never delete an orphan. The probe block in `Review` is what proves
   the Done-when.
 

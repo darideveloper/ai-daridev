@@ -189,6 +189,23 @@ Clients prefix the tools with the server name, hence `odoo_odoo_create`; a permi
 that full name. Pass `limit`/`offset` to `odoo_search_read` on large tables — `project.task` can hold
 tens of thousands of rows.
 
+### Reads
+
+Every read is shaped: `fields`, `order` and `limit`. The contract, with the fields each case needs,
+lives in `skills/daridev-odoo/SKILL.md` §Reads; this section is the reason for it.
+
+- 20 rows by default, 50 only with three fields or fewer.
+- `description` only for one card, by `id`; never in a listing.
+- `odoo_search_count` before paging, and pages walked with `offset`.
+- `odoo_export` is not a read: only on request, with `fields` and `limit`.
+- `odoo_connection_info` once per session.
+
+The server does not enforce this. It is the stock `oconsole/odoo-mcp-server`, and an unshaped
+`odoo_search_read` of `project.task` still returns every field — 67,473 characters with the default
+limit — while `odoo_export` returns 266,742 characters at `limit 50`. The contract holds because the
+session reads it, so a session that skips §Reads pays for it. [Tokens](tokens.md) carries the
+measurement and the targets.
+
 daridev uses a subset of these tools: the project models, `ir.attachment` read/create for evidence,
 and `odoo_connection_info` for the identity line. It never uses `odoo_execute`, `odoo_model_info`,
 `odoo_get_view`, `odoo_modify_action` or `odoo_set_default`.

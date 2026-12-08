@@ -40,9 +40,10 @@ What `install.sh` does:
 2. removes old `ai-daridev-*` skill and command links;
 3. removes `~/.config/opencode/skills/daridev-*` copies that would shadow the links;
 4. symlinks the commands into `~/.config/opencode/commands`;
-5. creates the global instruction block in `~/.config/opencode/AGENTS.md`, and in the Claude, Gemini
-   and Codex instruction files when that agent’s home exists; migrates an existing marker pair and
-   keeps a timestamped backup;
+5. creates the two global instruction blocks — `daridev` for the workflow, `tokens` for output,
+   read and session hygiene — in `~/.config/opencode/AGENTS.md`, and in the Claude, Gemini
+   and Codex instruction files when that agent’s home exists; migrates each existing marker pair
+   separately and keeps a timestamped backup;
 6. prints the Odoo MCP pointer.
 
 It never installs packages, never edits JSON/TOML and never touches credentials.

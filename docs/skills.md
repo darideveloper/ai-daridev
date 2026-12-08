@@ -16,7 +16,7 @@ user-facing skill also has a command wrapper; the contract has none.
 | `daridev-archive` | phase | a card is green and validated, or self-verified | green close, `skip review`, ADR | `1_done`, `date_end`, the log, an ADR |
 | `daridev-campaign` | companion | a batch should run unattended | tags/cards/fresh, `--dry-run`, parallel/max, resume | one worktree per card, merge, deploy, review, archive |
 | `daridev-status` | companion | you need one screen on where the work stands | card, branch, list, light | nothing; read-only |
-| `daridev-odoo` | contract | never directly; every phase reads it | on/off, identity, stages, tags, evidence | no writes of its own; it owns the rules |
+| `daridev-odoo` | contract | never directly; every phase reads it | on/off, identity, stages, tags, evidence | no writes of its own; it owns the rules, including the read contract |
 
 ## When to use
 
@@ -123,9 +123,9 @@ Full contract: [Status](status.md).
 ## The Odoo contract
 
 `daridev-odoo` is not a command. It is the shared contract every phase reads before its first write:
-the session mode, identity, project and stage lookup, tags, assignees, the description zones, the
-subtasks and the evidence upload. The rules live in [Odoo](odoo.md) and in
-`skills/daridev-odoo/SKILL.md`.
+the session mode, identity, project and stage lookup, the read contract, tags, assignees, the
+description zones, the subtasks and the evidence upload. The rules live in [Odoo](odoo.md) and in
+`skills/daridev-odoo/SKILL.md`; what a session costs is [Tokens](tokens.md).
 
 ## Commands vs skills
 

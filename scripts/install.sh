@@ -37,6 +37,24 @@ decline is not re-asked, and yes is the explicit request `git-workflow` needs. T
 commits on its own; no offer there.
 Lasting decisions are ADRs in `docs/decisions/NNNN-<slug>.md`, written by archive when I approve.
 <!-- daridev -->'
+TOKENS_BLOCK='<!-- tokens -->
+Context is re-sent every turn: whatever enters the conversation is paid again in every later turn.
+- Commands that print a lot — builds, suites, logs — write to a file:
+  `cmd > /tmp/opencode/<name>.log 2>&1`, then read it with `grep -nE "error|failed"` or `tail`.
+  Never paste a build into the chat. One full build or suite per task; the `check:` of each step
+  still runs every time, because the saving is the redundant full build, never a verification.
+- Find before you read: `grep -n` locates the lines, then read the range. Read a file whole when the
+  whole file is the object.
+- A broad search — many files, web research, a large listing — goes to a subagent, so its tool noise
+  dies with it.
+- Long work: one card per session, closed when the card closes; compact or start a new session at
+  ~40 replies or ~120k of context. Never interrupt a running job to compact: a batch keeps its
+  session and compacts between cards, and an in-flight render, migration or deploy is never cut.
+- A skill loads once per session; do not reload one already in the conversation.
+<!-- tokens -->'
+BLOCKS=("$BLOCK" "$TOKENS_BLOCK")
+PATTERNS=('<!-- (ai-daridev|daridev) -->' '<!-- tokens -->')
+LABELS=('daridev' 'tokens')
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -54,24 +72,24 @@ for a in "${AGENT_HOMES[@]}"; do
 done
 
 migrate_block() {
-  local file="$1" tmp n dir
+  local file="$1" block="$2" pat="$3" label="$4" tmp n dir
   dir="$(dirname "$file")"
   [ -d "$dir" ] || return 0
   if [ ! -f "$file" ]; then
-    printf '%s\n' "$BLOCK" > "$file"
-    say "block $file (created)"
+    printf '%s\n' "$block" > "$file"
+    say "block $file ($label, created)"
     return 0
   fi
-  n="$(grep -cE '<!-- (ai-daridev|daridev) -->' "$file" || true)"
+  n="$(grep -cE "$pat" "$file" || true)"
   if [ "$n" -eq 0 ]; then
-    printf '\n%s\n' "$BLOCK" >> "$file"
-    say "block $file (appended)"
+    printf '\n%s\n' "$block" >> "$file"
+    say "block $file ($label, appended)"
     return 0
   fi
-  if [ "$n" -lt 2 ]; then say "skip $file (single marker)"; return 0; fi
+  if [ "$n" -lt 2 ]; then say "skip $file ($label, single marker)"; return 0; fi
   tmp="$(mktemp)"
-  awk -v block="$BLOCK" '
-    /<!-- (ai-daridev|daridev) -->/ {
+  awk -v block="$block" -v pat="$pat" '
+    $0 ~ pat {
       n++
       if (n == 1) { print block; skip = 1 }
       else if (n == 2) { skip = 0 }
@@ -82,12 +100,12 @@ migrate_block() {
   ' "$file" > "$tmp"
   if cmp -s "$file" "$tmp"; then
     rm -f "$tmp"
-    say "ok    $file"
+    say "ok    $file ($label)"
     return 0
   fi
   cp -p "$file" "$file.bak.$(date +%Y%m%d%H%M%S)"
   mv "$tmp" "$file"
-  say "block $file"
+  say "block $file ($label)"
 }
 
 remove_legacy() {
@@ -120,7 +138,7 @@ remove_legacy() {
 }
 
 check() {
-  local rc=0 t id f n found
+  local rc=0 t id f n found i pat label
   for t in "${targets[@]}"; do
     for id in "${IDS[@]}"; do
       if [ -e "$t/$id/SKILL.md" ]; then say "ok    $t/$id"; else say "MISS  $t/$id"; rc=1; fi
@@ -148,19 +166,23 @@ check() {
       rc=1
       continue
     fi
-    n="$(grep -cE '<!-- (ai-daridev|daridev) -->' "$f" || true)"
-    if [ "$n" -lt 2 ]; then
-      say "STALE block $f (no marker pair)"
-      rc=1
-      continue
-    fi
-    found="$(awk '/<!-- (ai-daridev|daridev) -->/ { n++; if (n == 1) { print; next } else if (n == 2) { print; exit } } n == 1 { print }' "$f")"
-    if [ "$found" = "$BLOCK" ]; then
-      say "ok    block $f"
-    else
-      say "STALE block $f"
-      rc=1
-    fi
+    for i in "${!BLOCKS[@]}"; do
+      pat="${PATTERNS[$i]}"
+      label="${LABELS[$i]}"
+      n="$(grep -cE "$pat" "$f" || true)"
+      if [ "$n" -lt 2 ]; then
+        say "STALE block $f ($label, no marker pair)"
+        rc=1
+        continue
+      fi
+      found="$(awk -v pat="$pat" '$0 ~ pat { n++; if (n == 1) { print; next } else if (n == 2) { print; exit } } n == 1 { print }' "$f")"
+      if [ "$found" = "${BLOCKS[$i]}" ]; then
+        say "ok    block $f ($label)"
+      else
+        say "STALE block $f ($label)"
+        rc=1
+      fi
+    done
   done
   return $rc
 }
@@ -202,8 +224,12 @@ for link in "$CMD_DIR"/*.md; do
 done
 say "commands: linked to $CMD_DIR"
 
-# 4. global instruction block
-for f in "${INSTRUCTIONS[@]}"; do migrate_block "$f"; done
+# 4. global instruction blocks
+for f in "${INSTRUCTIONS[@]}"; do
+  for i in "${!BLOCKS[@]}"; do
+    migrate_block "$f" "${BLOCKS[$i]}" "${PATTERNS[$i]}" "${LABELS[$i]}"
+  done
+done
 
 # 5. MCP
 say ""
