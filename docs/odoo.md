@@ -200,11 +200,14 @@ lives in `skills/daridev-odoo/SKILL.md` §Reads; this section is the reason for 
 - `odoo_export` is not a read: only on request, with `fields` and `limit`.
 - `odoo_connection_info` once per session.
 
-The server does not enforce this. It is the stock `oconsole/odoo-mcp-server`, and an unshaped
-`odoo_search_read` of `project.task` still returns every field — 67,473 characters with the default
-limit — while `odoo_export` returns 266,742 characters at `limit 50`. The contract holds because the
-session reads it, so a session that skips §Reads pays for it. [Tokens](tokens.md) carries the
-measurement and the targets.
+The stock `oconsole/odoo-mcp-server` does not enforce this: an unshaped `odoo_search_read` of
+`project.task` returns every field — 67,473 characters with the default limit — and `odoo_export`
+returns 266,742 at `limit 50`. A clone can carry the cap, and this machine's does: `odoo_search_read`
+and `odoo_export` stop at 30,000 characters (`ODOO_MCP_MAX_CHARS`), drop whole records and report
+`truncated`, `returned` and `next_offset`, with FastMCP's response middleware as the absolute
+ceiling. A fresh clone or the PyPI package does not have it, so a session there pays for an unshaped
+read. The contract holds because the session reads it. [Tokens](tokens.md) carries the measurement
+and the targets.
 
 daridev uses a subset of these tools: the project models, `ir.attachment` read/create for evidence,
 and `odoo_connection_info` for the identity line. It never uses `odoo_execute`, `odoo_model_info`,

@@ -25,8 +25,9 @@ is the point, so the gate is printed once and then it runs.
 
 - Selection = the cards the invocation names — ids or a tag filter — in order. None named → list
   the in-progress column
-  (`limit`/`offset`, excluding archived, canceled, hidden subtasks, backlog and validated, except a
-  parked card whose `[you]` step is now `1_done`) and ask once. Never auto-start a batch.
+  (`limit`/`offset`, paging with `offset` until the column is exhausted, excluding archived,
+  canceled, hidden subtasks, backlog and validated, except a parked card whose `[you]` step is now
+  `1_done`) and ask once. Never auto-start a batch.
 - Skip a card whose `user_ids` holds a uid other than this session's, and report it as
   `#<id> "<name>" · owned by uid <n>`: read `user_ids` with the selection; the uid is
   `odoo_connection_info`'s (`../daridev-odoo/SKILL.md` §Mode).

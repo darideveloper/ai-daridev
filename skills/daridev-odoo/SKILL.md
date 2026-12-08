@@ -73,7 +73,8 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 - `description` never in a listing: one card, by `id`, when its plan or steps are needed. Only a
   campaign selection and `status`'s single-card read carry it, to spot a parked card and read steps.
 - `odoo_export`, `odoo_model_info`, `odoo_get_view`, `odoo_modify_action` and `odoo_get_fields` are
-  not reads: none of them runs on a normal read, and `odoo_export` only when I ask for it.
+  not reads: none of them runs on a normal read, and `odoo_export` only when I ask for it. A write
+  that fails on an unknown field may take one `odoo_get_fields` call to find the real name.
 - `odoo_connection_info` once per session — the identity line.
 
 | Read | `fields` | `limit` |
