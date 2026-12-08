@@ -1,4 +1,4 @@
-From 1db81203ad8eb19a7ff315d6d1cf2df2fc80dce3 Mon Sep 17 00:00:00 2001
+From e266d4105b88ff6e7aebbc77a40b0a4f7d777ffb Mon Sep 17 00:00:00 2001
 From: daridev <darideveloper@gmail.com>
 Date: Tue, 8 Dec 2026 16:53:28 -0600
 Subject: [PATCH] feat: cap record reads at 30k chars
@@ -12,11 +12,11 @@ Measured on a 15k-task instance: all-fields read 67473 -> 27264 chars
 (8 of 20 records), export at limit 50 271673 -> 27277, lean 50-row board
 unchanged at 7939.
 ---
- odoo_mcp_server.py | 68 +++++++++++++++++++++++++++++++++++++++-------
- 1 file changed, 58 insertions(+), 10 deletions(-)
+ odoo_mcp_server.py | 69 +++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 59 insertions(+), 10 deletions(-)
 
 diff --git a/odoo_mcp_server.py b/odoo_mcp_server.py
-index 3d0a5ff..b092901 100644
+index 3d0a5ff..bb2bcc2 100644
 --- a/odoo_mcp_server.py
 +++ b/odoo_mcp_server.py
 @@ -41,9 +41,13 @@ from typing import Any, Optional
@@ -33,7 +33,7 @@ index 3d0a5ff..b092901 100644
  # ---------------------------------------------------------------------------
  # Odoo client (self-contained — no imports from the rest of the project)
  # ---------------------------------------------------------------------------
-@@ -253,12 +257,45 @@ def _check_writable() -> None:
+@@ -253,12 +257,46 @@ def _check_writable() -> None:
          raise PermissionError(_READONLY_ERROR)
  
  
@@ -71,15 +71,16 @@ index 3d0a5ff..b092901 100644
  
  mcp = FastMCP("odoo")
  
-+# Absolute ceiling: applies even if a tool forgets `_fit`, and it names what is likely: the two
-+# record reads are the ones that grow with the data.
++# Absolute ceiling, twice the text budget: the middleware measures the whole serialized tool
++# result, where every quote of the payload is escaped, so an equal limit would fire on a payload
++# `_fit` already trimmed. This one only catches a tool that forgets to cap at all.
 +mcp.add_middleware(ResponseLimitingMiddleware(
-+    max_size=CAP_CHARS, tools=["odoo_search_read", "odoo_export"]))
++    max_size=CAP_CHARS * 2, tools=["odoo_search_read", "odoo_export"]))
 +
  
  # -- Tools -------------------------------------------------------------------
  
-@@ -276,18 +313,24 @@ def odoo_search_read(
+@@ -276,18 +314,24 @@ def odoo_search_read(
      Args:
          model: Odoo model technical name (e.g. "res.partner", "sale.order").
          domain: Search filter as a list of tuples, e.g. [["state","=","sale"]].
@@ -108,7 +109,7 @@ index 3d0a5ff..b092901 100644
  
  
  @mcp.tool()
-@@ -331,18 +374,23 @@ def odoo_export(
+@@ -331,18 +375,23 @@ def odoo_export(
          order: Sort string, e.g. "id asc".
  
      Returns:
