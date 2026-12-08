@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # daridev installer: link the skills and the OpenCode commands, remove the old ai-daridev links,
-# migrate the global block. Usage: ./scripts/install.sh [--check]
+# migrate the global blocks, and optionally cap the Odoo MCP. Usage: ./scripts/install.sh
+# [--check] [--mcp [clone]]
 set -euo pipefail
 
 FORK="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS_DIR="$HOME/.agents/skills"
 CMD_DIR="$HOME/.config/opencode/commands"
+MCP_DIR="${ODOO_MCP_DIR:-$HOME/tools/odoo-mcp-server}"
+MCP_PATCH="$FORK/scripts/odoo-mcp-cap.patch"
 AGENT_HOMES=(
   "$HOME/.claude"
   "$HOME/.codex"
@@ -187,9 +190,33 @@ check() {
   return $rc
 }
 
+apply_mcp() {
+  local target="${1:-$MCP_DIR}" server
+  [ -f "$MCP_PATCH" ] || die "no patch at $MCP_PATCH"
+  [ -d "$target/.git" ] || die "no git clone at $target (set ODOO_MCP_DIR or pass the path)"
+  server="$target/odoo_mcp_server.py"
+  [ -f "$server" ] || die "no odoo_mcp_server.py in $target"
+  if grep -q 'CAP_CHARS' "$server"; then
+    say "ok    cap already applied in $target"
+    return 0
+  fi
+  if ! git -C "$target" apply --check "$MCP_PATCH" 2>/dev/null; then
+    die "the patch does not apply to $target: upstream moved, leave it unpatched or open the PR"
+  fi
+  git -C "$target" apply "$MCP_PATCH" || die "git apply failed in $target"
+  grep -q 'CAP_CHARS' "$server" || die "applied, but CAP_CHARS is missing: review $target"
+  say "cap   applied in $target"
+  say "restart the agent to load it: opencode service restart"
+}
+
 if [ "${1:-}" = "--check" ]; then
   check
   exit $?
+fi
+
+if [ "${1:-}" = "--mcp" ]; then
+  apply_mcp "${2:-}"
+  exit 0
 fi
 
 remove_legacy
@@ -234,6 +261,7 @@ done
 # 5. MCP
 say ""
 say "Odoo MCP setup: docs/odoo.md#install-the-mcp"
+say "  Cap the record reads at 30k chars: $FORK/scripts/install.sh --mcp [clone]"
 say "  OpenCode  ~/.config/opencode/opencode.json, under mcp.servers:"
 say '    "odoo": { "type": "local", "command": ["/absolute/path/mcp.sh"], "disabled": false }'
 say ""
