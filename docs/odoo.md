@@ -218,7 +218,9 @@ opencode service restart
 ```
 
 It applies `scripts/odoo-mcp-cap.patch`, refuses when the clone is not the version the patch was
-written for, and reports `already applied` on a second run. By hand, the same thing:
+written for, and reports `already applied` on a second run. It patches the working tree, not a
+commit: a `git checkout` or a conflicting pull drops it, and `--mcp` re-applies it. By hand, the same
+thing:
 
 ```bash
 git -C ~/tools/odoo-mcp-server apply --check <path>/ai-daridev/scripts/odoo-mcp-cap.patch
