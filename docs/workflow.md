@@ -224,7 +224,7 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 | `spec.md`, `evidence/`, `docs/records/` | `pair` |
 | `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |
 | `1_done`, `docs/records/log.md` | `archive` |
-| `user_ids` | creation, or the first write when the card has none |
+| `user_ids` | the card only: creation, or the first write when it has none. Subtasks are created with an empty list |
 | `tag_ids` | `plan` at creation; `next:you` in the write that changes the next open step |
 
 The full command, key and artifact tables are in [Reference](reference.md).

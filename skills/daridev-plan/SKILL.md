@@ -83,10 +83,11 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
    sprint column (or in progress when there is no sprint stage) — only from the backlog or sprint
    column; a card already in progress, validated or complete keeps its stage and the gate says so —
    re-reading `write_date`, `stage_id`, `state`, `user_ids` and `tag_ids` first. After the subtask batch,
-   re-read the children once — count, `parent_id`, `sequence`, `display_in_project` false and the
-   `— [owner]` name — and fix a mismatch before the report. A card that already has a `Steps` block
-   gets no second subtask set unless I say **refine**: then `Steps` is rewritten and the subtasks
-   are reconciled by `sequence`, never appended. Off: print the brief and steps. Then end the turn
+   re-read the children once — count, `parent_id`, `sequence`, `display_in_project` false, an empty
+   `user_ids` and the `— [owner]` name — and fix a mismatch before the report. A card that already has
+   a `Steps` block gets no second subtask set unless I say **refine**: then `Steps` is rewritten, the
+   subtasks are reconciled by `sequence`, never appended, and a child that still carries an assignee
+   is cleared in that batch. Off: print the brief and steps. Then end the turn
    with the `../daridev-status/SKILL.md` §From a phase block. Never green, never
    done, never cancel, never remove a blocker.
 

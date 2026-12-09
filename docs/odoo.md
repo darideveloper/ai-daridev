@@ -327,7 +327,9 @@ tag a later write may change, and only in the same call as the write that change
 step. A card with extra tags is reported, never silently rewritten.
 
 The assignee is the MCP uid. A named person resolves exactly; a card owned by another uid keeps
-that owner. No other tag or assignee is invented.
+that owner. No other tag or assignee is invented. The card is the only assignment surface: a
+subtask never carries an assignee, and a create that would inherit one is written with an empty
+list.
 
 ## The card description
 
@@ -343,9 +345,9 @@ The description has four live zones plus a legacy tail:
 
 The `Steps` block is one `<pre>` of markdown, so a copy keeps its shape. Every step line stays
 `- [ ]`; the subtask state is the status. Subtasks mirror the step names, carry an empty description
-and are hidden from the project view (`display_in_project=False`) — they track, they are never a
-document. The description is the whole plan: a teammate without MCP copies it and has every step,
-owner, check and file.
+and no assignee, and are hidden from the project view (`display_in_project=False`) — they track,
+they are never a document. The description is the whole plan: a teammate without MCP copies it and
+has every step, owner, check and file.
 
 ## Evidence
 

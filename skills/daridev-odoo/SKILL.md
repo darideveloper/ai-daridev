@@ -82,7 +82,7 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 | a card by name or slug | `id, name, project_id, stage_id` | 20 |
 | one card before a write | `stage_id, state, date_end, write_date, user_ids, tag_ids` | 1, filtered by `id` |
 | one card's description | `description` | 1, filtered by `id` |
-| its subtasks | `id, name, state, parent_id, sequence, display_in_project` | its children |
+| its subtasks | `id, name, state, parent_id, sequence, display_in_project, user_ids` | its children |
 | the board or a column | `id, name, stage_id, user_ids, tag_ids, priority, date_deadline` | 20, or 50 with `id, name, stage_id` |
 | the evidence attachment | `id, name, mimetype, file_size, res_id` | 20, `order: id desc` |
 | who am I | — `odoo_connection_info` | once a session |
@@ -142,6 +142,9 @@ One identity. The card's assignee is the MCP uid, written at creation and when t
 card owned by any other uid keeps that owner and reports it as `owned by uid <n>`. A named person
 resolves exactly. Derived, reported, not asked.
 
+The card is the only assignment surface: a subtask never carries an assignee. Its step name says who
+acts and `next:you` says when that is me.
+
 `next:you` mirrors the next open step: lowest `sequence` child not `1_done`/`1_canceled`;
 `02_changes_requested` is open, for its own owner. Set it in the same write that makes a `[you]`
 step next; clear it in the write that flips, cancels or closes it. Re-read `stage_id`, `state`,
@@ -196,15 +199,16 @@ Nobody else writes the description. Cap: the brief above `Steps` is 10 lines; `S
 
 `name` = `pN <step> — [agent|you]`, `description` empty, `parent_id`,
 `sequence = index × 10`, `state=01_in_progress`, `display_in_project=False` — Odoo defaults it
-true, so a subtask created without it becomes its own card in the project. Never write the
-subtask's `project_id`, `stage_id`, `user_ids` or description — Odoo may default an assignee from
-the create user and nothing reads it; the name mirrors its line in `Steps` and the detail stays
-there. A subtask never carries information the description does not: every step,
-rename, drop and park is mirrored into `Steps` in the same write. A card with no `Steps` block is
-legacy — read the steps from its subtasks. On a legacy card, new steps start at `max+10`; open
-legacy steps superseded by a new plan become `1_canceled` + ` (superseded)` with approval; a
-`1_done` step is never renamed or dropped. Review-created missing-work steps use
-`state=02_changes_requested` (yellow). States: `01_in_progress` · `1_done` ·
+true, so a subtask created without it becomes its own card in the project — and `user_ids: []`,
+because Odoo appends the creating user to a create without it (`default_get`) and the empty list is
+what stops it. Never write the subtask's `project_id`, `stage_id` or description; the name mirrors
+its line in `Steps` and the detail stays there. A refine clears a child that still carries an
+assignee, in the same batch that reconciles the steps. A subtask never carries information the
+description does not: every step, rename, drop and park is mirrored into `Steps` in the same write.
+A card with no `Steps` block is legacy — read the steps from its subtasks. On a legacy card, new
+steps start at `max+10`; open legacy steps superseded by a new plan become `1_canceled` +
+` (superseded)` with approval; a `1_done` step is never renamed or dropped. Review-created
+missing-work steps use `state=02_changes_requested` (yellow). States: `01_in_progress` · `1_done` ·
 `02_changes_requested` · `1_canceled`. Never delete a subtask.
 
 ## Evidence
@@ -248,7 +252,7 @@ while that surface is not deployed.
 | `spec.md`, `evidence/`, `docs/records/` | pair |
 | `docs/decisions/NNNN-<slug>.md` | archive, on approval |
 | `1_done`, `docs/records/log.md` | archive |
-| `user_ids` | creation, or the first write when the card has none; never replaces another uid |
+| `user_ids` | the card only: creation, or the first write when it has none; never replaces another uid. Subtasks are created with an empty list and never assigned |
 | `tag_ids` | plan at creation: `card_tag` + `card_tag_extra` + `agent`; `next:you` in the write that changes the next open step |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the
