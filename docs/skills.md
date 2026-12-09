@@ -1,7 +1,7 @@
 # Skills
 
 Audience: a team member choosing a skill or a variant.
-Last verified: 2026-12-07
+Last verified: 2026-12-09
 
 daridev ships seven skills: six user-facing skills and one shared contract. In OpenCode each
 user-facing skill also has a command wrapper; the contract has none.
@@ -59,7 +59,7 @@ card payloads; `show audit` / `full report` expands the audit detail.
   run. In the canonical checkout it asks `Worktree or current branch? [worktree]`; documentation-only
   and read-only work skips it.
 - **Pace** — `run` (default), `step` (a yes after every step), `batch` (agent steps first, then the
-  manual ones).
+  manual ones). `step stage` also stages each approved step (`git add -A`, `staged: N files`).
 - **Handoff** — a `[you]` step prints `what`, `files`, `check` and `then`, and waits for `done` or
   `do it`. It is never implemented without `do it`.
 - **Per step** — check red, minimum code, check green, screenshot when visual, flip the subtask.

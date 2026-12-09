@@ -52,6 +52,16 @@ My words already answer it — do not ask again, and never twice in one session.
 subagent) → `run`. My words set or change the pace for the session; the card is never rewritten.
 Switching pace mid-run never drops a deferred step — it still arrives as the one block.
 
+**Staging (`stage`).** `stage` in the same words (`/daridev-pair step stage`) makes each yes stage
+the step before the next one starts. The run starts from a clean tree before p1 — `git status
+--porcelain` empty, otherwise stop in one line with the paths. Each yes: `git add -A`, then
+`staged: N files` before the next step's check, N being what that yes staged (`file` when N is 1),
+omitted when N is 0; a failed stage stops the run in one line. `-A` filters only through
+`.gitignore`, so a repo without one stages its build noise. A correction re-opens the step — apply
+it, re-run its `check:`, report again — and nothing stages until a clean yes; a question or a stop
+stages nothing. `stage each step` turns it on mid-session, `no stage` off; `run` and `batch` never
+stage. The yes authorizes the stage only, never a commit.
+
 ## Handoff
 
 A `[you]` step, in any pace:
@@ -82,7 +92,8 @@ reports `p5 done by agent (planned [you])`; the card text is never rewritten.
 ## Per step — no stop unless the pace or the owner says so
 
 A `[you]` step prints the handoff above and waits: on "done" verify and flip, never implement it. In
-`step` pace, stop after the report line and wait for my yes.
+`step` pace, stop after the report line and wait for my yes; a staging run stages (Pace) before the
+next check runs, and a `[you]` step stages at that same yes.
 
 1. Write the check named in the plan.
 2. Show it fail.
@@ -117,13 +128,15 @@ missing or wrong check is a plan change — stop and ask.
   `Review` block proves that.
 - Propose one sentence for `docs/records/spec.md` under `## <domain>` when behaviour changed; on
   yes, create the file (`# Spec` header) when missing instead of only printing the line.
-- **Commit offer.** When this run left uncommitted changes, ask once with the question tool
-  (`../daridev-odoo/SKILL.md` §Ask) after the spec sentence and before the worktree line: the branch,
-  the explicit paths, then `Commit these N files on <branch>?` with `Commit and push` (recommended),
-  `Commit, no push`, `Leave it`. Yes → stage only those paths, commit and push. Leave it or a
-  dismissal → print the message and stop; never ask twice in the same turn. A subagent, or a session
-  with no question tool, takes `Leave it`. A clean tree, or changes from an earlier turn, prints the
-  message only.
+- **Commit offer.** When this run left uncommitted changes — unstaged, or already staged by a
+  `stage` run — ask once with the question tool (`../daridev-odoo/SKILL.md` §Ask) after the spec
+  sentence and before the worktree line: the branch, the paths, then `Commit these N files on
+  <branch>?` with `Commit and push` (recommended), `Commit, no push`, `Leave it`. A `stage` run takes
+  one final `git add -A` (the spec file lands after the last step) and lists
+  `git diff --cached --name-only`; any other run lists the explicit paths. Yes → commit and push,
+  staging those paths first when the run did not. Leave it or a dismissal → print the message and
+  stop; never ask twice in the same turn. A subagent, or a session with no question tool, takes
+  `Leave it`. A clean tree, or changes from an earlier turn, prints the message only.
 - Print the handoff: what shipped, the spec line, `worktree: removed|kept <path>`, and — when the
   offer was declined or never applied — the commit message for me to run. Then end the turn with the
   `../daridev-status/SKILL.md` §From a phase block; it carries the card state and the step count.

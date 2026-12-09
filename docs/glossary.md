@@ -1,7 +1,7 @@
 # Glossary
 
 Audience: anyone meeting a daridev term for the first time.
-Last verified: 2026-12-07
+Last verified: 2026-12-09
 
 | Term | Meaning |
 |---|---|
@@ -15,7 +15,7 @@ Last verified: 2026-12-07
 | **Gate** | A stop for your approval. Two per work item: the plan and the close. `step` pace adds one per step. |
 | **Green dot** | `state=03_approved` with the stage untouched, set by `pair` at its close. It means built and approved, not reviewed. |
 | **Light** | A run with no card: a one-liner plan, pair, archive. Odoo off. |
-| **Pace** | How `pair` runs: `run` (default), `step` (a yes after each step), `batch` (agent steps first, then manual ones). |
+| **Pace** | How `pair` runs: `run` (default), `step` (a yes after each step; `stage` also stages it), `batch` (agent steps first, then manual ones). |
 | **Session mode** | Whether this session writes cards: `Odoo: on` or `Odoo: off`, printed first by every phase. |
 | **Slug** | The kebab-case name under `daridev: card/<slug>`; it links the branch, the card and the log. |
 | **Step** | One action in `Steps`, with an owner (`[agent]` or `[you]`), a check and its files. |

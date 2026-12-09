@@ -1,14 +1,14 @@
 # Reference
 
 Audience: anyone looking up a command, key, cap or artifact.
-Last verified: 2026-12-07
+Last verified: 2026-12-09
 
 ## Commands
 
 | Command | Modes and flags | Writes |
 |---|---|---|
 | `/daridev-plan` | `split`; `check`; `check --no-tests`; a card; a one-liner; nothing. `--odoo` / `--no-odoo`. `refine` rewrites an existing `Steps` block. `show writes` prints the card payloads; `show audit` prints the audit detail. | No code. Card mode writes the description, the subtasks and the sprint move on approval when Odoo is on; off, it prints them. |
-| `/daridev-pair` | Pace `run` (default), `step` or `batch`; `--odoo` / `--no-odoo`. | Code and tests at the approved steps; the green dot at the close; the evidence gallery. |
+| `/daridev-pair` | Pace `run` (default), `step`, `step stage` or `batch`; `--odoo` / `--no-odoo`. | Code and tests at the approved steps; the green dot at the close; the evidence gallery. |
 | `/daridev-review` | A card; `--no-odoo`; the surface question; self mode is allowed. | One `Review` block; the validated move; step flips; the gallery check; missing work appended. |
 | `/daridev-archive` | A card or slug; `--no-odoo`; **skip review**. | `1_done`, `date_end`, the log; an ADR on approval. |
 | `/daridev-campaign` | `tags:Shell,Terminals`; `cards:#14842 "#14850"`; `fresh`; `--dry-run`; `--parallel N` (default 4); `--max N` (default 10). Always Odoo-on. | One worktree per card, merge, deploy wait, review, archive. Full contract: [Campaign](campaign.md). |

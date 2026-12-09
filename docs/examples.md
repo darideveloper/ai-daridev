@@ -1,7 +1,7 @@
 # Examples and exercises
 
 Audience: a developer or team practising the workflow before using it on real work.
-Last verified: 2026-12-07
+Last verified: 2026-12-09
 
 Each exercise states the goal, the setup, the commands, the expected output and the verification.
 Do them in order; Exercise 1 is the one that proves the install.
@@ -38,6 +38,8 @@ mkdir -p /tmp/daridev-lab
 cd /tmp/daridev-lab
 git init
 printf '<!-- daridev:start -->\n<!-- daridev:end -->\n' > AGENTS.md
+git add AGENTS.md
+git -c user.name=lab -c user.email=lab@example.com commit -qm "chore: init"
 ```
 
 **Steps:** open the agent in `/tmp/daridev-lab` and run:
@@ -49,16 +51,19 @@ printf '<!-- daridev:start -->\n<!-- daridev:end -->\n' > AGENTS.md
 Approve the plan, then:
 
 ```text
-/daridev-pair
+/daridev-pair step stage
 ```
 
-Choose **current branch** at the worktree question and **run** at the pace question. Finish with:
+Choose **current branch** at the worktree question; `step stage` answers the pace, so there is no
+second question. Finish with:
 
 ```text
 /daridev-archive
 ```
 
 **Expected:** `Odoo: off · chat-only`; a brief with `Problem`, `Done when` and 3–7 steps; one gate;
+after each yes the first line reads `staged: N files`; the close commits the index and the archive
+commits the log — choose **Commit, no push** at each offer, the lab has no remote;
 `docs/records/spec.md` and `docs/records/log.md` written; no card.
 
 **Verify:**
@@ -66,6 +71,7 @@ Choose **current branch** at the worktree question and **run** at the pace quest
 ```bash
 test -f /tmp/daridev-lab/docs/records/spec.md
 test -f /tmp/daridev-lab/docs/records/log.md
+test "$(git -C /tmp/daridev-lab rev-list --count HEAD)" -ge 2
 ```
 
 **Common failure:** `pair` asks the worktree question and you answer **worktree** — the exercise

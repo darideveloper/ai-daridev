@@ -1,7 +1,7 @@
 # Workflow
 
 Audience: a developer or reviewer learning the phases.
-Last verified: 2026-12-07
+Last verified: 2026-12-09
 
 Investigate → plan → validate → do → verify → archive. Two approvals: the plan and the close.
 Everything else is reported.
@@ -11,6 +11,8 @@ call for a batch — never a prompt printed and waited behind.
 
 `pair` asks once for the pace before p1: step by step, straight through, or manual steps batched.
 `run` is the default; two gates is the norm and `step` adds one per step, only when you ask for it.
+`step stage` also stages each approved step and reports `staged: N files`, so the index is the run
+when the close offer arrives.
 
 ## The phases
 
@@ -44,7 +46,8 @@ The shared `daridev-odoo` contract is not a command; see [Skills](skills.md).
 When a run leaves uncommitted changes, `pair` and `archive` ask once with the branch, the explicit
 paths and the message: `Commit and push` (recommended), `Commit, no push`, `Leave it`. A dismissal
 is `Leave it` and is not re-asked; a subagent takes it. A clean tree, or changes from an earlier
-turn, prints the message only.
+turn, prints the message only. A `step stage` run arrives with the index already built: its yes
+commits the index and its `N` counts `git diff --cached`.
 
 ## The card
 
@@ -100,7 +103,8 @@ handoff in any pace: the agent prints the command, files and check, then waits f
 ## Pace and handoff
 
 - `run` (default) — every step in order.
-- `step` — stop after every step for your yes.
+- `step` — stop after every step for your yes; `step stage` stages the approved step before the next
+  one starts and needs a clean tree before p1.
 - `batch` — every `[agent]` step first, then the `[you]` ones as one block, but only those nothing
   later depends on.
 
