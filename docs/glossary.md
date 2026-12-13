@@ -10,7 +10,7 @@ Last verified: 2026-12-09
 | **Card** | The Odoo task that carries the plan, the tracking subtasks and the evidence gallery. Optional; a light run has no card. |
 | **Carded** | A run that uses a card: plan → pair → archive, with or without review. |
 | **Done when** | The outcome the review probes. One bullet per surface; it is not a checklist. |
-| **Evidence gallery** | The `Evidence (daridev)` section on the card: one label and image (or one code line) per visual step. |
+| **Evidence gallery** | The `Evidence` section on the card: one label and image (or one code line) per visual step. |
 | **Full** | The complete path: plan → pair → review → archive, for delegated or risky work. |
 | **Gate** | A stop for your approval. Two per work item: the plan and the close. `step` pace adds one per step. |
 | **Green dot** | `state=03_approved` with the stage untouched, set by `pair` at its close. It means built and approved, not reviewed. |

@@ -129,7 +129,7 @@ parked at archive in the validated column → 5; anything else → 1.
    (HTTP 200, plus `deploy_expect` when declared); `skip` → no wait, probe the app root, no
    re-capture. Four attempts, ~400s; exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
-   `flock /tmp/opencode/playwright.lock`, and replaces that step's `Evidence (daridev)` entry
+   `flock /tmp/opencode/playwright.lock`, and replaces that step's `Evidence` entry
    (`../daridev-odoo/SKILL.md`: a re-capture replaces it, the old attachment stays as history). A
    capture that fails or cannot reproduce the step parks the card — the capture is the proof, not a
    label.

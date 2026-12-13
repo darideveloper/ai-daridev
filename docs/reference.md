@@ -69,8 +69,8 @@ Rules:
 | Evidence | `docs/records/evidence/<date>-<slug>/pN-<step>.png` — untracked |
 | Decisions | `docs/decisions/NNNN-<slug>.md` |
 | Card plan | the description top: `Problem`, `Done when`, out of scope, touched, `Steps` |
-| Review | `Review (daridev)` on the card |
-| Evidence gallery | `Evidence (daridev)` on the card; attachments on the card |
+| Review | `Review` on the card |
+| Evidence gallery | `Evidence` on the card; attachments on the card |
 | Slug line | `<p><em>daridev: card/<slug></em></p>` |
 
 ## Writes
@@ -81,7 +81,7 @@ Rules:
 | subtasks create/rename/sequence | `plan`; `review` for new steps, with their `Steps` line |
 | subtask state | `plan` (open), `pair` (done/drop), `review` (changes and new steps) |
 | attachment on the card | `pair`, the campaign’s re-capture, or a no-MCP teammate |
-| `Evidence (daridev)` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
+| `Evidence` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
 | `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
 | `spec.md`, `evidence/`, `docs/records/` | `pair` |
@@ -106,8 +106,10 @@ the model does not invoke it on its own.
 
 - `docs/ai-daridev/` is read in place; the skill prints `git mv docs/ai-daridev docs/records`. If
   both exist, stop and ask; never merge two memories.
-- Old blocks (`ai-daridev:start`), old slugs (`ai-daridev: story/<slug>`, `engram:`) and old
-  `Review (ai-daridev)` headings are read; new writes use the new names.
+- Old blocks (`ai-daridev:start`), old slugs (`ai-daridev: story/<slug>`, `engram:`) and suffixed
+  `Review (daridev)` / `Review (ai-daridev)` / `Evidence (daridev)` headings are read as the same
+  sections; new writes use plain `Review` / `Evidence` headings and normalise on the next write to
+  the section.
 - `decisions.md` is retired and read-only. The first ADR freezes it: `mkdir -p docs/decisions` and
   `git mv` it to `docs/decisions/legacy-decisions.md` unless that file already exists.
 - The first skill that writes asks once about folding an existing `openspec/` into the memory; the

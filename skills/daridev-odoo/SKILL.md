@@ -155,8 +155,8 @@ load → stop in one line and reload the card.
 
 ```
 [plan]      <h1>, Problem, Done when, Out of scope, Touched, Steps
-[review]    <h2>Review (daridev)</h2> ...        (above the slug line)
-[evidence]  <h2>Evidence (daridev)</h2> ...      (pair-owned, append-only)
+[review]    <h2>Review</h2> ...                  (above the slug line)
+[evidence]  <h2>Evidence</h2> ...                (append-only; see Who writes what)
 [frozen]    <p><em>daridev: card/<slug></em></p>
 [legacy]    <h2>Evidence (ai-daridev)</h2> ...   (old cards; byte-for-byte)
 ```
@@ -188,12 +188,20 @@ an evidence label) keeps its inline form; an evidence label is never a step; a h
 `what/files/check/then` are fields, not checks; a summary line may omit its checks. A dropped step
 stays `- ☐` and carries `(dropped)`.
 
+Headings: new writes use plain `Review` and `Evidence`. On read, `Review (daridev)`,
+`Review (ai-daridev)` and `Evidence (daridev)` are those same zones, told apart by position
+(review above the slug line; the live evidence zone after it and before the slug; the legacy
+`Evidence (ai-daridev)` tail after the slug). A phase that writes its own section normalises a
+suffixed heading to plain in the same write, and never creates a second section because a suffixed
+one is already there.
+
 `plan` writes the first zone, rewrites the slug line to `card/<slug>`, and preserves everything
 after it (or after an existing `Review` heading) byte-for-byte, including the evidence gallery. A
 legacy tail may be collapsed to one attachment pointer only with approval. `review` replaces only
 its section, inserting it before the slug, and mirrors a new or refused step into `Steps`.
-`campaign`'s park line is the only other write inside `Steps`. `pair` appends the evidence gallery.
-Nobody else writes the description. Cap: the brief above `Steps` is 10 lines; `Steps` is 3–7.
+`campaign`'s park line is the only other write inside `Steps`. `pair` appends the evidence gallery;
+the campaign's re-capture and a teammate without MCP write it too. Nobody else writes the
+description. Cap: the brief above `Steps` is 10 lines; `Steps` is 3–7.
 
 ## Subtasks = tracking
 
@@ -213,7 +221,7 @@ missing-work steps use `state=02_changes_requested` (yellow). States: `01_in_pro
 
 ## Evidence
 
-The card shows the screenshots in `Evidence (daridev)`, one entry per step, labelled
+The card shows the screenshots in `Evidence`, one entry per step, labelled
 `pN "<step>" — [owner] · <surface>` (`prod`, `staging`, `local`), with ` — not deployed` appended
 while that surface is not deployed.
 
@@ -221,13 +229,15 @@ while that surface is not deployed.
   `res_id=<card>`, `image/*`, > 0 bytes), named `pN-<step>.png`; the card renders
   `<p><img src="/web/image/{id}" …/></p>` under the label. A legacy attachment on a subtask is
   accepted on read.
-- A teammate without MCP pastes the image into `Evidence (daridev)`; Odoo attaches it to the card
+- A teammate without MCP pastes the image into `Evidence`; Odoo attaches it to the card
   the same way.
 - One entry per step; a re-capture replaces it; old attachments stay as history.
 - A non-visual step gets one `<code>` line under the label instead of an image; the text must be
   non-empty and the label must match a step in `Steps` and its subtask.
-- `pair` creates `Evidence (daridev)` only when missing, after the `Review` block and before the
-  slug line; it appends one entry per step, replacing that step's entry on a re-capture.
+- `pair` creates `Evidence` only when no live evidence heading (plain or `Evidence (daridev)`) sits
+  after the `Review` block and before the slug line; it appends one entry per step, replacing that
+  step's entry on a re-capture, and normalises a suffixed live heading to plain in the same write.
+  It never appends to the legacy tail after the slug line.
 - Local copy always: `docs/records/evidence/<YYYY-MM-DD>-<slug>/pN-<step>.png` under the canonical
   checkout's memory root (`docs/ai-daridev/evidence/` in a legacy repo), untracked, so removing the
   worktree cannot delete it. The folder's `.gitignore` (`*`, `!.gitignore`) is created in the root
@@ -246,7 +256,7 @@ while that surface is not deployed.
 | subtasks create/rename/sequence | plan; review for new steps, with their `Steps` line |
 | subtask state | plan (open), pair (done/drop), review (changes and new steps) |
 | attachment on the card | pair, or the campaign's post-deploy re-capture, or the teammate without MCP |
-| `Evidence (daridev)` gallery | pair, or the campaign's post-deploy re-capture, or the teammate without MCP |
+| `Evidence` gallery | pair, or the campaign's post-deploy re-capture, or the teammate without MCP |
 | `stage_id` + `state` | plan (sprint), pair (in progress; green dot at close, state only), review, archive (skip-review) |
 | `Review` block | review |
 | `spec.md`, `evidence/`, `docs/records/` | pair |

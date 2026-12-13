@@ -91,8 +91,10 @@ A solo repo skips step 3 when it has no agent account.
 
 - `docs/ai-daridev/` is read in place and the skill prints `git mv docs/ai-daridev docs/records`.
   If `docs/records/` already exists, stop and ask; never merge two memories.
-- Old blocks (`ai-daridev:start`), old slugs (`ai-daridev: story/<slug>`, `engram:`) and old
-  `Review (ai-daridev)` headings are read; new writes use the new names.
+- Old blocks (`ai-daridev:start`), old slugs (`ai-daridev: story/<slug>`, `engram:`) and suffixed
+  `Review (daridev)` / `Review (ai-daridev)` / `Evidence (daridev)` headings are read as the same
+  sections; new writes use plain `Review` / `Evidence` headings and normalise on the next write to
+  the section.
 - `decisions.md` is retired and read-only. The first ADR freezes it: `mkdir -p docs/decisions` and
   `git mv` it to `docs/decisions/legacy-decisions.md` unless that file is already there.
 - ADRs are `docs/decisions/NNNN-<slug>.md`, numbered per repo from `0001`, next = highest existing

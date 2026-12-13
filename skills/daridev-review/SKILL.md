@@ -58,7 +58,7 @@ Self mode is allowed; the block says `self-reviewed`.
 ## Review block
 
 ```html
-<h2>Review (daridev)</h2>
+<h2>Review</h2>
 <p><b>2026-11-17</b> — pass · prod</p>
 <ul>
   <li><b>{area}</b>: {actor} {probe} → {result}</li>
@@ -66,9 +66,9 @@ Self mode is allowed; the block says `self-reviewed`.
 ```
 
 Replace the whole section; insert it before the slug line; never touch the rest. If the card carries
-`Review (ai-daridev)`, replace that heading with `Review (daridev)` instead of adding a second
-section. When the probe ran locally, the line reads `pass · local — prod unproven`; the green dot is
-set and the surface is recorded.
+`Review (daridev)` or `Review (ai-daridev)`, replace that heading with plain `Review` instead of
+adding a second section. When the probe ran locally, the line reads
+`pass · local — prod unproven`; the green dot is set and the surface is recorded.
 
 ## Never
 

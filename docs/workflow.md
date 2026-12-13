@@ -222,7 +222,7 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 | description top: the brief and `Steps` | `plan`; `review` for a new or refused step; `campaign` for a park |
 | subtasks create/rename/sequence | `plan`; `review` for new steps |
 | subtask state | `plan` (open), `pair` (done/drop), `review` (changes and new steps) |
-| attachment and `Evidence (daridev)` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
+| attachment and `Evidence` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
 | `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
 | `spec.md`, `evidence/`, `docs/records/` | `pair` |

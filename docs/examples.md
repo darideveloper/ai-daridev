@@ -160,7 +160,7 @@ At the review surface question choose **local**; the block records
 `surface: local — prod unproven`.
 
 **Expected:** `pair` sets the green dot; `review` probes every `Done when`, writes one
-`Review (daridev)` block, flips the passing steps and moves the card to the validated column;
+`Review` block, flips the passing steps and moves the card to the validated column;
 `archive` closes it as `1_done` with `date_end`.
 
 **Verify:** the card is validated, the Review block names the surface, the green dot is present,
@@ -209,7 +209,7 @@ Use the slug or the pasted brief when archive asks; `--no-odoo` keeps it off the
 
 For a visual step, follow the printed upload block: the screenshot is under
 `docs/records/evidence/<date>-<slug>/pN-<step>.png`; open the card and paste the label and image
-under `Evidence (daridev)`, or send the files to the reviewer.
+under `Evidence`, or send the files to the reviewer.
 
 **Expected:** the code and the local evidence exist; the card is not edited by the teammate.
 
@@ -260,7 +260,7 @@ Answer before opening the details. Six questions.
    nothing asks once, default no.
 4. The plan and the close. `step` pace adds one per step.
 5. A step only you can do; the agent hands it over and never implements it without `do it`.
-6. In `docs/records/evidence/<date>-<slug>/pN-<step>.png`, and in the card’s `Evidence (daridev)`
+6. In `docs/records/evidence/<date>-<slug>/pN-<step>.png`, and in the card’s `Evidence`
    gallery when MCP is on.
 
 </details>

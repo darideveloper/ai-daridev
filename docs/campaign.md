@@ -90,7 +90,7 @@ One worktree per card, `--parallel` in flight, one closer. Where the loop starts
 3. **Deploy wait and re-capture.** 100s, then the `deploy_url` (HTTP 200, plus `deploy_expect` when
    declared); four attempts, ~400s. Exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
-   `flock /tmp/opencode/playwright.lock`, and replaces that step’s `Evidence (daridev)` entry. A
+   `flock /tmp/opencode/playwright.lock`, and replaces that step’s `Evidence` entry. A
    failed or unreproducible capture parks the card.
 4. **Review.** A fresh subagent runs `/daridev-review` in campaign mode; it probes the surface and
    never asks. Approved → it adds the validated move. Changes requested → the scheduler reverts the

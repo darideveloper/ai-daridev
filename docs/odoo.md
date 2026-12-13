@@ -337,8 +337,8 @@ The description has four live zones plus a legacy tail:
 
 ```
 [plan]      <h1>, Problem, Done when, Out of scope, Touched, Steps
-[review]    <h2>Review (daridev)</h2> ...
-[evidence]  <h2>Evidence (daridev)</h2> ...
+[review]    <h2>Review</h2> ...
+[evidence]  <h2>Evidence</h2> ...
 [frozen]    <p><em>daridev: card/<slug></em></p>
 [legacy]    <h2>Evidence (ai-daridev)</h2> ...   (old cards)
 ```
@@ -353,9 +353,10 @@ has every step, owner, check and file.
 
 `pair` captures a visual step on the chosen surface, masks client data, and saves the file under
 `docs/records/evidence/<date>-<slug>/pN-<step>.png` in the canonical checkout. With MCP it attaches
-the image to the card and appends the gallery entry to `Evidence (daridev)`, labelled
+the image to the card and appends the gallery entry to `Evidence`, labelled
 `pN "<step>" — [owner] · <surface>`. Without MCP it prints the local path and the upload
-instruction.
+instruction. Older cards may carry suffixed `Review (daridev)` / `Evidence (daridev)` headings;
+skills read them as the same sections and normalise to the plain headings on the next write.
 
 Cap: 1600×1000 and 500 KB. Redact secrets and mask client data before upload. The image resolves
 from `/web/image/{id}` and the attachment row on the card is verified before the step flips. Old
@@ -379,7 +380,7 @@ attachments. The skills never delete or bulk-update.
 Without Odoo credentials the skills print the manual checklist and still write the files; captures
 land in `docs/records/evidence/` instead of an attachment. A teammate with MCP reads the card
 directly; without MCP, they paste the card text and the skill works on that. They also paste the
-screenshots into the card’s `Evidence (daridev)` section — the label is printed by `pair` — or send
+screenshots into the card’s `Evidence` section — the label is printed by `pair` — or send
 the files to the reviewer if they cannot edit the card.
 
 ## Sources

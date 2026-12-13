@@ -106,9 +106,10 @@ next check runs, and a `[you]` step stages at that same yes.
    `docs/ai-daridev/evidence/`), so removing the worktree cannot delete it. Create the folder's
    `.gitignore` (`*` and `!.gitignore`) in the canonical root, where the PNGs land, when missing.
    With MCP: attach it to the card, append the
-   gallery entry to `Evidence (daridev)` (create the heading only when missing, after `Review` and
-   before the slug), and verify the attachment row on the card and the gallery entry before
-   flipping. Without MCP: print the handoff label and the upload instruction (see Close).
+   gallery entry to `Evidence` (create the heading only when no live plain or suffixed one exists,
+   after `Review` and before the slug), and verify the attachment row on the card and the gallery
+   entry before flipping. Without MCP: print the handoff label and the upload instruction (see
+   Close).
    Non-visual → one `<code>` line under the label.
 6. Flip the subtask to `1_done` (on) and report.
 7. `Plan 4/7 · next p5 "<step>" ([agent|you])`.
@@ -145,7 +146,7 @@ missing or wrong check is a plan change — stop and ask.
 
   ```
   Open the screenshot and confirm it shows the step. If it does, open the card in Odoo,
-  add each label under Evidence (daridev), and paste its image under it. If you cannot
+  add each label under `Evidence`, and paste its image under it. If you cannot
   edit the card, send the files to the reviewer.
 
   p5 "<step>" — [agent|you] · local — not deployed
