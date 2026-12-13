@@ -119,7 +119,8 @@ parked at archive in the validated column → 5; anything else → 1.
    campaign gate authorizes) then `/daridev-pair`. A card planned in pre-flight already carries the
    `Steps` the gate printed: the check re-reads the plan, the implementer never plans. A plan change
    parks the card, naming the change the next run's plan check applies (§2); a decision parks the
-   card. It returns `complete`, `blocked` or `partial`, the steps it flipped, the evidence, the
+   card. It returns `complete`, `blocked` or `partial`, the steps it flipped, the evidence
+   completeness (pair's Close line; a bare visual step makes it `partial`, parked below), the
    spec/decision lines and the worktree — clean or dirty, never committed. Anything but `complete`
    is parked, never integrated. A `[you]` step mid-card parks on that step, no new one.
 2. **Integrate** (the scheduler): commit the worktree on `feat/<slug>`, fetch, rebase onto
@@ -132,7 +133,8 @@ parked at archive in the validated column → 5; anything else → 1.
    `flock /tmp/opencode/playwright.lock`, and replaces that step's `Evidence` entry
    (`../daridev-odoo/SKILL.md`: a re-capture replaces it, the old attachment stays as history). A
    capture that fails or cannot reproduce the step parks the card — the capture is the proof, not a
-   label.
+   label. A visual step still bare after re-capture parks the card; campaign never writes a
+   `waived:` line or "archive anyway" — those exist only in the manual flow (§Evidence).
 4. **Review:** a fresh subagent runs `/daridev-review` in campaign mode — it probes the surface and
    never asks; `skip` probes the app root and takes review's not-deployed branch (`surface: local —
    prod unproven`, never a FAIL for a missing deploy) — with the gallery already re-captured unless

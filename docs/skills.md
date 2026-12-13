@@ -43,7 +43,8 @@ user-facing skill also has a command wrapper; the contract has none.
   it the workflow check, which also backfills `Steps` and updates the subtasks. `--no-tests` reads
   the code and skips the `check:` commands.
 - **Card** — `Problem`, `Done when`, `Out of scope`, `Touched` and 3–7 steps with a check and an
-  owner. The gate shows the brief and steps; on approval with Odoo on it writes the description,
+  owner, visual steps marked `visual: yes`. The gate shows the brief and steps; on approval with
+  Odoo on it writes the description,
   the subtasks and the sprint move; off, it prints the brief and steps.
 - **One-liner** — card mode with Odoo off.
 - **Nothing** — asks whether you want to split, plan a card, or check a plan, then stops.
@@ -62,12 +63,15 @@ card payloads; `show audit` / `full report` expands the audit detail.
   manual ones). `step stage` also stages each approved step (`git add -A`, `staged: N files`).
 - **Handoff** — a `[you]` step prints `what`, `files`, `check` and `then`, and waits for `done` or
   `do it`. It is never implemented without `do it`.
-- **Per step** — check red, minimum code, check green, screenshot when visual, flip the subtask.
+- **Per step** — check red, minimum code, check green, screenshot when visual (`visual: yes`), flip
+  the subtask. A visual capture that is impossible hands off as `[you]`; it never flips on a code
+  line alone.
 - **Stops** — a design decision not in the plan, adding something not asked, a test change, two
-  attempts without green, >50 lines or >3 files.
-- **Close** — every step green and your yes: the green dot (`state=03_approved`, stage untouched),
-  a spec sentence when behaviour changed, the commit offer, the no-MCP upload block when needed, then
-  the status block.
+  attempts without green, >50 lines or >3 files, an impossible visual capture.
+- **Close** — every step green, evidence complete or waived (`Evidence: N/M visual steps attached
+  · K waived`; off/no-MCP: `N/M local · uploaded 0`), and your yes: the green dot
+  (`state=03_approved`, stage untouched), a spec sentence when behaviour changed, the commit offer,
+  the no-MCP upload block when needed, then the status block.
 
 ## Review
 
@@ -77,21 +81,26 @@ card payloads; `show audit` / `full report` expands the audit detail.
   `surface: local — prod unproven`; it can still pass.
 - Probe every `Done when` as the lowest-privilege actor; a claim you cannot prove is FAIL.
 - Check the gallery: each visual label matches its `Steps` line and its subtask; the image is on the
-  card and resolves (a legacy attachment on the subtask is accepted).
-- Pass: flip the passing steps, move to the validated column and set `03_approved`, write the
-  `Review` block. Fail: `state=02_changes_requested`, move to In Progress, turn the failing steps
-  yellow, and append missing work to `Steps` and new subtasks.
+  card and resolves (a legacy attachment on the subtask is accepted). A visual step with no
+  resolving image and no waiver is bare — an evidence FAIL for that step.
+- Pass (probes pass, no evidence FAIL): flip the passing steps, move to the validated column and
+  set `03_approved`, write the `Review` block. Evidence-only fail (probes pass, a step bare):
+  write the block, yellow only the bare steps, no validated move. Fail: `state=02_changes_requested`,
+  move to In Progress, turn the failing steps yellow, and append missing work to `Steps` and new
+  subtasks.
 - Self mode is allowed; the block says `self-reviewed`. It never captures or uploads.
 
 ## Archive
 
 `daridev-archive` closes finished work:
 
-- Every step must be `1_done` or `1_canceled`.
+- Every step must be `1_done` or `1_canceled`, and every visual step imaged or waived; bare steps
+  are drift.
 - Green validated → `state=1_done`, `date_end` if empty, `next:you` cleared.
 - Active column, all steps closed, and you say **skip review** → one write with
   `stage_id=<validated>`, `state=1_done`, `date_end`; **no green dot**.
-- A behaviour change with no spec sentence is drift; it asks for **archive anyway**.
+- A behaviour change with no spec sentence, or a bare visual step, is drift; it asks for
+  **archive anyway**, and the log's `Shipped:` line records the evidence state.
 - Ask once `Lasting decision on this card? [y/N]`; a yes writes an ADR.
 - Log format, 4 lines:
 

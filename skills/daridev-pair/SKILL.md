@@ -99,9 +99,12 @@ next check runs, and a `[you]` step stages at that same yes.
 2. Show it fail.
 3. Minimum code to pass.
 4. Show it pass.
-5. Visual step → before the first one, ask once
+5. Visual step (`visual: yes` in `Steps`, or classified visual per `../daridev-odoo/SKILL.md`
+   §Evidence on an unmarked step — report the classification) → before the first one, ask once
    `Screenshots from prod, staging or local? [prod]` (default prod when deployed, local when not)
-   and keep it. Capture on that surface at 1600×1000, mask client data, save under the canonical
+   and keep it. Capture impossible (no browser/`playwright-cli`, a login I do not hold, surface
+   unreachable) → stop in one line and hand the capture off as `[you]`; never flip a visual step
+   on a `<code>` line alone. Capture on that surface at 1600×1000, mask client data, save under the canonical
    checkout's `docs/records/evidence/<date>-<slug>/pN-<step>.png` (a legacy repo:
    `docs/ai-daridev/evidence/`), so removing the worktree cannot delete it. Create the folder's
    `.gitignore` (`*` and `!.gitignore`) in the canonical root, where the PNGs land, when missing.
@@ -110,18 +113,26 @@ next check runs, and a `[you]` step stages at that same yes.
    after `Review` and before the slug), and verify the attachment row on the card and the gallery
    entry before flipping. Without MCP: print the handoff label and the upload instruction (see
    Close).
-   Non-visual → one `<code>` line under the label.
+   Non-visual → one `<code>` line under the label. A waived visual step → its
+   `waived: <reason> — <who> <date>` line instead of the image, only on my word.
 6. Flip the subtask to `1_done` (on) and report.
 7. `Plan 4/7 · next p5 "<step>" ([agent|you])`.
 
 Stop immediately on: a design decision not in the plan; adding something not asked; a change that
-needs a test changed, skipped or deleted; two attempts without green; >50 lines or >3 files. A
+needs a test changed, skipped or deleted; two attempts without green; >50 lines or >3 files; a
+visual capture that is impossible (step 5). A
 missing or wrong check is a plan change — stop and ask.
 
 ## Close (only when every step is green and I say yes)
 
 - List open steps as `- ☐ pN "<step>" — [agent|you]`; a flipped one prints `- ☑`, a dropped one
   stays `- ☐` with `(dropped)`, never deleted (`1_canceled`).
+- **Evidence completeness.** Before the green dot: every visual step (marked, or classified per
+  `../daridev-odoo/SKILL.md` §Evidence on an unmarked card) is imaged or waived — on, verify by
+  the gallery `/web/image/{id}` ids (§Evidence); off or MCP unavailable, verify the local PNG
+  exists and its label printed. Print `Evidence: N/M visual steps attached · K waived`
+  (off/no-MCP: `Evidence: N/M local · uploaded 0`). A bare visual step → no green dot: list it
+  and stop the close — capture it, waive it on my word, or leave it open as `[you]`.
 - **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
   untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
   never the validated column.
@@ -153,12 +164,12 @@ missing or wrong check is a plan change — stop and ask.
      docs/records/evidence/<date>-<slug>/p5-<step>.png   (canonical checkout, never the worktree)
   ```
 
-  A non-visual step prints the same label and the `<code>` line to paste. The label line is evidence
-  only, not a step: a step list uses `- ☐`.
+  A non-visual step prints the same label and the `<code>` line to paste; a waived visual step
+  prints its `waived:` line. The label line is evidence only, not a step: a step list uses `- ☐`.
 
 ## Never
 
 Implement a `[you]` step without my `do it`, review yourself, archive, move the card forward, set
 `1_done` or `date_end`, green a card with an open step, commit without the close offer's yes, write
 `log.md`, rewrite the description, write a subtask description, add what the plan does not name.
-Never print a bare id.
+Never green a card with a bare visual step. Never print a bare id.

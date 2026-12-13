@@ -9,8 +9,8 @@ Last verified: 2026-12-07
 - An agent. OpenCode is verified; Claude Code, Codex, Gemini, Continue, Windsurf, Kiro and Devin
   are documented but unverified.
 - Optional Odoo: `uv`, an Odoo 17–18 account and an API key. See [Odoo](odoo.md).
-- Optional visual evidence: Node, `playwright-cli` and a browser; ImageMagick `convert` for the
-  500 KB cap.
+- Visual evidence: Node, `playwright-cli` and a browser (required to capture a visual step;
+  `install.sh --check` warns when either is missing); ImageMagick `convert` for the 500 KB cap.
 
 Python does not need to be installed on the host: `uv` fetches it for the Odoo MCP.
 

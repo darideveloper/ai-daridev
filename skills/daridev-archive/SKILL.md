@@ -18,10 +18,14 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 ## Steps
 
 1. Load the card (`name`, `stage_id`, `state`, `user_ids`, children, `depend_on_ids`,
-   `dependent_ids`, `date_end`, `write_date`) or the pasted brief. Read `docs/records/spec.md` (or
+   `dependent_ids`, `date_end`, `write_date`), plus its `description` (the one-card, limit-1 read
+   in `../daridev-odoo/SKILL.md` §Reads) for the evidence gate, or the pasted brief. Read `docs/records/spec.md` (or
    `docs/ai-daridev/`) and the related ADRs (`rg docs/decisions/ 2>/dev/null`, or the legacy
    `docs/ai-daridev/decisions.md`, read-only).
-2. **Gate.** Every step must be `1_done`/`1_canceled`. Then:
+2. **Gate.** Every step must be `1_done`/`1_canceled`. On, every visual step (marked, or
+   classified per `../daridev-odoo/SKILL.md` §Evidence) must also be imaged or waived — verify by
+   the gallery `/web/image/{id}` ids (§Evidence); a bare step is drift (step 3), `1_canceled`
+   exempt. Then:
    - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
    - card in an active column, all steps closed, and I say **skip review** → one write:
      `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
@@ -30,7 +34,8 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 
    Refuse an open step, a cancelled card, an archived card, another project. List what frees and
    what stays blocked.
-3. Drift: a behaviour change with no spec sentence is listed; continue only on "archive anyway".
+3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continue
+   only on "archive anyway".
 4. **Decision.** Ask once with the question tool (`../daridev-odoo/SKILL.md` §Ask)
    `Lasting decision on this card? [y/N]`. Yes → propose the ADR at the
    close, before the log: `docs/decisions/NNNN-<slug>.md` (next = highest existing + 1, `0001` when
@@ -42,7 +47,8 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 
    ```markdown
    ## <slug> — <date>
-   Shipped: <one line, plus the proof when review was skipped>.
+   Shipped: <one line, plus the proof when review was skipped, and the evidence state when waived
+   or archived anyway — `evidence: waived pN` / `archive anyway: no evidence on pN`>.
    Decided: <docs/decisions/NNNN-<slug>.md — only when written this run or already covering the card>.
    Follow-up: <only when a card exists — #id>.
    ```
@@ -63,4 +69,5 @@ Off: no card, no stage, no evidence gate — the log, the spec sentence and step
 ## Never
 
 Set the green dot, set `1_canceled`, create a card silently, write above the root, append to a
-legacy `decisions.md`, archive a card with an open step, invent a retro.
+legacy `decisions.md`, archive a card with an open step or a bare visual step (without
+"archive anyway"), invent a retro.

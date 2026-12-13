@@ -70,11 +70,13 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
    plain bullets — it is outcomes, not a checklist. 3–7 steps, one action each, ≤80 chars in the
    action, verb first, each with a `check` and an owner. The `Steps:` list is what the card carries
    inside one `<pre>`, so keep the two-space `check:`/`files:` fields and never fence a command
-   here; the chat render (`## Render`) shows each check as `  - ☐`. Never invent; ask.
-4. Audit before the gate: coverage, scope creep, order, risk, a simpler alternative. Auto-fix the
-   unambiguous; ask only what changes an action.
+   here; the chat render (`## Render`) shows each check as `  - ☐`. A visual step
+(`../daridev-odoo/SKILL.md` §Evidence) carries a two-space `visual: yes` field in the card `Steps`;
+absent means non-visual. Never invent; ask.
+4. Audit before the gate: coverage, scope creep, order, risk, visual marking, a simpler alternative.
+   Auto-fix the unambiguous; ask only what changes an action.
 5. **Gate.** Show the brief and the steps, rendered as `## Render`, then one line naming what apply
-   touches — the description top, N subtasks, the stage. The mechanics (the `<pre>`, `sequence`, the
+   touches — the description top, N subtasks (M visual), the stage. The mechanics (the `<pre>`, `sequence`, the
    assignee list) print only on `show writes`. Stop.
 6. Apply. On: one description write carrying the whole brief and `Steps` (preserving the review
    block, the evidence gallery, the slug line and any legacy tail) and `next:you` — set when p1 is
@@ -96,7 +98,8 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
 - **Workflow** (a card is named): read it, `docs/records/spec.md` (or `docs/ai-daridev/`), the
   related ADRs under `docs/decisions/` (or `docs/ai-daridev/decisions.md`, read-only), and the
   files the steps name. Read the steps from `Steps`; no block → legacy, read the subtasks. **Backfill:** give a legacy card a `Steps`
-  block built from its subtask names and descriptions, shown in the plan gate, then the one
+  block built from its subtask names and descriptions, classifying each step by
+  `../daridev-odoo/SKILL.md` §Evidence and adding `visual: yes` where it applies, shown in the plan gate, then the one
   description write; leave the legacy subtask text as history. A step a subtask has and `Steps`
   lacks is a finding, and the backfill appends it. Audit, then two gates — the plan, then the
   writes. Update only the description top, the subtasks and `next:you`. Never move or create a card.
@@ -144,6 +147,8 @@ is the write format; the mechanics stay behind `show writes`.
   80-char action cap wins; when the name does not fit, the id moves to the `check` line.
 - A check states what will be observed in the words the reader cares about — `0039 exists and quotes
   her sentence` — never a negation of the artifact (`no Status field`, `byte-identical to today`).
+- Visuality is card-only (`visual: yes` in `Steps`, §Card step 3); the chat render and subtask names
+  never carry it — the gate line counts visual steps.
 - Every step is `- [ ]` in the card, always; the chat render shows `- ☐` for open, `- ☑` for a step
   already `1_done` or — in a standalone check — already satisfied, and for a check that passed. It
   never writes the glyph back: in a card the subtask is the status, so a step the code already

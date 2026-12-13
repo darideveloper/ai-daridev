@@ -213,7 +213,8 @@ under `Evidence`, or send the files to the reviewer.
 
 **Expected:** the code and the local evidence exist; the card is not edited by the teammate.
 
-**Verify:** every visual label matches a step in `Steps` and the local file exists.
+**Verify:** every visual label matches a step in `Steps` and the local file exists; a waived
+visual step shows its `waived:` line instead of an image.
 
 **Common failure:** the local path points into the canonical checkout, not the worktree — that is
 deliberate.

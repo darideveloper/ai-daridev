@@ -166,13 +166,15 @@ check and file. The subtasks are a checklist, never a document.
 
 `Steps` is one `<pre>` block of markdown so a copy keeps its shape. Every step line stays `- [ ]`
 — the subtask `state` is the status — the `check:`/`files:` lines are two-space fields, and `<`,
-`>`, `&` are escaped:
+`>`, `&` are escaped. A visual step (§Evidence) carries one more two-space field, `visual: yes`;
+absent means non-visual on a marked card:
 
 ```html
 <p><b>Steps</b></p>
 <pre>- [ ] p1 Add a hidden status region — [agent]
   check: npx playwright test tests/e2e/scan-report.spec.ts
   files: src/layouts/Layout.astro, tests/e2e/scan-report.spec.ts
+  visual: yes
 - [ ] p2 Run the mobile suites — [agent]
   check: npx playwright test --project="local: mobile-chrome"
 </pre>
@@ -225,6 +227,11 @@ The card shows the screenshots in `Evidence`, one entry per step, labelled
 `pN "<step>" — [owner] · <surface>` (`prod`, `staging`, `local`), with ` — not deployed` appended
 while that surface is not deployed.
 
+**Visual** ⇔ the step changes rendered output (template, CSS, component, admin UI, email, PDF)
+or a `Done when` line names a surface a user sees. `plan` marks it with `visual: yes` in `Steps`;
+on an unmarked (legacy) card the reader classifies by this definition and reports the
+classification per step — never silently defaults to a `<code>` line.
+
 - The image is attached to **the card** (`ir.attachment`, `res_model=project.task`,
   `res_id=<card>`, `image/*`, > 0 bytes), named `pN-<step>.png`; the card renders
   `<p><img src="/web/image/{id}" …/></p>` under the label. A legacy attachment on a subtask is
@@ -234,6 +241,10 @@ while that surface is not deployed.
 - One entry per step; a re-capture replaces it; old attachments stay as history.
 - A non-visual step gets one `<code>` line under the label instead of an image; the text must be
   non-empty and the label must match a step in `Steps` and its subtask.
+- A visual step may instead carry one waiver line under its label:
+  `<code>waived: <reason> — <who> <date></code>`, written by `pair` or the card editor. It satisfies
+  the gate, is reported as waived (never silently), and is never written by `campaign` — a campaign
+  parks a bare visual step instead.
 - `pair` creates `Evidence` only when no live evidence heading (plain or `Evidence (daridev)`) sits
   after the `Review` block and before the slug line; it appends one entry per step, replacing that
   step's entry on a re-capture, and normalises a suffixed live heading to plain in the same write.
@@ -243,10 +254,15 @@ while that surface is not deployed.
   worktree cannot delete it. The folder's `.gitignore` (`*`, `!.gitignore`) is created in the root
   that receives the PNGs — the canonical memory root — when missing, and committed there.
 - Verify before flipping: the image resolves and the attachment row is on the card, `image/*`,
-  `file_size > 0`; for a code line, the text is non-empty. Read them `order: id desc` (§Reads) so a
-  card with history keeps its newest capture inside the window. Never a
-  `.txt` link as the only proof; never delete an orphan. The probe block in `Review` is what proves
-  the Done-when.
+  `file_size > 0`; for a code line, the text is non-empty. Verify by the `/web/image/{id}` ids in
+  the gallery entries — read those attachment rows by id (paginate `res_id=<card>` only when a
+  row is missing); the newest-20 window (§Reads) alone can miss an older step on a card with
+  re-capture history. Never a `.txt` link as the only proof; never delete an orphan. The probe
+  block in `Review` is what proves the Done-when.
+- **Completeness gates.** Every visual step imaged or waived is required at `pair`'s Close (before
+  the green dot), for a `review` Pass, and at `archive`; missing steps block each. `archive` lists
+  missing steps as drift and continues only on "archive anyway", recorded in the log
+  (`daridev-archive`). Cleared (`1_canceled`) steps need no evidence. `campaign` parks instead.
 
 ## Who writes what
 

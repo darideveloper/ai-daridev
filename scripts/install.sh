@@ -187,6 +187,9 @@ check() {
       fi
     done
   done
+  command -v playwright-cli >/dev/null 2>&1 || say "warn  playwright-cli missing (visual evidence capture)"
+  command -v node >/dev/null 2>&1 || say "warn  node missing (visual evidence capture)"
+  say "fork  $(git -C "$FORK" rev-parse --short HEAD 2>/dev/null || echo unknown)  $FORK"
   return $rc
 }
 

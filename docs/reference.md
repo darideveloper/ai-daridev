@@ -70,7 +70,7 @@ Rules:
 | Decisions | `docs/decisions/NNNN-<slug>.md` |
 | Card plan | the description top: `Problem`, `Done when`, out of scope, touched, `Steps` |
 | Review | `Review` on the card |
-| Evidence gallery | `Evidence` on the card; attachments on the card |
+| Evidence gallery | `Evidence` on the card; attachments on the card; one image or `waived:` line per visual step |
 | Slug line | `<p><em>daridev: card/<slug></em></p>` |
 
 ## Writes

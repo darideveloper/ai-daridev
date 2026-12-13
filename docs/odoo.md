@@ -362,6 +362,15 @@ Cap: 1600×1000 and 500 KB. Redact secrets and mask client data before upload. T
 from `/web/image/{id}` and the attachment row on the card is verified before the step flips. Old
 attachments stay as history; none are deleted.
 
+A step is **visual** when it changes rendered output (template, CSS, component, admin UI, email,
+PDF) or a `Done when` line names a surface a user sees. `plan` marks it `visual: yes` in `Steps`;
+on an unmarked card the reader classifies by that definition and reports it. Every visual step
+must be imaged or waived — `waived: <reason> — <who> <date>` under its label — before `pair`
+greens the card, for a `review` pass, and at `archive` (missing steps are drift there, archived
+only on “archive anyway” and recorded in the log). A campaign parks a bare visual step instead of
+waiving it. Verification reads the `/web/image/{id}` rows named in the gallery, so re-capture
+history cannot hide an older step’s image.
+
 ## Permissions
 
 A plan creates one card and up to seven subtasks, so a per-call `ask` policy means up to eight

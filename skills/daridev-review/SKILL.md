@@ -31,24 +31,33 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
    limit or export, enumerate the sibling surfaces (each export, bulk action, list, detail,
    autocomplete, API). Record actor + probe + result. A claim you cannot prove is FAIL, never PASS,
    except the not-deployed case above.
-5. **Gallery.** Each visual step has a label matching its step in `Steps` and its subtask
+5. **Gallery.** Each visual step (`visual: yes`, or classified per `../daridev-odoo/SKILL.md`
+   §Evidence on an unmarked card) has a label matching its step in `Steps` and its subtask
    (`pN "<step>"`); the subtask is only the tracker, the image lives on the card. The image
    resolves (`/web/image/{id}` with an `ir.attachment` on the card, `image/*`, `file_size > 0`; a
-   legacy attachment on the subtask is accepted). A missing or mismatched entry is a finding; never
-   upload or capture.
+   legacy attachment on the subtask is accepted). Verify by the gallery ids (§Evidence). A visual
+   step is **bare** when its entry is missing or mismatched, its image does not resolve, and it
+   carries no waiver — bare is an evidence FAIL for that step (step 6); never upload or capture.
 6. Verdict table: each Done-when pass/fail/manual, each step pass/fail/not reached, one evidence
-   line each. Screenshots are not graded; the probe is.
+   line each. The probe grades the Done-when; the evidence line grades the gallery — FAIL for a
+   bare visual step, `waived` for a waiver line (§Evidence), never a grade of image quality.
 7. **Gate.** Show the verdict and the exact writes.
-   - Pass → flip every step that passed to `1_done` (one update), then one card update
-     (`03_approved`, validated column, `next:you` cleared if present) plus the `Review` block. A step
-     that is not `1_done`/`1_canceled` blocks the green dot: list it instead of approving.
+   - Pass (probes pass and no evidence FAIL) → flip every step that passed to `1_done` (one update),
+     then one card update (`03_approved`, validated column, `next:you` cleared if present) plus the
+     `Review` block. A step that is not `1_done`/`1_canceled` blocks the green dot: list it instead
+     of approving.
+   - Evidence-only fail (probes pass, a visual step bare) → no validated move, no green: the
+     `Review` block plus only the bare visual steps to `02_changes_requested` (yellow), `next:you`
+     kept consistent with the new next open step. Probes stay recorded as passed; a later capture
+     (or waiver, by `pair`) and re-review closes it.
    - Fail → one card update (`state=02_changes_requested` + move to **In Progress** from Backlog,
      Sprint Backlog, In Progress or Sprint Complete; `next:you` kept consistent with the new next
      open step); stop from a later stage. Then the `Review`
      block, the failing steps to `02_changes_requested`, and missing work appended to `Steps` **and**
      created as new subtasks with `state=02_changes_requested` (yellow).
 8. Apply, then print the verdict and the checklist states: `- ☑ pN "<step>" — [agent|you]` for a
-   passed/`1_done` step and `- ☐ pN "<step>" — [agent|you]` for a failed or not-reached one, each
+   passed/`1_done` step and `- ☐ pN "<step>" — [agent|you]` for a failed, not-reached or
+   bare-evidence one, each
    with the probe that proves it (its `check:` line or the Done-when probe) as `  - ☑`/`  - ☐`
    and the observed result. The verdict table stays a table. Then the
    `../daridev-status/SKILL.md` §From a phase block, after the checklist.
@@ -68,9 +77,10 @@ Self mode is allowed; the block says `self-reviewed`.
 Replace the whole section; insert it before the slug line; never touch the rest. If the card carries
 `Review (daridev)` or `Review (ai-daridev)`, replace that heading with plain `Review` instead of
 adding a second section. When the probe ran locally, the line reads
-`pass · local — prod unproven`; the green dot is set and the surface is recorded.
+`pass · local — prod unproven`; the green dot is set and the surface is recorded. An
+evidence-only fail reads `fail · <surface> — evidence missing pN "<step>"`.
 
 ## Never
 
 Capture a screenshot, upload, write outside its section (except a step's line in `Steps`), create a
-card, archive, write `log.md`, invent a verdict, grade an attachment.
+card, archive, write `log.md`, invent a verdict, grade image quality.

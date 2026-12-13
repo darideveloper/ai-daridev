@@ -175,7 +175,13 @@ conversation and only the files are written. Full rules: [Odoo → Mode](odoo.md
 `pair` asks once `Screenshots from prod, staging or local? [prod]`; `review` asks once
 `Probe against prod or local? [prod]`. A probe on local, or on a card that is not deployed, is
 recorded as `surface: local — prod unproven`; it can still pass and green the card, and the block
-names the surface. It is not a failure. Details: [Odoo → Evidence](odoo.md#evidence).
+names the surface. It is not a failure.
+
+A step is visual when it changes rendered output or a `Done when` names a user-visible surface;
+`plan` marks it `visual: yes`. Every visual step must be imaged or waived (`waived: <reason> —
+<who> <date>`) before `pair` greens the card, for a `review` pass, and at `archive` — a bare
+visual step blocks each (at archive it is drift, archived only on “archive anyway”). A campaign
+parks a bare visual step instead of waiving it. Details: [Odoo → Evidence](odoo.md#evidence).
 
 ## Memory
 
