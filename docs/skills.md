@@ -1,7 +1,7 @@
 # Skills
 
 Audience: a team member choosing a skill or a variant.
-Last verified: 2026-12-09
+Last verified: 2026-12-15
 
 daridev ships seven skills: six user-facing skills and one shared contract. In OpenCode each
 user-facing skill also has a command wrapper; the contract has none.
@@ -69,7 +69,7 @@ card payloads; `show audit` / `full report` expands the audit detail.
 - **Stops** — a design decision not in the plan, adding something not asked, a test change, two
   attempts without green, >50 lines or >3 files, an impossible visual capture.
 - **Close** — every step green, evidence complete or waived (`Evidence: N/M visual steps attached
-  · K waived`; off/no-MCP: `N/M local · uploaded 0`), and your yes: the green dot
+  · K waived`; off: `N/M temp · uploaded 0`), and your yes: the green dot
   (`state=03_approved`, stage untouched), a spec sentence when behaviour changed, the commit offer,
   the no-MCP upload block when needed, then the status block.
 
@@ -82,7 +82,8 @@ card payloads; `show audit` / `full report` expands the audit detail.
 - Probe every `Done when` as the lowest-privilege actor; a claim you cannot prove is FAIL.
 - Check the gallery: each visual label matches its `Steps` line and its subtask; the image is on the
   card and resolves (a legacy attachment on the subtask is accepted). A visual step with no
-  resolving image and no waiver is bare — an evidence FAIL for that step.
+  resolving image and no waiver is bare — an evidence FAIL for that step. Missing temp staging is
+  never bare on-mode; off-mode, review grades the same-machine temp files it has seen.
 - Pass (probes pass, no evidence FAIL): flip the passing steps, move to the validated column and
   set `03_approved`, write the `Review` block. Evidence-only fail (probes pass, a step bare):
   write the block, yellow only the bare steps, no validated move. Fail: `state=02_changes_requested`,
@@ -94,8 +95,8 @@ card payloads; `show audit` / `full report` expands the audit detail.
 
 `daridev-archive` closes finished work:
 
-- Every step must be `1_done` or `1_canceled`, and every visual step imaged or waived; bare steps
-  are drift.
+- Every step must be `1_done` or `1_canceled`, and every visual step gallery-resolved or waived
+  on-mode (temp-backed off-mode); bare steps are drift.
 - Green validated → `state=1_done`, `date_end` if empty, `next:you` cleared.
 - Active column, all steps closed, and you say **skip review** → one write with
   `stage_id=<validated>`, `state=1_done`, `date_end`; **no green dot**.
@@ -114,8 +115,8 @@ Follow-up: <only when a card exists — #id>
 - ADR format, ≤15 lines: `# <title>`, `Decided: <date>`, `Because:`, `Alternatives:`, `Consequence:`.
 - A follow-up that matters becomes a card now or is dropped. Then the commit offer and the status
   block.
-- Off: no card, no stage, no evidence gate; the log, the spec sentence, an ADR and the commit offer
-  only.
+- Off: no card, no stage; the temp evidence check still applies (missing is drift) — the log, the
+  spec sentence, an ADR and the commit offer only.
 
 ## Campaign
 

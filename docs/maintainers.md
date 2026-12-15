@@ -1,7 +1,7 @@
 # Maintainers
 
 Audience: someone changing the skills, the installer, or a migration.
-Last verified: 2026-12-07
+Last verified: 2026-12-15
 
 ## Repo layout
 
@@ -26,7 +26,9 @@ does not carry a target project’s `docs/records/`.
 4. symlinks `commands/*.md` into `~/.config/opencode/commands`;
 5. creates the two global blocks — `daridev` and `tokens` — in `~/.config/opencode/AGENTS.md`, and
    in the Claude, Gemini and Codex instruction files when that agent’s home exists; migrates each
-   existing marker pair separately and keeps a timestamped backup;
+   existing marker pair separately and keeps a timestamped backup. A file that imports the hub
+   `~/.agents/AGENTS.md` (the overlay layout) is skipped by the migrator and accepted by
+   `--check` as hub-imported — overlays never restate the blocks;
 6. prints the Odoo MCP pointer.
 
 It never installs packages, never edits JSON/TOML, and never touches credentials.
@@ -101,8 +103,10 @@ A solo repo skips step 3 when it has no agent account.
   + 1; `archive` writes one only when you approve it at the close gate.
 - The first skill that writes asks once about folding an existing `openspec/` into the memory; the
   originals stay as history.
-- The memory is created by the write that needs it: `pair` creates `docs/records/`, `spec.md` and
-  `evidence/.gitignore`; `archive` creates `log.md`. No empty stubs.
+- The memory is created by the write that needs it: `pair` creates `docs/records/` and `spec.md`;
+  `archive` creates `log.md`. No empty stubs. Screenshots never land in the repo: on-mode they are
+  card attachments only (temp staging under `/tmp/opencode/daridev-evidence/`), off-mode the temp
+  files outside the repo are the evidence.
 
 ## Release and update
 

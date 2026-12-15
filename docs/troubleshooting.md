@@ -1,7 +1,7 @@
 # Troubleshooting
 
 Audience: anyone whose install, phase or card is not behaving.
-Last verified: 2026-12-07
+Last verified: 2026-12-15
 
 ## Install
 
@@ -55,8 +55,9 @@ Full setup: [Odoo](odoo.md).
 
 | Symptom | Fix |
 |---|---|
-| Evidence is not on the step | `pair` Close, `review` Pass and `archive` block on a bare visual step; capture it (or hand the capture off as `[you]`), waive it with `waived: <reason> — <who> <date>`, or — at archive only — say “archive anyway”. The file is under `docs/records/evidence/`; a no-MCP teammate pastes it into the card gallery |
-| `docs/records/evidence/` shows in `git status` | commit its `.gitignore` (`*` and `!.gitignore`); the images stay untracked |
+| Gallery image missing or unresolved on-mode | `pair` Close, `review` Pass and `archive` block on a bare visual step; capture and attach it (or hand the capture off as `[you]`), waive it with `waived: <reason> — <who> <date>`, or — at archive only — say “archive anyway” |
+| Temp screenshot missing off-mode | Off-mode evidence is the same-machine temp file under `/tmp/opencode/daridev-evidence/`; re-capture it there or waive the step — at archive it is drift |
+| Temp staging missing after `pair` Close on-mode | Expected: staging is discarded at Close and the card gallery is the record; missing staging never blocks `review` or `archive` |
 | The screenshot is too large | capture at 1600×1000 and keep it under 500 KB; redact first, never after upload |
 | The image does not render | the attachment must be on the card, `image/*`, with a non-zero size; verify the `/web/image/{id}` row |
 

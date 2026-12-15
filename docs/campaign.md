@@ -1,7 +1,7 @@
 # Campaign
 
 Audience: a team member running a batch of cards unattended.
-Last verified: 2026-12-07
+Last verified: 2026-12-15
 
 `/daridev-campaign` is the scheduler. It never implements and never reviews: subagents do, and one
 closer serializes `main`. One invocation authorizes the writes in **The gate** and the local actions
@@ -67,7 +67,7 @@ One table — card, next open step, owner, blockers, branch, worktree, and a par
 - the green dot in place at pair’s close; review’s validated move; review’s fail (`03→02`);
 - archiving each green card (`state=1_done`, `date_end` when empty), then committing and pushing
   `log.md`;
-- removing the card’s worktree after a successful archive.
+- removing the card’s worktree and discarding its evidence temp folders after a successful archive.
 
 It never skips review, waives evidence, archives drift, creates a visible `1_canceled`, runs a
 destructive non-code step, `rm -rf`s a worktree, force-pushes, or touches a card from another
@@ -90,7 +90,9 @@ One worktree per card, `--parallel` in flight, one closer. Where the loop starts
 3. **Deploy wait and re-capture.** 100s, then the `deploy_url` (HTTP 200, plus `deploy_expect` when
    declared); four attempts, ~400s. Exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
-   `flock /tmp/opencode/playwright.lock`, and replaces that step’s `Evidence` entry. A
+   `flock /tmp/opencode/playwright.lock`, saves temp staging under
+   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (kept till cleanup, §6), and replaces that
+   step’s `Evidence` entry. A
    failed or unreproducible capture parks the card.
 4. **Review.** A fresh subagent runs `/daridev-review` in campaign mode; it probes the surface and
    never asks. Approved → it adds the validated move. Changes requested → the scheduler reverts the
@@ -101,7 +103,8 @@ One worktree per card, `--parallel` in flight, one closer. Where the loop starts
    Drift parks. A lasting decision found while implementing parks the card; found at archive, it
    parks the card before it closes — the answered step is the ADR approval.
 6. **Clean up.** Stop any dev server, `git worktree remove`, `prune`, `branch -d` (merged only),
-   `fetch -p`. Parked cards keep their worktree.
+   `fetch -p`; an archived card's evidence temp folders (`/tmp/opencode/daridev-evidence/*-<slug>/`)
+   are discarded. Parked cards keep their worktree and temp.
 7. **Recompute.** The archive freed dependents; continue until nothing is ready, `--max` is reached,
    or three cards in a row end parked.
 

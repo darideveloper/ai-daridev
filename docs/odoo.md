@@ -1,7 +1,7 @@
 # Odoo
 
 Audience: a developer or admin enabling the optional Odoo board.
-Last verified: 2026-12-07
+Last verified: 2026-12-15
 
 ## Is Odoo for me?
 
@@ -351,11 +351,13 @@ has every step, owner, check and file.
 
 ## Evidence
 
-`pair` captures a visual step on the chosen surface, masks client data, and saves the file under
-`docs/records/evidence/<date>-<slug>/pN-<step>.png` in the canonical checkout. With MCP it attaches
+`pair` captures a visual step on the chosen surface, masks client data, and saves the file to temp
+staging `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png`. With MCP it attaches
 the image to the card and appends the gallery entry to `Evidence`, labelled
-`pN "<step>" — [owner] · <surface>`. Without MCP it prints the local path and the upload
-instruction. Older cards may carry suffixed `Review (daridev)` / `Evidence (daridev)` headings;
+`pN "<step>" — [owner] · <surface>`; staging is never evidence and is discarded at `pair` Close
+(`campaign`: per-card cleanup). Off (no MCP session) the temp file is the evidence: `pair` prints
+its path and the upload instruction, and off `review`/`archive` validate the same-machine temp
+files before discarding them. Older cards may carry suffixed `Review (daridev)` / `Evidence (daridev)` headings;
 skills read them as the same sections and normalise to the plain headings on the next write.
 
 Cap: 1600×1000 and 500 KB. Redact secrets and mask client data before upload. The image resolves
@@ -365,9 +367,11 @@ attachments stay as history; none are deleted.
 A step is **visual** when it changes rendered output (template, CSS, component, admin UI, email,
 PDF) or a `Done when` line names a surface a user sees. `plan` marks it `visual: yes` in `Steps`;
 on an unmarked card the reader classifies by that definition and reports it. Every visual step
-must be imaged or waived — `waived: <reason> — <who> <date>` under its label — before `pair`
+must be gallery-resolved or waived on-mode — `waived: <reason> — <who> <date>` under its label;
+missing temp staging never blocks `review` or `archive` — and temp-backed off-mode, before `pair`
 greens the card, for a `review` pass, and at `archive` (missing steps are drift there, archived
-only on “archive anyway” and recorded in the log). A campaign parks a bare visual step instead of
+only on “archive anyway” and recorded in the log; off-mode temp files are discarded after off
+`review`/`archive`). A campaign parks a bare visual step instead of
 waiving it. Verification reads the `/web/image/{id}` rows named in the gallery, so re-capture
 history cannot hide an older step’s image.
 
@@ -387,7 +391,8 @@ attachments. The skills never delete or bulk-update.
 ## No-MCP path
 
 Without Odoo credentials the skills print the manual checklist and still write the files; captures
-land in `docs/records/evidence/` instead of an attachment. A teammate with MCP reads the card
+land in `/tmp/opencode/daridev-evidence/` outside the repo instead of an attachment, are validated
+locally on the same machine, and are discarded after off `review`/`archive`. A teammate with MCP reads the card
 directly; without MCP, they paste the card text and the skill works on that. They also paste the
 screenshots into the card’s `Evidence` section — the label is printed by `pair` — or send
 the files to the reviewer if they cannot edit the card.

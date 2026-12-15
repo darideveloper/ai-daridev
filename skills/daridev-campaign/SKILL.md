@@ -75,7 +75,8 @@ One table — card, next open step with the brief of a card planned in pre-fligh
 branch, worktree, and a park reason with no branch for a card that will be parked — then one
 question. Print the surface and the `deploy_url` (or `skip`) the run will use. Authorized: the
 writes below, plus every local action §4 names — worktree create and remove, session move, install,
-dev-server stop, worktree reset, prune, `branch -d`, `fetch -p` — and nothing else:
+dev-server stop, worktree reset, prune, `branch -d`, `fetch -p`, evidence temp discard (§4.6) —
+and nothing else:
 
 - move each card to the in-progress column (`stage_id` + `state=01_in_progress`); a card already at
   `03_approved` keeps that state, and one re-entering from the validated column keeps its column;
@@ -120,7 +121,8 @@ parked at archive in the validated column → 5; anything else → 1.
    `Steps` the gate printed: the check re-reads the plan, the implementer never plans. A plan change
    parks the card, naming the change the next run's plan check applies (§2); a decision parks the
    card. It returns `complete`, `blocked` or `partial`, the steps it flipped, the evidence
-   completeness (pair's Close line; a bare visual step makes it `partial`, parked below), the
+   completeness (pair's Close line; a bare visual step makes it `partial`, parked below; temp
+   staging is kept till §4.6 cleanup, not discarded at this subagent's close), the
    spec/decision lines and the worktree — clean or dirty, never committed. Anything but `complete`
    is parked, never integrated. A `[you]` step mid-card parks on that step, no new one.
 2. **Integrate** (the scheduler): commit the worktree on `feat/<slug>`, fetch, rebase onto
@@ -130,7 +132,9 @@ parked at archive in the validated column → 5; anything else → 1.
    (HTTP 200, plus `deploy_expect` when declared); `skip` → no wait, probe the app root, no
    re-capture. Four attempts, ~400s; exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
-   `flock /tmp/opencode/playwright.lock`, and replaces that step's `Evidence` entry
+   `flock /tmp/opencode/playwright.lock`, saves temp staging under
+   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (`../daridev-odoo/SKILL.md` §Evidence; kept
+   till §4.6 cleanup), and replaces that step's `Evidence` entry
    (`../daridev-odoo/SKILL.md`: a re-capture replaces it, the old attachment stays as history). A
    capture that fails or cannot reproduce the step parks the card — the capture is the proof, not a
    label. A visual step still bare after re-capture parks the card; campaign never writes a
@@ -151,7 +155,8 @@ parked at archive in the validated column → 5; anything else → 1.
    naming the decision. The re-entry closes it, and the answered step is the ADR approval, so
    archive writes it. Campaign never writes an ADR on its own.
 6. **Clean up:** stop any dev server, `git worktree remove`, `prune`, `branch -d` (merged only),
-   `fetch -p`. Parked cards keep their worktree.
+   `fetch -p`; an archived card's temp folders `/tmp/opencode/daridev-evidence/*-<slug>/` are
+   discarded (exact slug suffix only). Parked cards keep their worktree and temp.
 7. **Recompute the ready set** — the archive freed dependents — and continue until nothing is
    ready, `--max` is reached, or three cards in a row end parked.
 

@@ -1,7 +1,7 @@
 # Examples and exercises
 
 Audience: a developer or team practising the workflow before using it on real work.
-Last verified: 2026-12-09
+Last verified: 2026-12-15
 
 Each exercise states the goal, the setup, the commands, the expected output and the verification.
 Do them in order; Exercise 1 is the one that proves the install.
@@ -208,16 +208,17 @@ step first.
 Use the slug or the pasted brief when archive asks; `--no-odoo` keeps it off the board.
 
 For a visual step, follow the printed upload block: the screenshot is under
-`docs/records/evidence/<date>-<slug>/pN-<step>.png`; open the card and paste the label and image
+`/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png` (temp outside the repo, same
+machine); open the card and paste the label and image
 under `Evidence`, or send the files to the reviewer.
 
-**Expected:** the code and the local evidence exist; the card is not edited by the teammate.
+**Expected:** the code and the temp evidence exist; the card is not edited by the teammate.
 
-**Verify:** every visual label matches a step in `Steps` and the local file exists; a waived
-visual step shows its `waived:` line instead of an image.
+**Verify:** every visual label matches a step in `Steps` and the temp file exists on this
+machine; a waived visual step shows its `waived:` line instead of an image.
 
-**Common failure:** the local path points into the canonical checkout, not the worktree — that is
-deliberate.
+**Common failure:** the path points into the repo — off-mode screenshots use temp outside the
+repo, and on-mode they live only in the card gallery.
 
 ## Exercise 6 — Campaign dry run (15 min)
 
@@ -261,8 +262,9 @@ Answer before opening the details. Six questions.
    nothing asks once, default no.
 4. The plan and the close. `step` pace adds one per step.
 5. A step only you can do; the agent hands it over and never implements it without `do it`.
-6. In `docs/records/evidence/<date>-<slug>/pN-<step>.png`, and in the card’s `Evidence`
-   gallery when MCP is on.
+6. On-mode: only in the card’s `Evidence` gallery (temp staging under
+   `/tmp/opencode/daridev-evidence/` is discarded at `pair` Close). Off-mode: that temp folder
+   outside the repo, validated locally on the same machine.
 
 </details>
 

@@ -70,6 +70,12 @@ else
   ok "secret scan"
 fi
 
+# Evidence contract: on-mode temp staging is never evidence; no canonical local copies in skills.
+grep -qF "missing staging is never bare" skills/daridev-odoo/SKILL.md || fail "odoo evidence staging rule"
+grep -qF "missing staging is never bare" skills/daridev-review/SKILL.md || fail "review evidence staging rule"
+grep -qF "/tmp/opencode/daridev-evidence/<date>-<slug>/" skills/daridev-odoo/SKILL.md || fail "odoo evidence temp path"
+if grep -q "docs/records/evidence" skills/*/SKILL.md; then fail "skills require canonical local evidence copies"; fi
+
 if [ "$rc" -eq 0 ]; then
   printf 'docs: ok\n'
 else

@@ -78,6 +78,10 @@ migrate_block() {
   local file="$1" block="$2" pat="$3" label="$4" tmp n dir
   dir="$(dirname "$file")"
   [ -d "$dir" ] || return 0
+  if [ -f "$file" ] && grep -q '\.agents/AGENTS\.md' "$file"; then
+    say "skip $file ($label, hub imported)"
+    return 0
+  fi
   if [ ! -f "$file" ]; then
     printf '%s\n' "$block" > "$file"
     say "block $file ($label, created)"
@@ -172,15 +176,26 @@ check() {
     for i in "${!BLOCKS[@]}"; do
       pat="${PATTERNS[$i]}"
       label="${LABELS[$i]}"
+      hub="$HOME/.agents/AGENTS.md"
+      hub_markers=0
+      [ -f "$hub" ] && hub_markers="$(grep -cE "$pat" "$hub" || true)"
+      hub_ok=0
+      if grep -q '\.agents/AGENTS\.md' "$f" && [ "${hub_markers:-0}" -ge 2 ]; then hub_ok=1; fi
       n="$(grep -cE "$pat" "$f" || true)"
       if [ "$n" -lt 2 ]; then
-        say "STALE block $f ($label, no marker pair)"
-        rc=1
+        if [ "$hub_ok" = 1 ]; then
+          say "ok    $f ($label, hub imported)"
+        else
+          say "STALE block $f ($label, no marker pair)"
+          rc=1
+        fi
         continue
       fi
       found="$(awk -v pat="$pat" '$0 ~ pat { n++; if (n == 1) { print; next } else if (n == 2) { print; exit } } n == 1 { print }' "$f")"
       if [ "$found" = "${BLOCKS[$i]}" ]; then
         say "ok    block $f ($label)"
+      elif [ "$hub_ok" = 1 ]; then
+        say "ok    $f ($label, hub imported)"
       else
         say "STALE block $f ($label)"
         rc=1

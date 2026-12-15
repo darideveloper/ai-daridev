@@ -23,9 +23,10 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `docs/ai-daridev/`) and the related ADRs (`rg docs/decisions/ 2>/dev/null`, or the legacy
    `docs/ai-daridev/decisions.md`, read-only).
 2. **Gate.** Every step must be `1_done`/`1_canceled`. On, every visual step (marked, or
-   classified per `../daridev-odoo/SKILL.md` §Evidence) must also be imaged or waived — verify by
-   the gallery `/web/image/{id}` ids (§Evidence); a bare step is drift (step 3), `1_canceled`
-   exempt. Then:
+   classified per `../daridev-odoo/SKILL.md` §Evidence) must also be gallery-resolved or waived —
+   verify by the gallery `/web/image/{id}` ids (§Evidence); a bare step is drift (step 3),
+   `1_canceled` exempt. Off, every visual step's temp file exists with a matching label
+   (§Evidence); missing is drift. Then:
    - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
    - card in an active column, all steps closed, and I say **skip review** → one write:
      `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
@@ -64,7 +65,8 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 7. A follow-up that matters becomes a card now or is dropped; no prose backlog. Then end the turn
    with the `../daridev-status/SKILL.md` §From a phase block, as the last output.
 
-Off: no card, no stage, no evidence gate — the log, the spec sentence and steps 4 and 6 only.
+Off: no card, no stage; the step-2 temp check still applies — the log, the spec sentence and
+steps 4 and 6 only.
 
 ## Never
 

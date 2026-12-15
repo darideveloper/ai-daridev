@@ -104,15 +104,14 @@ next check runs, and a `[you]` step stages at that same yes.
    `Screenshots from prod, staging or local? [prod]` (default prod when deployed, local when not)
    and keep it. Capture impossible (no browser/`playwright-cli`, a login I do not hold, surface
    unreachable) → stop in one line and hand the capture off as `[you]`; never flip a visual step
-   on a `<code>` line alone. Capture on that surface at 1600×1000, mask client data, save under the canonical
-   checkout's `docs/records/evidence/<date>-<slug>/pN-<step>.png` (a legacy repo:
-   `docs/ai-daridev/evidence/`), so removing the worktree cannot delete it. Create the folder's
-   `.gitignore` (`*` and `!.gitignore`) in the canonical root, where the PNGs land, when missing.
-   With MCP: attach it to the card, append the
+   on a `<code>` line alone. Capture on that surface at 1600×1000, mask client data, save to temp
+   staging `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png` (`../daridev-odoo/SKILL.md`
+   §Evidence). On + MCP available: attach it to the card, append the
    gallery entry to `Evidence` (create the heading only when no live plain or suffixed one exists,
    after `Review` and before the slug), and verify the attachment row on the card and the gallery
-   entry before flipping. Without MCP: print the handoff label and the upload instruction (see
-   Close).
+   entry before flipping; staging is kept till Close, then discarded. On + MCP unavailable at
+   attach/verify: stop in one line and hand off as `[you]`, temp retained (§Evidence). Off: the
+   temp file is the evidence — print the handoff label and the upload instruction (see Close).
    Non-visual → one `<code>` line under the label. A waived visual step → its
    `waived: <reason> — <who> <date>` line instead of the image, only on my word.
 6. Flip the subtask to `1_done` (on) and report.
@@ -128,10 +127,11 @@ missing or wrong check is a plan change — stop and ask.
 - List open steps as `- ☐ pN "<step>" — [agent|you]`; a flipped one prints `- ☑`, a dropped one
   stays `- ☐` with `(dropped)`, never deleted (`1_canceled`).
 - **Evidence completeness.** Before the green dot: every visual step (marked, or classified per
-  `../daridev-odoo/SKILL.md` §Evidence on an unmarked card) is imaged or waived — on, verify by
-  the gallery `/web/image/{id}` ids (§Evidence); off or MCP unavailable, verify the local PNG
-  exists and its label printed. Print `Evidence: N/M visual steps attached · K waived`
-  (off/no-MCP: `Evidence: N/M local · uploaded 0`). A bare visual step → no green dot: list it
+  `../daridev-odoo/SKILL.md` §Evidence on an unmarked card) is gallery-resolved or waived — on,
+  verify by the gallery `/web/image/{id}` ids (§Evidence) and discard the staging temp; off,
+  verify the temp file exists and its label printed. On + MCP unavailable: no green dot, the
+  handed-off steps stay `[you]` (§Evidence). Print `Evidence: N/M visual steps attached · K waived`
+  (off: `Evidence: N/M temp · uploaded 0`). A bare visual step → no green dot: list it
   and stop the close — capture it, waive it on my word, or leave it open as `[you]`.
 - **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
   untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
@@ -161,7 +161,7 @@ missing or wrong check is a plan change — stop and ask.
   edit the card, send the files to the reviewer.
 
   p5 "<step>" — [agent|you] · local — not deployed
-     docs/records/evidence/<date>-<slug>/p5-<step>.png   (canonical checkout, never the worktree)
+     /tmp/opencode/daridev-evidence/<date>-<slug>/p5-<step>.png   (temp outside the repo, same machine)
   ```
 
   A non-visual step prints the same label and the `<code>` line to paste; a waived visual step

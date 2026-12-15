@@ -36,8 +36,10 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
    (`pN "<step>"`); the subtask is only the tracker, the image lives on the card. The image
    resolves (`/web/image/{id}` with an `ir.attachment` on the card, `image/*`, `file_size > 0`; a
    legacy attachment on the subtask is accepted). Verify by the gallery ids (§Evidence). A visual
-   step is **bare** when its entry is missing or mismatched, its image does not resolve, and it
-   carries no waiver — bare is an evidence FAIL for that step (step 6); never upload or capture.
+   step is **bare** (§Evidence) when its entry is missing or mismatched or its image does not
+   resolve, and it carries no waiver — bare is an evidence FAIL for that step (step 6); never
+   upload or capture. On: missing staging is never bare (§Evidence). Off: grade the temp files
+   seen on this machine (§Evidence); unseen temp is bare.
 6. Verdict table: each Done-when pass/fail/manual, each step pass/fail/not reached, one evidence
    line each. The probe grades the Done-when; the evidence line grades the gallery — FAIL for a
    bare visual step, `waived` for a waiver line (§Evidence), never a grade of image quality.

@@ -14,7 +14,7 @@ restate them.
 
 The root is the nearest `AGENTS.md` holding `<!-- daridev:start -->` (or the legacy
 `<!-- ai-daridev:start -->`). Its memory is `docs/records/`; if only `docs/ai-daridev/` exists, it
-is the memory: read **and write** it in place (`spec.md`, `log.md`, `evidence/`) and print the
+is the memory: read **and write** it in place (`spec.md`, `log.md`) and print the
 `git mv docs/ai-daridev docs/records` hint. Never create `docs/records/` beside it. If both exist,
 use `docs/records/` and report the stale one. Nothing is written above the root.
 
@@ -25,8 +25,8 @@ memory root is frozen by the first ADR: `mkdir -p docs/decisions` and `git mv` i
 `docs/decisions/legacy-decisions.md` unless that file is already there.
 
 Memory is created by the write that needs it, never as empty stubs: in the memory root
-(`docs/records/`, or the legacy `docs/ai-daridev/` in place) `pair` creates the folder, `spec.md`
-and `evidence/.gitignore` (`*`, `!.gitignore`); `archive` creates `log.md` with a `# Log` header;
+(`docs/records/`, or the legacy `docs/ai-daridev/` in place) `pair` creates the folder and
+`spec.md`; `archive` creates `log.md` with a `# Log` header;
 `docs/decisions/` exists once an ADR is written.
 
 ## Mode (per session)
@@ -47,7 +47,8 @@ and `evidence/.gitignore` (`*`, `!.gitignore`); `archive` creates `log.md` with 
   `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once,
   never guess; with MCP unavailable the line is omitted.
 - On with no `odoo_project` → ask for the exact project and offer the block line.
-- MCP unavailable → print what it would write, continue in chat, never guess an id.
+- MCP unavailable → print what it would write, continue in chat, never guess an id. (Visual
+  steps: §Evidence — no temp fallback while on.)
 
 ## Ask
 
@@ -249,20 +250,28 @@ classification per step — never silently defaults to a `<code>` line.
   after the `Review` block and before the slug line; it appends one entry per step, replacing that
   step's entry on a re-capture, and normalises a suffixed live heading to plain in the same write.
   It never appends to the legacy tail after the slug line.
-- Local copy always: `docs/records/evidence/<YYYY-MM-DD>-<slug>/pN-<step>.png` under the canonical
-  checkout's memory root (`docs/ai-daridev/evidence/` in a legacy repo), untracked, so removing the
-  worktree cannot delete it. The folder's `.gitignore` (`*`, `!.gitignore`) is created in the root
-  that receives the PNGs — the canonical memory root — when missing, and committed there.
-- Verify before flipping: the image resolves and the attachment row is on the card, `image/*`,
+- MCP on — temp staging only: capture to `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png`,
+  attach to the card, verify attachment + gallery. Staging is never evidence: keep it until
+  `pair` Close (`campaign`: per-card cleanup), then discard — missing staging is never bare.
+- MCP off — temp is the evidence: the same temp path outside the repo, captured and validated on
+  the same machine (another machine: files sent first; unseen = unproven); discard after off
+  `review`/`archive` completes.
+- On + MCP unavailable is not off: no temp fallback. `pair` hands the visual step off as `[you]`
+  with the temp retained — flip only after MCP returns and the attach verifies, or a manual
+  `Evidence` upload verifies by gallery ids. `campaign` parks instead.
+- Verify before flipping (`pair`): the image resolves and the attachment row is on the card, `image/*`,
   `file_size > 0`; for a code line, the text is non-empty. Verify by the `/web/image/{id}` ids in
   the gallery entries — read those attachment rows by id (paginate `res_id=<card>` only when a
   row is missing); the newest-20 window (§Reads) alone can miss an older step on a card with
   re-capture history. Never a `.txt` link as the only proof; never delete an orphan. The probe
   block in `Review` is what proves the Done-when.
-- **Completeness gates.** Every visual step imaged or waived is required at `pair`'s Close (before
-  the green dot), for a `review` Pass, and at `archive`; missing steps block each. `archive` lists
-  missing steps as drift and continues only on "archive anyway", recorded in the log
-  (`daridev-archive`). Cleared (`1_canceled`) steps need no evidence. `campaign` parks instead.
+- **Bare.** On: gallery entry missing/mismatched or image unresolved, and no waiver. Off: temp
+  file missing/unseen or label mismatched, and no waiver.
+- **Completeness gates.** `pair` Close — on: gallery-resolved or waived; off: temp exists + label.
+  `review` Pass — on: gallery only; off: temp seen. `archive` — on: gallery only, bare is drift;
+  off: temp check, missing is drift. Missing staging is never bare in any on-mode gate. `archive`
+  drift continues only on "archive anyway", recorded in the log (`daridev-archive`). Cleared
+  (`1_canceled`) steps need no evidence. `campaign` parks a gallery-bare step instead of waiving it.
 
 ## Who writes what
 
@@ -275,7 +284,7 @@ classification per step — never silently defaults to a `<code>` line.
 | `Evidence` gallery | pair, or the campaign's post-deploy re-capture, or the teammate without MCP |
 | `stage_id` + `state` | plan (sprint), pair (in progress; green dot at close, state only), review, archive (skip-review) |
 | `Review` block | review |
-| `spec.md`, `evidence/`, `docs/records/` | pair |
+| `spec.md`, `docs/records/` | pair |
 | `docs/decisions/NNNN-<slug>.md` | archive, on approval |
 | `1_done`, `docs/records/log.md` | archive |
 | `user_ids` | the card only: creation, or the first write when it has none; never replaces another uid. Subtasks are created with an empty list and never assigned |

@@ -1,7 +1,7 @@
 # Workflow
 
 Audience: a developer or reviewer learning the phases.
-Last verified: 2026-12-09
+Last verified: 2026-12-15
 
 Investigate → plan → validate → do → verify → archive. Two approvals: the plan and the close.
 Everything else is reported.
@@ -178,23 +178,28 @@ recorded as `surface: local — prod unproven`; it can still pass and green the 
 names the surface. It is not a failure.
 
 A step is visual when it changes rendered output or a `Done when` names a user-visible surface;
-`plan` marks it `visual: yes`. Every visual step must be imaged or waived (`waived: <reason> —
-<who> <date>`) before `pair` greens the card, for a `review` pass, and at `archive` — a bare
-visual step blocks each (at archive it is drift, archived only on “archive anyway”). A campaign
-parks a bare visual step instead of waiving it. Details: [Odoo → Evidence](odoo.md#evidence).
+`plan` marks it `visual: yes`. Every visual step must be gallery-resolved or waived on-mode
+(`waived: <reason> — <who> <date>`; temp staging is discarded at `pair` Close and its absence
+never blocks `review`/`archive`) and temp-backed off-mode (`/tmp/opencode/daridev-evidence/`
+outside the repo, discarded after off `review`/`archive`) — a bare visual step blocks each (at
+archive it is drift, archived only on “archive anyway”). A campaign parks a bare visual step
+instead of waiving it. Details: [Odoo → Evidence](odoo.md#evidence).
 
 ## Memory
 
 ```text
 docs/records/
 ├── spec.md        what the product does now, one sentence per behaviour
-├── log.md         4 lines per closed card
-└── evidence/      untracked screenshots (`*` + `!.gitignore`)
+└── log.md         4 lines per closed card
 ```
+
+Screenshots are not kept in the repo: on-mode they live only as card attachments (temp staging
+under `/tmp/opencode/daridev-evidence/` is discarded at `pair` Close); off-mode the temp files
+outside the repo are the evidence until off `review`/`archive` completes.
 
 Lasting decisions are ADRs under `docs/decisions/NNNN-<slug>.md`, numbered per repo from `0001`
 (next = highest + 1), referenced by path from the log. Memory is created by the write that needs
-it: `pair` for `spec.md` and `evidence/`, `archive` for `log.md`. The root is the nearest
+it: `pair` for `spec.md`, `archive` for `log.md`. The root is the nearest
 `AGENTS.md` with `<!-- daridev:start -->`; memory follows the code, so each code repo has its own.
 Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 
@@ -231,7 +236,7 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 | attachment and `Evidence` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
 | `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
-| `spec.md`, `evidence/`, `docs/records/` | `pair` |
+| `spec.md`, `docs/records/` | `pair` |
 | `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |
 | `1_done`, `docs/records/log.md` | `archive` |
 | `user_ids` | the card only: creation, or the first write when it has none. Subtasks are created with an empty list |

@@ -1,7 +1,7 @@
 # Reference
 
 Audience: anyone looking up a command, key, cap or artifact.
-Last verified: 2026-12-09
+Last verified: 2026-12-15
 
 ## Commands
 
@@ -66,7 +66,7 @@ Rules:
 |---|---|
 | Spec | `docs/records/spec.md` — one sentence per behaviour |
 | Log | `docs/records/log.md` — 4 lines per closed card |
-| Evidence | `docs/records/evidence/<date>-<slug>/pN-<step>.png` — untracked |
+| Evidence temp | `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png` — staging on-mode (discarded at `pair` Close), evidence off-mode (discarded after off `review`/`archive`) |
 | Decisions | `docs/decisions/NNNN-<slug>.md` |
 | Card plan | the description top: `Problem`, `Done when`, out of scope, touched, `Steps` |
 | Review | `Review` on the card |
@@ -84,7 +84,7 @@ Rules:
 | `Evidence` gallery | `pair`, the campaign’s re-capture, or a no-MCP teammate |
 | `stage_id` + `state` | `plan` (sprint, or in progress when no sprint stage), `pair` (in progress; green dot at close, state only), `review`, `archive` (skip review) |
 | `Review` block | `review` |
-| `spec.md`, `evidence/`, `docs/records/` | `pair` |
+| `spec.md`, `docs/records/` | `pair` |
 | `docs/decisions/NNNN-<slug>.md` | `archive`, on approval |
 | `1_done`, `docs/records/log.md` | `archive` |
 | `user_ids` | the card only: creation, or the first write when it has none. Subtasks are created with an empty list |
