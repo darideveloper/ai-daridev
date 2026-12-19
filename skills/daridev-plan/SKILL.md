@@ -11,7 +11,7 @@ You propose, I decide. No code.
 **Mode first.** Report it as the literal first line — nothing before it. The line is
 `Odoo: on · <project>` or `Odoo: off · chat-only`, printed verbatim (never a `Mode:` label). A card
 or `--odoo` means on; a pasted one-liner means off; nothing and no prior answer → ask once with the
-question tool (`../daridev-odoo/SKILL.md` §Ask), `Odoo this session? [y/N]`, default no.
+question tool (the Ask section of `../daridev-odoo/SKILL.md`), `Odoo this session? [y/N]`, default no.
 
 **Render contract.** The chat render and the card's `Steps` are two shapes of one plan: the card
 keeps `- [ ]` and `check:`/`files:` and never a glyph, the chat shows `- ☐` and `- ☑` and never
@@ -42,8 +42,7 @@ about the expensive decisions (tenancy, roles, offline/sync, i18n/currency) with
 Output: `Context` + ≤10 one-line briefs as plain bullets (they are scope, not steps), first one a
 walking skeleton; `Requires: #N` only when a story cannot stand alone. On
 approval (Odoo on) create the cards: backlog stage, `sequence` max+10, the resolved `card_tag`,
-`card_tag_extra` and `agent` tags as `tag_ids: [[6, 0, [<ids>]]]` (`../daridev-odoo/SKILL.md`
-§Tags), assignee `[[6, 0, [<uid>]]]`, `Requires` as `depend_on_ids`, description
+`card_tag_extra` and `agent` tags as `tag_ids: [[6, 0, [<ids>]]]` (the Tags section of `../daridev-odoo/SKILL.md`), assignee `[[6, 0, [<uid>]]]`, `Requires` as `depend_on_ids`, description
 `<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks.
 After the batch, re-read each card's `tag_ids` and fix a mismatch before the report. Off → print
 the block. Guards: no self-link, no duplicate, same project, no cycle, never remove a link.
@@ -71,7 +70,7 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
    action, verb first, each with a `check` and an owner. The `Steps:` list is what the card carries
    inside one `<pre>`, so keep the two-space `check:`/`files:` fields and never fence a command
    here; the chat render (`## Render`) shows each check as `  - ☐`. A visual step
-(`../daridev-odoo/SKILL.md` §Evidence) carries a two-space `visual: yes` field in the card `Steps`;
+(the Evidence section of `../daridev-odoo/SKILL.md`) carries a two-space `visual: yes` field in the card `Steps`;
 absent means non-visual. Never invent; ask.
 4. Audit before the gate: coverage, scope creep, order, risk, visual marking, a simpler alternative.
    Auto-fix the unambiguous; ask only what changes an action.
@@ -81,7 +80,7 @@ absent means non-visual. Never invent; ask.
 6. Apply. On: one description write carrying the whole brief and `Steps` (preserving the review
    block, the evidence gallery, the slug line and any legacy tail) and `next:you` — set when p1 is
    `[you]`, cleared otherwise — + the subtasks in the
-   `../daridev-odoo/SKILL.md` §Subtasks shape, each with an empty description, + the move to the
+   shape given in the Subtasks section of `../daridev-odoo/SKILL.md`, each with an empty description, + the move to the
    sprint column (or in progress when there is no sprint stage) — only from the backlog or sprint
    column; a card already in progress, validated or complete keeps its stage and the gate says so —
    re-reading `write_date`, `stage_id`, `state`, `user_ids` and `tag_ids` first. After the subtask batch,
@@ -90,7 +89,7 @@ absent means non-visual. Never invent; ask.
    a `Steps` block gets no second subtask set unless I say **refine**: then `Steps` is rewritten, the
    subtasks are reconciled by `sequence`, never appended, and a child that still carries an assignee
    is cleared in that batch. Off: print the brief and steps. Then end the turn
-   with the `../daridev-status/SKILL.md` §From a phase block. Never green, never
+   with the 'From a phase block' section of `../daridev-status/SKILL.md`. Never green, never
    done, never cancel, never remove a blocker.
 
 ## Check
@@ -99,7 +98,7 @@ absent means non-visual. Never invent; ask.
   related ADRs under `docs/decisions/` (or `docs/ai-daridev/decisions.md`, read-only), and the
   files the steps name. Read the steps from `Steps`; no block → legacy, read the subtasks. **Backfill:** give a legacy card a `Steps`
   block built from its subtask names and descriptions, classifying each step by
-  `../daridev-odoo/SKILL.md` §Evidence and adding `visual: yes` where it applies, shown in the plan gate, then the one
+  the Evidence section of `../daridev-odoo/SKILL.md` and adding `visual: yes` where it applies, shown in the plan gate, then the one
   description write; leave the legacy subtask text as history. A step a subtask has and `Steps`
   lacks is a finding, and the backfill appends it. Audit, then two gates — the plan, then the
   writes. Update only the description top, the subtasks and `next:you`. Never move or create a card.
@@ -143,13 +142,13 @@ is the write format; the mechanics stay behind `show writes`.
   nothing there rather than inventing it. `Done when` is one bullet per surface, never one
   `;`-joined sentence.
 - A card render carries no `Read:` line and no card/stage line — the mode line names the card and
-  the gate line names the stage. A standalone check still reports what it read (§Check).
+  the gate line names the stage. A standalone check still reports what it read (the Check section).
 - A step names what it touches in plain words and keeps the id only where it is shorter:
   `p3 Write the US-hosting decision record (0039)`. Never open a step with a bare number. The
   80-char action cap wins; when the name does not fit, the id moves to the `check` line.
 - A check states what will be observed in the words the reader cares about — `0039 exists and quotes
   her sentence` — never a negation of the artifact (`no Status field`, `byte-identical to today`).
-- Visuality is card-only (`visual: yes` in `Steps`, §Card step 3); the chat render and subtask names
+- Visuality is card-only (`visual: yes` in `Steps`, step 3 of the Card section); the chat render and subtask names
   never carry it — the gate line counts visual steps.
 - Every step is `- [ ]` in the card, always; the chat render shows `- ☐` for open, `- ☑` for a step
   already `1_done` or — in a standalone check — already satisfied, and for a check that passed. It

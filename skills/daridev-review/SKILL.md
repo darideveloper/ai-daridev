@@ -22,7 +22,7 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
 2. Read the brief, its `Steps`, and the subtask states, `write_date`. No `Steps` → legacy card:
    read the subtask names and descriptions. No `Done when` → say so and ask what correct means;
    never invent a verdict.
-3. **Surface.** Ask once with the question tool (`../daridev-odoo/SKILL.md` §Ask):
+3. **Surface.** Ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`):
    `Probe against prod or local? [prod]`. Prod → the probes are the prod
    proof. Local or not deployed → record `surface: local — prod unproven`; the verdict may still
    pass and green the card, and the block names the surface. Never FAIL for a missing deploy.
@@ -31,19 +31,19 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
    limit or export, enumerate the sibling surfaces (each export, bulk action, list, detail,
    autocomplete, API). Record actor + probe + result. A claim you cannot prove is FAIL, never PASS,
    except the not-deployed case above.
-5. **Gallery.** Each visual step (`visual: yes`, or classified per `../daridev-odoo/SKILL.md`
-   §Evidence on an unmarked card) has a label matching its step in `Steps` and its subtask
+5. **Gallery.** Each visual step (`visual: yes`, or classified per the Evidence section of `../daridev-odoo/SKILL.md`
+   on an unmarked card) has a label matching its step in `Steps` and its subtask
    (`pN "<step>"`); the subtask is only the tracker, the image lives on the card. The image
    resolves (`/web/image/{id}` with an `ir.attachment` on the card, `image/*`, `file_size > 0`; a
-   legacy attachment on the subtask is accepted). Verify by the gallery ids (§Evidence). A visual
-   step is **bare** (§Evidence) when its entry is missing or mismatched or its image does not
+   legacy attachment on the subtask is accepted). Verify by the gallery ids (the Evidence section). A visual
+   step is **bare** (the Evidence section) when its entry is missing or mismatched or its image does not
    resolve, and it carries no waiver — bare is an evidence FAIL for that step (step 6); never
-   upload or capture. On: missing staging is never bare (§Evidence). Off: grade the temp files
-   seen on this machine (§Evidence); unseen temp is bare.
+   upload or capture. On: missing staging is never bare (the Evidence section). Off: grade the temp files
+   seen on this machine (the Evidence section); unseen temp is bare.
 6. Verdict table: each Done-when pass/fail/manual, each step pass/fail/not reached, one evidence
    line each. The probe grades the Done-when; the evidence line grades the gallery — FAIL for a
-   bare visual step, `waived` for a waiver line (§Evidence), never a grade of image quality.
-7. **Gate.** Show the verdict and the writes in plain words (§Report); apply them exactly — the
+   bare visual step, `waived` for a waiver line (the Evidence section), never a grade of image quality.
+7. **Gate.** Show the verdict and the writes in plain words (the Report section); apply them exactly — the
    bullets are the apply instruction, fields and all:
    - Pass (probes pass and no evidence FAIL) → flip every step that passed to `1_done` (one update),
      then one card update (`03_approved`, validated column, `next:you` cleared if present) plus the
@@ -58,10 +58,10 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
      open step); stop from a later stage. Then the `Review`
      block, the failing steps to `02_changes_requested`, and missing work appended to `Steps` **and**
      created as new subtasks with `state=02_changes_requested` (yellow).
-8. Apply, then print the verdict and the checklist states only (§Report — the table carries the
+8. Apply, then print the verdict and the checklist states only (the Report section — the table carries the
    probes and results; nothing repeats): `- ☑ pN <short> — [agent|you]` for a passed/`1_done` step
    and `- ☐ pN <short> — [agent|you]` for a failed, not-reached or bare-evidence one. The verdict
-   table stays a table. Then the `../daridev-status/SKILL.md` §From a phase block, after the
+   table stays a table. Then the 'From a phase block' section of `../daridev-status/SKILL.md`, after the
    checklist.
 
 Self mode is allowed; the block says `self-reviewed`.

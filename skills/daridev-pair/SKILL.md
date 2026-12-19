@@ -22,7 +22,7 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
   propose one with `/daridev-plan`'s rules, one gate, continue.
 - Worktree: in the canonical checkout, ask `Worktree or current branch? [worktree]` before p1 and
   follow the `AGENTS.md` worktree block — it owns when to ask and what follows. At creation the
-  origin branch is canonical's current branch (`../daridev-odoo/SKILL.md` §Branches): it must be the
+  origin branch is canonical's current branch (the Branches section of `../daridev-odoo/SKILL.md`): it must be the
   dedicated `<user>` branch — not `<default>`, a `feat/...` card branch, or detached — else stop in
   one line before p1, zero writes. Worktree → `<repo>-<user>-<slug>` on `<user>/<slug>` from that
   HEAD; current branch → stay on `<user>`. Print `base: <user>@<sha>` at Open, plus canonical's
@@ -43,7 +43,7 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
 ## Pace
 
 One question per session, after the worktree answer and before p1 — asked with the question tool
-(`../daridev-odoo/SKILL.md` §Ask), never printed and waited behind:
+(the Ask section of `../daridev-odoo/SKILL.md`), never printed and waited behind:
 
 `Pace: step by step [step] · straight through [run] · manual steps batched [batch]`
 
@@ -106,23 +106,22 @@ next check runs, and a `[you]` step stages at that same yes.
 2. Show it fail.
 3. Minimum code to pass.
 4. Show it pass.
-5. Visual step (`visual: yes` in `Steps`, or classified visual per `../daridev-odoo/SKILL.md`
-   §Evidence on an unmarked step — report the classification) → before the first one, ask once
+5. Visual step (`visual: yes` in `Steps`, or classified visual per the Evidence section of `../daridev-odoo/SKILL.md`
+   on an unmarked step — report the classification) → before the first one, ask once
    `Screenshots from prod, staging or local? [prod]` (default prod when deployed, local when not)
    and keep it. Capture impossible (no browser/`playwright-cli`, a login I do not hold, surface
    unreachable) → stop in one line and hand the capture off as `[you]`; never flip a visual step
    on a `<code>` line alone. Capture on that surface at 1600×1000, mask client data, save to temp
-   staging `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png` (`../daridev-odoo/SKILL.md`
-   §Evidence). On + MCP available: attach it to the card, append the
+   staging `/tmp/opencode/daridev-evidence/<date>-<slug>/pN-<step>.png` (the Evidence section of `../daridev-odoo/SKILL.md`). On + MCP available: attach it to the card, append the
    gallery entry to `Evidence` (create the heading only when no live plain or suffixed one exists,
    after `Review` and before the slug), and verify the attachment row on the card and the gallery
    entry before flipping; staging is kept till Close, then discarded. On + MCP unavailable at
-   attach/verify: stop in one line and hand off as `[you]`, temp retained (§Evidence). Off: the
+   attach/verify: stop in one line and hand off as `[you]`, temp retained (the Evidence section). Off: the
    temp file is the evidence — print the handoff label and the upload instruction (see Close).
    Non-visual → one `<code>` line under the label on the card; the chat report carries the outcome,
-   never the `<code>` text (§Report). A waived visual step → its
+   never the `<code>` text (the Report section). A waived visual step → its
    `waived: <reason> — <who> <date>` line instead of the image, only on my word.
-6. Flip the subtask to `1_done` (on) and report once (§Report): `- ☑ pN <short> — <outcome>. Check
+6. Flip the subtask to `1_done` (on) and report once (the Report section): `- ☑ pN <short> — <outcome>. Check
    green.` — the outcome, never the check/flip/re-read diary; a `[you]` step's line reads
    `- ☑ pN <short> — [you] · done`.
 7. `Plan <done>/<total> · next pN <short> ([agent|you])` — and no next line when no step is open:
@@ -138,22 +137,22 @@ missing or wrong check is a plan change — stop and ask.
 - List open steps as `- ☐ pN "<step>" — [agent|you]`; a flipped one prints `- ☑`, a dropped one
   stays `- ☐` with `(dropped)`, never deleted (`1_canceled`).
 - **Evidence completeness.** Before the green dot: every visual step (marked, or classified per
-  `../daridev-odoo/SKILL.md` §Evidence on an unmarked card) is gallery-resolved or waived — on,
-  verify by the gallery `/web/image/{id}` ids (§Evidence) and discard the staging temp; off,
+  the Evidence section of `../daridev-odoo/SKILL.md` on an unmarked card) is gallery-resolved or waived — on,
+  verify by the gallery `/web/image/{id}` ids (the Evidence section) and discard the staging temp; off,
   verify the temp file exists and its label printed. On + MCP unavailable: no green dot, the
-  handed-off steps stay `[you]` (§Evidence). Print `Evidence: N/M visual steps attached · K waived`
+  handed-off steps stay `[you]` (the Evidence section). Print `Evidence: N/M visual steps attached · K waived`
   (off: `Evidence: N/M temp · uploaded 0`). A bare visual step → no green dot: list it
   and stop the close — capture it, waive it on my word, or leave it open as `[you]`.
 - **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
   untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
   never the validated column.
-  Report it as `green dot set` (§Report), never by its fields.
+  Report it as `green dot set` (the Report section), never by its fields.
   Skip an archived, cancelled, validated or already-green card. It is not a review pass: only the
   `Review` block proves that.
 - Propose one sentence for `docs/records/spec.md` under `## <domain>` when behaviour changed; on
   yes, create the file (`# Spec` header) when missing instead of only printing the line.
 - **Commit offer.** When this run left uncommitted changes — unstaged, or already staged by a
-  `stage` run — ask once with the question tool (`../daridev-odoo/SKILL.md` §Ask) after the spec
+  `stage` run — ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`) after the spec
   sentence and before the worktree line: the branch, the paths, then `Commit these N files on
   <branch>?` with `Commit and push` (recommended), `Commit, no push`, `Leave it`. A `stage` run takes
   one final `git add -A` (the spec file lands after the last step) and lists
@@ -163,7 +162,7 @@ missing or wrong check is a plan change — stop and ask.
   `Leave it`. A clean tree, or changes from an earlier turn, prints the message only.
 - Print the handoff: what shipped, the spec line, `worktree: removed|kept <path>`, and — when the
   offer was declined or never applied — the commit message for me to run. Then end the turn with the
-  `../daridev-status/SKILL.md` §From a phase block; it carries the card state and the step count.
+  'From a phase block' section of `../daridev-status/SKILL.md`; it carries the card state and the step count.
 - **No MCP:** print one block per step, in order, each with its local path and label, plus the
   upload instruction:
 

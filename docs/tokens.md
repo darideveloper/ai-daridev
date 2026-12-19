@@ -39,7 +39,7 @@ Find before you read: `grep -n` locates the lines, then read the range. A file i
 whole file is the object. A broad search — many files, web research, a large listing — goes to a
 subagent, so its tool noise dies with it.
 
-The Odoo read contract lives in `skills/daridev-odoo/SKILL.md` §Reads: `fields`, `order` and `limit`
+The Odoo read contract lives in the Reads section of `skills/daridev-odoo/SKILL.md`: `fields`, `order` and `limit`
 on every read, 20 rows by default and 50 only with three fields or fewer, `description` only for one
 card by `id`, `odoo_export` only on request. [Odoo](odoo.md#reads) states the same contract for
 people.

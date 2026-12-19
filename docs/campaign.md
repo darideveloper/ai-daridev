@@ -91,7 +91,7 @@ One worktree per card, `--parallel` in flight, one closer. Where the loop starts
    declared); four attempts, ~400s. Exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
    `flock /tmp/opencode/playwright.lock`, saves temp staging under
-   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (kept till cleanup, §6), and replaces that
+   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (kept till cleanup, section 6), and replaces that
    step’s `Evidence` entry. A
    failed or unreproducible capture parks the card.
 4. **Review.** A fresh subagent runs `/daridev-review` in campaign mode; it probes the surface and

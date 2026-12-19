@@ -7,7 +7,7 @@ disable-model-invocation: true
 # Campaign
 
 You are the scheduler. You never implement and never review: subagents do, and one closer
-serializes main. One invocation authorizes every write in §2 and the local actions §4 names — that
+serializes main. One invocation authorizes every write in section 2 and the local actions section 4 names — that
 is the point, so the gate is printed once and then it runs.
 
 **Mode first.** The literal first line: `Odoo: on · <project>`. A campaign is always on; no
@@ -30,13 +30,13 @@ is the point, so the gate is printed once and then it runs.
   `1_done`) and ask once. Never auto-start a batch.
 - Skip a card whose `user_ids` holds a uid other than this session's, and report it as
   `#<id> "<name>" · owned by uid <n>`: read `user_ids` with the selection; the uid is
-  `odoo_connection_info`'s (`../daridev-odoo/SKILL.md` §Mode).
+  `odoo_connection_info`'s (the Mode section of `../daridev-odoo/SKILL.md`).
 - A card whose next open step is `[you]` is a handoff: list it and skip,
   `#<id> "<name>" · handoff pN "<step>" ([you])`. A card with subtasks but no
-  `Steps` is legacy: backfill it from them (§2). A card with a brief and neither is planned in
+  `Steps` is legacy: backfill it from them (section 2). A card with a brief and neither is planned in
   pre-flight. A card with nothing to plan from — no `Steps`, no subtasks, and no brief (a problem
   statement plus acceptance criteria, in any language, literal headings not required) —
-  parks (§6) as `- [ ] p1 Decide needs brief — [you]`; never a silent skip, never an invented step.
+  parks (section 6) as `- [ ] p1 Decide needs brief — [you]`; never a silent skip, never an invented step.
   The batch is provisional until those pre-flight plans exist: a card whose plan parks leaves it.
 - Ready = every `depend_on_ids` blocker is `1_done` outside Cancelled. Otherwise print
   `Blocked by #<id> "<name>" — <stage> · <state>`.
@@ -47,7 +47,7 @@ is the point, so the gate is printed once and then it runs.
 
 ### Pre-flight — one round, then silence
 
-Ask everything once, in one question call (`../daridev-odoo/SKILL.md` §Ask) — one entry per row —
+Ask everything once, in one question call (the Ask section of `../daridev-odoo/SKILL.md`) — one entry per row —
 before the gate; after the answer the run asks nothing until the report. Every question carries its default and an unanswered question takes it. Ask only what
 the root block and the selection do not already answer:
 
@@ -65,17 +65,17 @@ worth keeping is printed as its root block line.
 
 Each card with a brief and neither `Steps` nor subtasks is planned by a subagent running
 `/daridev-plan` card mode up to its gate — text only, no write — against the pre-flight main
-checkout, since no worktree exists yet (§4.1). The gate prints those briefs; once it is answered the
-same subagent applies them — description, `Steps`, subtasks — and never the stage or state (§2). A
-card with nothing to plan from is a park (§6), never an invented plan.
+checkout, since no worktree exists yet (section 4.1). The gate prints those briefs; once it is answered the
+same subagent applies them — description, `Steps`, subtasks — and never the stage or state (section 2). A
+card with nothing to plan from is a park (section 6), never an invented plan.
 
 ## 2. The gate
 
 One table — card, next open step with the brief of a card planned in pre-flight, owner, blockers,
 branch, worktree, and a park reason with no branch for a card that will be parked — then one
 question. Print the surface and the `deploy_url` (or `skip`) the run will use. Authorized: the
-writes below, plus every local action §4 names — worktree create and remove, session move, install,
-dev-server stop, worktree reset, prune, `branch -d`, `fetch -p`, evidence temp discard (§4.6) —
+writes below, plus every local action section 4 names — worktree create and remove, session move, install,
+dev-server stop, worktree reset, prune, `branch -d`, `fetch -p`, evidence temp discard (section 4.6) —
 and nothing else:
 
 - move each card to the in-progress column (`stage_id` + `state=01_in_progress`); a card already at
@@ -111,7 +111,7 @@ it the journal is live. Only the scheduler writes it; never in the repo, never c
 ## 4. Card loop
 
 One worktree per card, `--parallel` in flight, one closer. The card's own skills still decide what a
-step means. Child results are relayed in §Report shape (§§4.1, 7) — short lines, outcomes only, no
+step means. Child results are relayed in the Report shape (sections 4.1 and 7) — short lines, outcomes only, no
 mode/identity reprints (the scheduler printed both once); a deviation is labeled in one line. Where
 the loop starts is the card's entry: `03_approved` in the in-progress column → 4;
 parked at archive in the validated column → 5; anything else → 1.
@@ -121,10 +121,10 @@ parked at archive in the validated column → 5; anything else → 1.
    `feat/<slug>`, run `/daridev-plan check --no-tests` on every card (code-only, no gate; the
    campaign gate authorizes) then `/daridev-pair`. A card planned in pre-flight already carries the
    `Steps` the gate printed: the check re-reads the plan, the implementer never plans. A plan change
-   parks the card, naming the change the next run's plan check applies (§2); a decision parks the
+   parks the card, naming the change the next run's plan check applies (section 2); a decision parks the
    card. It returns `complete`, `blocked` or `partial`, the steps it flipped, the evidence
    completeness (pair's Close line; a bare visual step makes it `partial`, parked below; temp
-   staging is kept till §4.6 cleanup, not discarded at this subagent's close), the
+   staging is kept till section 4.6 cleanup, not discarded at this subagent's close), the
    spec/decision lines and the worktree — clean or dirty, never committed. Anything but `complete`
    is parked, never integrated. A `[you]` step mid-card parks on that step, no new one.
 2. **Integrate** (the scheduler): commit the worktree on `feat/<slug>`, fetch, rebase onto
@@ -135,12 +135,12 @@ parked at archive in the validated column → 5; anything else → 1.
    re-capture. Four attempts, ~400s; exhausted → park that card only. Green → a capture subagent
    re-runs each visual step on that surface at 1600×1000, masked, under
    `flock /tmp/opencode/playwright.lock`, saves temp staging under
-   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (`../daridev-odoo/SKILL.md` §Evidence; kept
-   till §4.6 cleanup), and replaces that step's `Evidence` entry
+   `/tmp/opencode/daridev-evidence/<date>-<slug>/` (the Evidence section of `../daridev-odoo/SKILL.md`; kept
+   till section 4.6 cleanup), and replaces that step's `Evidence` entry
    (`../daridev-odoo/SKILL.md`: a re-capture replaces it, the old attachment stays as history). A
    capture that fails or cannot reproduce the step parks the card — the capture is the proof, not a
    label. A visual step still bare after re-capture parks the card; campaign never writes a
-   `waived:` line or "archive anyway" — those exist only in the manual flow (§Evidence).
+   `waived:` line or "archive anyway" — those exist only in the manual flow (the Evidence section).
 4. **Review:** a fresh subagent runs `/daridev-review` in campaign mode — it probes the surface and
    never asks; `skip` probes the app root and takes review's not-deployed branch (`surface: local —
    prod unproven`, never a FAIL for a missing deploy) — with the gallery already re-captured unless
@@ -166,9 +166,9 @@ parked at archive in the validated column → 5; anything else → 1.
 
 | Skill | Single card | Campaign |
 |---|---|---|
-| pair | one gate per phase, waits for me, asks the capture surface | the gate is §2 and pre-flight fixed the surface; the plan is re-checked against the code; never asks — answers `run` without asking, and a `[you]` step returns partial and parks |
-| pair close | green only when I say yes, column untouched | green at close = built, awaiting validation; the §2 gate is the yes and the `Review` block is the proof |
-| review | moves only with my approval | its write is the §2 authorization; it probes the pre-flight surface, not its campaign default of prod |
+| pair | one gate per phase, waits for me, asks the capture surface | the gate is section 2 and pre-flight fixed the surface; the plan is re-checked against the code; never asks — answers `run` without asking, and a `[you]` step returns partial and parks |
+| pair close | green only when I say yes, column untouched | green at close = built, awaiting validation; the gate in section 2 is the yes and the `Review` block is the proof |
+| review | moves only with my approval | its write is the section 2 authorization; it probes the pre-flight surface, not its campaign default of prod |
 | archive | waits for my yes, asks about the decision | automatic when green and proven; drift parks; the answered park step is the answer, so it asks nothing and writes the ADR that step names |
 | all | never commit | branch commits, the merge, the revert and `log.md` belong here |
 | all | moves only when I ask | the invocation is the turn |
@@ -198,11 +198,11 @@ Everything else — evidence shape, assignees, step states, one write per move, 
   resets the count.
 - **Resume:** read the last closed journal of this repo; archived cards are skipped, a parked card
   whose `[you]` step is now `1_done` re-enters — its `02_changes_requested` is cleared by the gate's
-  move to the in-progress column (§2) and pair fixes the yellow steps, while one re-entering from
-  the validated column goes straight to archive (§4) — an existing worktree is reused, a missing one
+  move to the in-progress column (section 2) and pair fixes the yellow steps, while one re-entering from
+  the validated column goes straight to archive (section 4) — an existing worktree is reused, a missing one
   is recreated. `fresh` ignores it.
 - Never write a card's description beyond the plan check's block, a plan generated in pre-flight,
-  the evidence gallery and a park's line (all covered by §2), never touch cards the run did not
+  the evidence gallery and a park's line (all covered by section 2), never touch cards the run did not
   select, never write above the root.
 
 ## 7. Report

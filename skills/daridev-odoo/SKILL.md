@@ -47,10 +47,10 @@ Memory is created by the write that needs it, never as empty stubs: in the memor
   `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once,
   never guess; with MCP unavailable the line is omitted. Both lines print once per session, in its
   first message — never per step or turn; a campaign scheduler prints them once and relays child
-  results without them (§Report).
+  results without them (the Report section).
 - On with no `odoo_project` → ask for the exact project and offer the block line.
 - MCP unavailable → print what it would write, continue in chat, never guess an id. (Visual
-  steps: §Evidence — no temp fallback while on.)
+  steps: the Evidence section — no temp fallback while on.)
 
 ## Ask
 
@@ -79,7 +79,7 @@ table, archive's close, campaign's report, status rows) and never restates these
 - **Once, at the end.** A step or phase reports once when it finishes; nothing is narrated between
   tool calls inside a step. Evidence or a probe already shown in a table or check line is not
   repeated in a list beneath it.
-- **Headers once.** Mode and identity print in the session's first message only (§Mode). A campaign
+- **Headers once.** Mode and identity print in the session's first message only (the Mode section). A campaign
   scheduler prints both once; child results are relayed without them.
 - **Short names.** Inline, a step is `pN <short>` — a ≤6-word paraphrase naming its object
   ("tasks persist locally", "filter buttons"); `pN` is the identifier and the short name a gloss,
@@ -119,7 +119,7 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`
 from the root block. The block keeps its tolerance: dashed or bare keys, an optional
 `## Workflow config` heading, keys alone with no prose. Identity is never read from it — it is the
-MCP uid (§Mode).
+MCP uid (the Mode section).
 
 Resolve the project by exact name, and each tag by exact name inside it — a tag matches when its
 `project_ids` is empty or contains the project; 0 or 2+ → stop and list. No `card_tag` on an on
@@ -151,7 +151,7 @@ rewritten; normalising one takes my explicit request.
 A move is one write: `stage_id` + `state` (+ `date_end` only when the state is `1_done`) together.
 The one state-only write is
 `pair`'s close: `state=03_approved`, `stage_id` and `date_end` untouched, when no step is open and I
-said yes (in a campaign, the §2 gate is that yes). It is the green dot in the column the card
+said yes (in a campaign, the gate in section 2 of daridev-campaign is that yes). It is the green dot in the column the card
 already sits in, never the validated move.
 → validated = `03_approved` (review) or `1_done` (archive skip-review); `date_end` is stamped when
 the card reaches `1_done`, because Odoo clears it on any other state;
@@ -184,7 +184,7 @@ above.
   is the target, re-derivable from the name on any machine, in any later chat. Creation branches
   from canonical's committed HEAD; uncommitted changes stay in canonical, never carried into the
   worktree. `<default>` receives a promotion only from you, outside the skills; `campaign` parks
-  for it (§Campaign owns that flow).
+  for it (the campaign skill owns that flow).
 
 ## Assignees
 
@@ -216,7 +216,7 @@ check and file. The subtasks are a checklist, never a document.
 
 `Steps` is one `<pre>` block of markdown so a copy keeps its shape. Every step line stays `- [ ]`
 — the subtask `state` is the status — the `check:`/`files:` lines are two-space fields, and `<`,
-`>`, `&` are escaped. A visual step (§Evidence) carries one more two-space field, `visual: yes`;
+`>`, `&` are escaped. A visual step (the Evidence section) carries one more two-space field, `visual: yes`;
 absent means non-visual on a marked card:
 
 ```html
@@ -238,7 +238,7 @@ under it as `  - ☐` / `  - ☑`. The card `Steps` keeps `- [ ]` and the `check
 `☑` is chat-only and never written to the card. A step named inline (a progress line, a table cell,
 an evidence label) keeps its inline form; an evidence label is never a step; a handoff's
 `what/files/check/then` are fields, not checks; a summary line may omit its checks and names its
-step `pN <short>` (§Report). A dropped step
+step `pN <short>` (the Report section). A dropped step
 stays `- ☐` and carries `(dropped)`.
 
 Headings: new writes use plain `Review` and `Evidence`. On read, `Review (daridev)`,
@@ -312,7 +312,7 @@ classification per step — never silently defaults to a `<code>` line.
 - Verify before flipping (`pair`): the image resolves and the attachment row is on the card, `image/*`,
   `file_size > 0`; for a code line, the text is non-empty. Verify by the `/web/image/{id}` ids in
   the gallery entries — read those attachment rows by id (paginate `res_id=<card>` only when a
-  row is missing); the newest-20 window (§Reads) alone can miss an older step on a card with
+  row is missing); the newest-20 window (the Reads section) alone can miss an older step on a card with
   re-capture history. Never a `.txt` link as the only proof; never delete an orphan. The probe
   block in `Review` is what proves the Done-when.
 - **Bare.** On: gallery entry missing/mismatched or image unresolved, and no waiver. Off: temp

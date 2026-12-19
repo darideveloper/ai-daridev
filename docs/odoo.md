@@ -192,7 +192,7 @@ tens of thousands of rows.
 ### Reads
 
 Every read is shaped: `fields`, `order` and `limit`. The contract, with the fields each case needs,
-lives in `skills/daridev-odoo/SKILL.md` §Reads; this section is the reason for it.
+lives in the Reads section of `skills/daridev-odoo/SKILL.md`; this section is the reason for it.
 
 - 20 rows by default, 50 only with three fields or fewer.
 - `description` only for one card, by `id`; never in a listing.
@@ -240,7 +240,7 @@ and `odoo_connection_info` for the identity line. It never uses `odoo_execute`, 
 
 Three routes, in order of support.
 
-1. **WSL (recommended).** Run the agent inside WSL and follow §1–§5 verbatim: bash, `~/.local/bin`,
+1. **WSL (recommended).** Run the agent inside WSL and follow sections 1–5 verbatim: bash, `~/.local/bin`,
    the wrapper and `~/.config/odoo-mcp.env` all behave as on Linux, and Odoo is reached over the
    network.
 2. **Native, no wrapper.** Native Windows cannot execute a bash script, so put the four variables in

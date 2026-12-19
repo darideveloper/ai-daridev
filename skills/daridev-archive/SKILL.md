@@ -19,14 +19,14 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 
 1. Load the card (`name`, `stage_id`, `state`, `user_ids`, children, `depend_on_ids`,
    `dependent_ids`, `date_end`, `write_date`), plus its `description` (the one-card, limit-1 read
-   in `../daridev-odoo/SKILL.md` §Reads) for the evidence gate, or the pasted brief. Read `docs/records/spec.md` (or
+   in the Reads section of `../daridev-odoo/SKILL.md`) for the evidence gate, or the pasted brief. Read `docs/records/spec.md` (or
    `docs/ai-daridev/`) and the related ADRs (`rg docs/decisions/ 2>/dev/null`, or the legacy
    `docs/ai-daridev/decisions.md`, read-only).
 2. **Gate.** Every step must be `1_done`/`1_canceled`. On, every visual step (marked, or
-   classified per `../daridev-odoo/SKILL.md` §Evidence) must also be gallery-resolved or waived —
-   verify by the gallery `/web/image/{id}` ids (§Evidence); a bare step is drift (step 3),
+   classified per the Evidence section of `../daridev-odoo/SKILL.md`) must also be gallery-resolved or waived —
+   verify by the gallery `/web/image/{id}` ids (the Evidence section); a bare step is drift (step 3),
    `1_canceled` exempt. Off, every visual step's temp file exists with a matching label
-   (§Evidence); missing is drift. Then:
+   (the Evidence section); missing is drift. Then:
    - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
    - card in an active column, all steps closed, and I say **skip review** → one write:
      `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
@@ -37,13 +37,13 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    what stays blocked.
 3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continue
    only on "archive anyway".
-4. **Decision.** Ask once with the question tool (`../daridev-odoo/SKILL.md` §Ask)
+4. **Decision.** Ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`)
    `Lasting decision on this card? [y/N]`. Yes → propose the ADR at the
    close, before the log: `docs/decisions/NNNN-<slug>.md` (next = highest existing + 1, `0001` when
    none), ≤15 lines: `# <title>`, `Decided: <date>`, `Because:`, `Alternatives:`, `Consequence:`.
    On approval write it; on refusal the log gets no `Decided:` line. Never append to a legacy
    `decisions.md` — freeze it per `../daridev-odoo/SKILL.md` first.
-5. **Double verification.** Ask twice with the question tool (`../daridev-odoo/SKILL.md` §Ask), after
+5. **Double verification.** Ask twice with the question tool (the Ask section of `../daridev-odoo/SKILL.md`), after
    the gates, the drift word and the ADR answer, and before any write — `1_done`, `date_end`, the log,
    an ADR, the commit offer:
    - Q1: `Archive #<id> "<name>"?` (off: the slug or brief name).
@@ -52,7 +52,7 @@ mode, stages, moves, assignees and the close variants. Never restate it.
      ADR <path | none> · drift <archive anyway | none>.`
    A no or a dismissed question at either ask stops with zero writes and prints the
    ready-to-archive packet (closed steps, the review verdict or the skip-review proof, the evidence
-   state, the branch and any uncommitted paths); a dismissal is a no here, never §Ask's default. The
+   state, the branch and any uncommitted paths); a dismissal is a no here, never the default of the Ask section. The
    gate covers every manual archive — normal, `skip review`, `archive anyway`, off-mode — and never
    campaign's archive, whose gate already authorizes it.
 6. **Log** — create the log in the memory root (`docs/records/log.md`, or `docs/ai-daridev/log.md`
@@ -69,15 +69,15 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    A slug already in the log was reopened: append `— re-shipped <date>`, never a duplicate and
    never a silent skip. A block that moved with a repo migration moves with it.
 7. **Commit offer.** When this run wrote files (the log, an ADR, the spec sentence), ask once with
-   the question tool (`../daridev-odoo/SKILL.md` §Ask): the branch, the explicit paths, then
+   the question tool (the Ask section of `../daridev-odoo/SKILL.md`): the branch, the explicit paths, then
    `Commit these N files on <branch>?` with `Commit and push` (recommended), `Commit, no push`,
    `Leave it`. Yes → stage only those paths, commit and push. Leave it or a dismissal → print the
    message and stop. Paths already dirty before this run are named, never staged. A subagent, or a
    session with no question tool, takes `Leave it`.
 8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Close prints
-   (§Report): the gate result in one plain line, the ADR line when one was written, the log entry
+   (the Report section): the gate result in one plain line, the ADR line when one was written, the log entry
    as appended, and the commit message when the offer was declined — never a writes/fields list.
-   Then end the turn with the `../daridev-status/SKILL.md` §From a phase block, as the last output.
+   Then end the turn with the 'From a phase block' section of `../daridev-status/SKILL.md`, as the last output.
 
 Off: no card, no stage; the step-2 temp check still applies — the log, the spec sentence and
 steps 4, 5 and 7 only.
