@@ -21,7 +21,14 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
 - Card via MCP, or the brief pasted, or the plan already approved in this conversation. No plan →
   propose one with `/daridev-plan`'s rules, one gate, continue.
 - Worktree: in the canonical checkout, ask `Worktree or current branch? [worktree]` before p1 and
-  follow the `AGENTS.md` worktree block — it owns when to ask and what follows.
+  follow the `AGENTS.md` worktree block — it owns when to ask and what follows. At creation the
+  origin branch is canonical's current branch (`../daridev-odoo/SKILL.md` §Branches): it must be the
+  dedicated `<user>` branch — not `<default>`, a `feat/...` card branch, or detached — else stop in
+  one line before p1, zero writes. Worktree → `<repo>-<user>-<slug>` on `<user>/<slug>` from that
+  HEAD; current branch → stay on `<user>`. Print `base: <user>@<sha>` at Open, plus canonical's
+  dirty paths or ahead/behind `origin/<user>` when they differ; proceed either way. Already inside
+  `<user>/<slug>` for this card: no canonical re-read, `<user>` is the prefix; any other branch
+  stops.
 - On: read `depend_on_ids` first. A blocker not `1_done` outside Cancelled stops the run with one
   line and what unblocks it. Re-read `stage_id`, `state`, `user_ids` and `tag_ids` before the first
   write and before each step's flip; a change since you loaded the card → stop in one line and

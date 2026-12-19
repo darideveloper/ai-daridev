@@ -60,8 +60,8 @@ is that question, never text to print and then wait behind: a session that print
 and stops has asked nothing.
 
 Without such a tool, print the question with its default and stop. A dismissed question takes the
-default as well. A subagent has nobody to answer: take the phase's default, never a question it
-cannot get.
+default as well — except `archive`'s double verification, where a dismissal is a no. A subagent has
+nobody to answer: take the phase's default, never a question it cannot get.
 
 ## Reads
 
@@ -136,6 +136,29 @@ unless it is archive's skip-review close.
 One card, one session: the in-progress column is the claim, and a session that finds the card
 changed under it stops and reloads instead of continuing. Two sessions never work the same card; the
 second one says so in one line.
+
+One session, one card: the first card a writing phase (`plan` card mode, `pair`, `review`, `archive`)
+names binds the session, archived or not. A later writing phase naming another card stops before any
+write for it, in one line and without asking: `This chat already worked #14842 "retry upload" —
+one card per chat. Open a new chat for #14850 "billing export".` Exceptions: `campaign` (its own gate and
+batch), read-only `status` and plan `check` on another card (they neither bind nor break the rule),
+and `split`, which binds the session to its batch and ends there — a `pair` in the same chat stops as
+above.
+
+## Branches
+
+- `<default>` — the remote's default branch: `origin/HEAD` without the `origin/` prefix; else
+  `main`, else `master`; else unresolved — never guess another name. Unresolved, `pair` still
+  refuses the literal names `main`/`master` as `<user>`.
+- `<user>` — the dedicated branch of whoever is working: a single-token name (no `/`), never
+  `<default>`, never a `feat/...` or `story/...` card branch. Read at creation from
+  `git branch --show-current` in the canonical checkout; on resume inside `<user>/<slug>`, the
+  prefix before `/`. No Odoo note, no config key, no identity lookup.
+- Card branch `<user>/<slug>`, worktree `<repo>-<user>-<slug>`, merge target `<user>` — the prefix
+  is the target, re-derivable from the name on any machine, in any later chat. Creation branches
+  from canonical's committed HEAD; uncommitted changes stay in canonical, never carried into the
+  worktree. `<default>` receives a promotion only from you, outside the skills; `campaign` parks
+  for it (§Campaign owns that flow).
 
 ## Assignees
 
