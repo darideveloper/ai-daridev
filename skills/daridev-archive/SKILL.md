@@ -27,13 +27,15 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    verify by the gallery `/web/image/{id}` ids (§Evidence); a bare step is drift (step 3),
    `1_canceled` exempt. Off, every visual step's temp file exists with a matching label
    (§Evidence); missing is drift. Then:
-   - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
-   - card in an active column, all steps closed, and I say **skip review** → one write:
+   - card in `odoo_stage_done` and green → close applied after step 5: `state=1_done`, `date_end` if
+     empty, `next:you` cleared;
+   - card in an active column, all steps closed, and I say **skip review** → close applied after step 5, one write:
      `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
      Skip review only when the Done-when were probed on the accepted surface. A card proven only
      locally goes through review, which greens it and records `surface: local — prod unproven`.
 
-   Refuse an open step, a cancelled card, an archived card, another project. List what frees and
+   Step 2 decides eligibility only; nothing is written until step 5 passes. Refuse an open step, a
+   cancelled card, an archived card, another project. List what frees and
    what stays blocked.
 3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continue
    only on "archive anyway".
@@ -41,9 +43,25 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `Lasting decision on this card? [y/N]`. Yes → propose the ADR at the
    close, before the log: `docs/decisions/NNNN-<slug>.md` (next = highest existing + 1, `0001` when
    none), ≤15 lines: `# <title>`, `Decided: <date>`, `Because:`, `Alternatives:`, `Consequence:`.
-   On approval write it; on refusal the log gets no `Decided:` line. Never append to a legacy
+   On approval record it for step 5's Q2 and write it (with the legacy freeze) only after step 5
+   passes; on refusal the log gets no `Decided:` line. Never append to a legacy
    `decisions.md` — freeze it per `../daridev-odoo/SKILL.md` first.
-5. **Log** — create the log in the memory root (`docs/records/log.md`, or `docs/ai-daridev/log.md`
+5. **Double verification.** Ask twice with the question tool (`../daridev-odoo/SKILL.md` §Ask), after
+   the gates, the drift word and the ADR answer, and before any write — `1_done`, `date_end`, the log,
+   an ADR, the commit offer:
+   - Q1: `Archive #<id> "<name>"?` (off: the slug or brief name).
+   - Q2: `Confirm: <on: 1_done + date_end <date> | off: no card write> · log.md 4 lines · review
+     <pass <date> | skipped — proof <probe> | none> · evidence <N/M attached · K waived | temp N/M> ·
+     ADR <path | none> · drift <archive anyway | none>.`
+   Without the question tool, print Q1 and Q2 and stop: two explicit yeses in chat are required, and
+   print-and-stop or silence is a no. A no or a dismissed question at either ask stops with zero
+   writes and prints the
+   ready-to-archive packet (closed steps, the review verdict or the skip-review proof, the evidence
+   state, the branch and any uncommitted paths); a dismissal is a no here, never §Ask's default. The
+   gate covers every manual archive — normal, `skip review`, `archive anyway`, off-mode — and never
+   campaign's archive, whose gate already authorizes it. Only after both yeses: apply the step-2
+   close and write an approved ADR with its freeze; then step 6.
+6. **Log** — create the log in the memory root (`docs/records/log.md`, or `docs/ai-daridev/log.md`
    when that is the memory) with a `# Log` header when missing, then append 4 lines max:
 
    ```markdown
@@ -56,20 +74,22 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 
    A slug already in the log was reopened: append `— re-shipped <date>`, never a duplicate and
    never a silent skip. A block that moved with a repo migration moves with it.
-6. **Commit offer.** When this run wrote files (the log, an ADR, the spec sentence), ask once with
+7. **Commit offer.** When this run wrote files (the log, an ADR, the spec sentence), ask once with
    the question tool (`../daridev-odoo/SKILL.md` §Ask): the branch, the explicit paths, then
    `Commit these N files on <branch>?` with `Commit and push` (recommended), `Commit, no push`,
    `Leave it`. Yes → stage only those paths, commit and push. Leave it or a dismissal → print the
    message and stop. Paths already dirty before this run are named, never staged. A subagent, or a
-   session with no question tool, takes `Leave it`.
-7. A follow-up that matters becomes a card now or is dropped; no prose backlog. Then end the turn
+   session with no question tool, takes `Leave it`. Never offer that push on `<default>`: canonical
+   on `<default>` prints the message only — the offer runs from the card worktree or canonical on
+   `<user>`.
+8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Then end the turn
    with the `../daridev-status/SKILL.md` §From a phase block, as the last output.
 
 Off: no card, no stage; the step-2 temp check still applies — the log, the spec sentence and
-steps 4 and 6 only.
+steps 4, 5 and 7 only.
 
 ## Never
 
 Set the green dot, set `1_canceled`, create a card silently, write above the root, append to a
 legacy `decisions.md`, archive a card with an open step or a bare visual step (without
-"archive anyway"), invent a retro.
+"archive anyway") or on one confirmation, invent a retro.

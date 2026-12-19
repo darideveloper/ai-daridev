@@ -29,7 +29,7 @@ marker-only block is valid for a files-only repo.
 | `odoo_stage_done` | Odoo on | The validated column. Must match exactly one stage inside the project. |
 | `card_tag` | Odoo on | The primary tag. Must match exactly one tag; a tag scoped to another project is ignored. |
 | `card_tag_extra` | optional | A second tag, same matching rules. |
-| `deploy_url` | campaign | The deploy signal: after pushing main, wait 100s and request it four times (~400s). `skip` means no wait and the app root is probed. |
+| `deploy_url` | campaign | The deploy signal: after your promotion of `<user>` to main is detected, wait 100s and request it four times (~400s). `skip` means no wait and the app root is probed. |
 | `deploy_expect` | optional | A commit marker the deploy response must contain. |
 | `odoo_assignee_uid` | removed | Legacy. Delete it; identity is the MCP uid. |
 | `odoo_assignee_manual_uid` | removed | Legacy. Delete it. |

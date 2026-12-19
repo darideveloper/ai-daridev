@@ -18,8 +18,10 @@ assignees. Never restate it.
 ## Scope
 
 1. A card in the conversation → that card.
-2. No card, and a `feat/<slug>` or legacy `story/<slug>` branch, or a `<repo>-<slug>` worktree → the
-   card `card/<slug>`.
+2. No card, and a `feat/<user>/<slug>` branch (legacy `feat/<slug>`/`story/<slug>` read the same), or a
+   `<repo>-<user>-<slug>` worktree (legacy `<repo>-<slug>` read) → the card `card/<slug>`. The slug
+   is the branch's last path segment; a worktree resolves by its branch, never by parsing its
+   folder name.
 3. No match → list the active cards (not backlog, not validated), limit 20, ask once.
 4. No card at all, or Odoo off → the light flow: `spec.md`, `log.md`, the commit.
 
@@ -42,7 +44,7 @@ cancelled`.
 | built | every step closed, no review pass | `review → archive` |
 | changes requested | the review failed | `fix pN, pN` |
 | reviewed | validated column, `Review` passes | `/daridev-archive` |
-| archived | `1_done` | `merge`, `deploy`, or the close line |
+| archived | `1_done` | `promote <user> -> <default>`, `deploy`, or the close line |
 | cancelled | cancelled | `— (cancelled)` |
 
 A card reads its steps from `Steps`; no block → legacy, read the subtasks. No card: `planned` when
@@ -55,8 +57,9 @@ and `next` names the step. The archive gate was missed once; the block reports i
 ## Read
 
 One card read: `name, stage_id, state, date_end, write_date, description, child_ids`.
-Then, read-only: `git status --porcelain`, `git log @{u}..HEAD`, `git cherry <default> <branch>` and
-`git worktree list`, one GET on `deploy_url`, and the memory under the root. Read git where the
+Then, read-only: `git status --porcelain`, `git log @{u}..HEAD`, `git cherry <user> <branch>`,
+`git cherry <default> <branch>` and `git worktree list`, one GET on `deploy_url`, and the memory
+under the root. Read git where the
 card's branch lives — the worktree when there is one — and the memory from the canonical checkout.
 Never `git fetch`: behind-ness prints `N behind (stale — last fetch <when>)` unless I say fetch.
 Never run a Done-when probe, capture, or write.
@@ -77,16 +80,20 @@ next      <one act>
 - `pushed` — `✗` when the tree is dirty, when local commits are not on the upstream, or when a
   branch has no upstream and carries commits; `—` when this work has no branch yet or the repo has
   no remote. *Behind* upstream does not flip it.
-- `merged` — `✓` when `git cherry <default> <branch>` leaves no patch, which counts a squash merge;
-  `✗` when patches remain; `—` when there is no branch.
-- `deployed` — `—` without `deploy_url`, and while the branch is unmerged, since no commit of the
-  card is on the deployed surface. `✓` when the probe answers 200 and its `deploy_expect` marker, or
+- `merged` — integrated into `<user>`: `✓` when `git cherry <user> <branch>` leaves no patch, which
+  counts a single-commit squash merge; `✗` when patches remain; `—` when there is no branch, or
+  `<default>` is unresolved and the branch is legacy. A branch that is `<user>` itself reads `✓`.
+  A legacy `feat/<slug>` branch measures against `<default>` instead.
+- `deployed` — `—` without `deploy_url`, and while `<default>` does not yet contain the work
+  (`git cherry <default> <branch>` leaves a patch), since no commit of the card is on the deployed
+  surface. `✓` when the probe answers 200 and its `deploy_expect` marker, or
   the sha it reports, is the commit that carries the work; `✗` otherwise. One GET, five seconds, one
   retry.
 
 ## Close
 
-`you can close the chat` replaces `next` only when the head is `archived` and no row is `✗`.
+`you can close the chat` replaces `next` only when the head is `archived`, no row is `✗`, and —
+when a branch exists — promotion is confirmed (`git cherry <default> <branch>` leaves no patch).
 
 ## From a phase
 

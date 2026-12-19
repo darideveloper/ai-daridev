@@ -1,7 +1,7 @@
 # Skills
 
 Audience: a team member choosing a skill or a variant.
-Last verified: 2026-12-15
+Last verified: 2026-12-19
 
 daridev ships seven skills: six user-facing skills and one shared contract. In OpenCode each
 user-facing skill also has a command wrapper; the contract has none.
@@ -14,7 +14,7 @@ user-facing skill also has a command wrapper; the contract has none.
 | `daridev-pair` | phase | a plan is approved and you want it executed | `run`, `step`, `batch`, `[you]` handoff, no-MCP | code and tests, the green dot, evidence |
 | `daridev-review` | phase | someone else built a card | pass/fail, `self-reviewed`, prod/local | one `Review` block, the validated move, step flips |
 | `daridev-archive` | phase | a card is green and validated, or self-verified | green close, `skip review`, ADR | `1_done`, `date_end`, the log, an ADR |
-| `daridev-campaign` | companion | a batch should run unattended | tags/cards/fresh, `--dry-run`, parallel/max, resume | one worktree per card, merge, deploy, review, archive |
+| `daridev-campaign` | companion | a batch should run unattended | tags/cards/fresh, `--dry-run`, parallel/max, resume | one worktree per card, merge to `<user>`, park for promotion, deploy, review, archive |
 | `daridev-status` | companion | you need one screen on where the work stands | card, branch, list, light | nothing; read-only |
 | `daridev-odoo` | contract | never directly; every phase reads it | on/off, identity, stages, tags, evidence | no writes of its own; it owns the rules, including the read contract |
 
@@ -57,8 +57,11 @@ card payloads; `show audit` / `full report` expands the audit detail.
 `daridev-pair` executes the approved steps:
 
 - **Open** — card, pasted brief, or approved plan. Read `depend_on_ids` first; a blocker stops the
-  run. In the canonical checkout it asks `Worktree or current branch? [worktree]`; documentation-only
-  and read-only work skips it.
+  run. In the canonical checkout it asks `Worktree or current branch? [worktree]`; creation reads
+  canonical's dedicated `<user>` branch and branches `feat/<user>/<slug>` from its HEAD in a
+  `<repo>-<user>-<slug>` worktree — any other origin branch stops before p1, and a resume inside
+  `feat/<user>/<slug>`, or on `<user>` itself after a current-branch run, takes `<user>` from the
+  middle segment or the branch itself. Documentation-only and read-only work skips it.
 - **Pace** — `run` (default), `step` (a yes after every step), `batch` (agent steps first, then the
   manual ones). `step stage` also stages each approved step (`git add -A`, `staged: N files`).
 - **Handoff** — a `[you]` step prints `what`, `files`, `check` and `then`, and waits for `done` or
@@ -97,6 +100,9 @@ card payloads; `show audit` / `full report` expands the audit detail.
 
 - Every step must be `1_done` or `1_canceled`, and every visual step gallery-resolved or waived
   on-mode (temp-backed off-mode); bare steps are drift.
+- After the gates, the drift word and the ADR answer, it asks twice before any write — archive this
+  card, then confirm the exact consequences; a no or a dismissal stops with zero writes. Every
+  manual path (normal, **skip review**, **archive anyway**, off-mode); campaign exempt.
 - Green validated → `state=1_done`, `date_end` if empty, `next:you` cleared.
 - Active column, all steps closed, and you say **skip review** → one write with
   `stage_id=<validated>`, `state=1_done`, `date_end`; **no green dot**.
@@ -120,9 +126,11 @@ Follow-up: <only when a card exists — #id>
 
 ## Campaign
 
-`daridev-campaign` runs the flow over a batch: one worktree per card, plan, pair, integrate, wait for
-the deploy, re-capture, review, archive, and park what needs you. It never skips review or waives
-evidence. Full contract: [Campaign](campaign.md).
+`daridev-campaign` runs the flow over a batch: one worktree per card, plan, pair, integrate to
+`<user>`, park for your promotion to `<default>`, then wait for the deploy, re-capture, review,
+archive, and park what needs you. `<user>` is always the operator's branch — teammates' cards go
+manual `pair`. It never merges to `<default>`, skips review or waives evidence.
+Full contract: [Campaign](campaign.md).
 
 ## Status
 

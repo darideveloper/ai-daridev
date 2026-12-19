@@ -1,7 +1,7 @@
 # Examples and exercises
 
 Audience: a developer or team practising the workflow before using it on real work.
-Last verified: 2026-12-15
+Last verified: 2026-12-19
 
 Each exercise states the goal, the setup, the commands, the expected output and the verification.
 Do them in order; Exercise 1 is the one that proves the install.
@@ -40,6 +40,7 @@ git init
 printf '<!-- daridev:start -->\n<!-- daridev:end -->\n' > AGENTS.md
 git add AGENTS.md
 git -c user.name=lab -c user.email=lab@example.com commit -qm "chore: init"
+git checkout -qb lab
 ```
 
 **Steps:** open the agent in `/tmp/daridev-lab` and run:
@@ -63,7 +64,7 @@ second question. Finish with:
 
 **Expected:** `Odoo: off · chat-only`; a brief with `Problem`, `Done when` and 3–7 steps; one gate;
 after each yes the first line reads `staged: N files`; the close commits the index and the archive
-commits the log — choose **Commit, no push** at each offer, the lab has no remote;
+asks twice before writing the log (confirm both) — choose **Commit, no push** at each offer, the lab has no remote;
 `docs/records/spec.md` and `docs/records/log.md` written; no card.
 
 **Verify:**
@@ -102,7 +103,8 @@ Create a card in Backlog.
 /daridev-archive #<id>
 ```
 
-Approve the plan, run the steps, then say **skip review** at the archive gate.
+Approve the plan, run the steps, then say **skip review** at archive and confirm both archive
+questions.
 
 **Expected:** the card moves to `Sprint Backlog`, then `In Progress`; the subtasks mirror the
 steps; `pair` sets the green dot at its close; `archive` moves the card to the validated column and
@@ -302,6 +304,8 @@ Plan 2/2 · no open steps
 
 /daridev-archive
 Odoo: off · chat-only
+Archive? → yes
+Confirm: log 4 lines, no card write → yes
 Shipped: the app has a health endpoint.
 Spec: `GET /health` returns 200 and `{"ok": true}`.
 ```

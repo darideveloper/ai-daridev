@@ -21,7 +21,14 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
 - Card via MCP, or the brief pasted, or the plan already approved in this conversation. No plan →
   propose one with `/daridev-plan`'s rules, one gate, continue.
 - Worktree: in the canonical checkout, ask `Worktree or current branch? [worktree]` before p1 and
-  follow the `AGENTS.md` worktree block — it owns when to ask and what follows.
+  follow the `AGENTS.md` worktree block — it owns when to ask and what follows. At creation the
+  origin branch is canonical's current branch (`../daridev-odoo/SKILL.md` §Branches): it must be the
+  dedicated `<user>` branch — not `<default>`, a `feat/...` card branch, or detached — else stop in
+  one line before p1, zero writes. Worktree → `<repo>-<user>-<slug>` on `feat/<user>/<slug>` from that
+  HEAD; current branch → stay on `<user>`. Print `base: <user>@<sha>` at Open, plus canonical's
+  dirty paths or ahead/behind `origin/<user>` when they differ; proceed either way. On resume —
+  inside `feat/<user>/<slug>` for this card, or in canonical on `<user>` after a current-branch run —
+  no re-read: `<user>` is the middle segment, or the branch itself; any other branch stops.
 - On: read `depend_on_ids` first. A blocker not `1_done` outside Cancelled stops the run with one
   line and what unblocks it. Re-read `stage_id`, `state`, `user_ids` and `tag_ids` before the first
   write and before each step's flip; a change since you loaded the card → stop in one line and
@@ -145,8 +152,15 @@ missing or wrong check is a plan change — stop and ask.
   sentence and before the worktree line: the branch, the paths, then `Commit these N files on
   <branch>?` with `Commit and push` (recommended), `Commit, no push`, `Leave it`. A `stage` run takes
   one final `git add -A` (the spec file lands after the last step) and lists
-  `git diff --cached --name-only`; any other run lists the explicit paths. Yes → commit and push,
-  staging those paths first when the run did not. Leave it or a dismissal → print the message and
+  `git diff --cached --name-only`; any other run lists the explicit paths. Yes → commit and push the
+  card branch — `feat/<user>/<slug>` in a worktree run, `<user>` itself on a current-branch run — never
+  `<default>` and never a merge, staging those paths first when the run did not. In a worktree run
+  whose `<user>` has no remote branch yet (`git ls-remote --exit-code --heads origin <user>` fails),
+  push the base first: `git push origin <base-sha>:refs/heads/<user>`, `<base-sha>` the `base:` sha
+  at Open (`git merge-base <user> HEAD` when `origin/<user>` exists, else `<default>`, on a resume
+  that never printed it), no force and no
+  checkout; a base push rejected because `<user>` was created meanwhile does not stop the card push.
+  Leave it or a dismissal → print the message and
   stop; never ask twice in the same turn. A subagent, or a session with no question tool, takes
   `Leave it`. A clean tree, or changes from an earlier turn, prints the message only.
 - Print the handoff: what shipped, the spec line, `worktree: removed|kept <path>`, and — when the
@@ -170,6 +184,7 @@ missing or wrong check is a plan change — stop and ask.
 ## Never
 
 Implement a `[you]` step without my `do it`, review yourself, archive, move the card forward, set
-`1_done` or `date_end`, green a card with an open step, commit without the close offer's yes, write
+`1_done` or `date_end`, green a card with an open step, commit without the close offer's yes, merge
+anywhere, commit or push to `<default>`, write
 `log.md`, rewrite the description, write a subtask description, add what the plan does not name.
 Never green a card with a bare visual step. Never print a bare id.
