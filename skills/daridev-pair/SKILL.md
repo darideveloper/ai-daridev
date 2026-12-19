@@ -119,10 +119,14 @@ next check runs, and a `[you]` step stages at that same yes.
    entry before flipping; staging is kept till Close, then discarded. On + MCP unavailable at
    attach/verify: stop in one line and hand off as `[you]`, temp retained (§Evidence). Off: the
    temp file is the evidence — print the handoff label and the upload instruction (see Close).
-   Non-visual → one `<code>` line under the label. A waived visual step → its
+   Non-visual → one `<code>` line under the label on the card; the chat report carries the outcome,
+   never the `<code>` text (§Report). A waived visual step → its
    `waived: <reason> — <who> <date>` line instead of the image, only on my word.
-6. Flip the subtask to `1_done` (on) and report.
-7. `Plan 4/7 · next p5 "<step>" ([agent|you])`.
+6. Flip the subtask to `1_done` (on) and report once (§Report): `- ☑ pN <short> — <outcome>. Check
+   green.` — the outcome, never the check/flip/re-read diary; a `[you]` step's line reads
+   `- ☑ pN <short> — [you] · done`.
+7. `Plan <done>/<total> · next pN <short> ([agent|you])` — and no next line when no step is open:
+   Close prints the checklist and evidence line instead.
 
 Stop immediately on: a design decision not in the plan; adding something not asked; a change that
 needs a test changed, skipped or deleted; two attempts without green; >50 lines or >3 files; a
@@ -143,6 +147,7 @@ missing or wrong check is a plan change — stop and ask.
 - **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
   untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
   never the validated column.
+  Report it as `green dot set` (§Report), never by its fields.
   Skip an archived, cancelled, validated or already-green card. It is not a review pass: only the
   `Review` block proves that.
 - Propose one sentence for `docs/records/spec.md` under `## <domain>` when behaviour changed; on

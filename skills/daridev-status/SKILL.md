@@ -36,9 +36,9 @@ cancelled`.
 | Head | When | `next` |
 |---|---|---|
 | unplanned | no `Steps` and no subtasks | `/daridev-plan` |
-| planned | steps exist, none closed | `p1 "<step>"` |
+| planned | steps exist, none closed | `p1 <short>` |
 | blocked | a `depend_on_ids` card is not `1_done` | `blocked by #<id>` |
-| building | some steps closed, some open | `pN "<step>"`, with `(you)` when it is yours |
+| building | some steps closed, some open | `pN <short>`, with `(you)` when it is yours |
 | built | every step closed, no review pass | `review → archive` |
 | changes requested | the review failed | `fix pN, pN` |
 | reviewed | validated column, `Review` passes | `/daridev-archive` |
@@ -65,20 +65,22 @@ Never run a Done-when probe, capture, or write.
 
 ```
 <slug> — <head>
-done      <✓|✗|—> <closed>/<total>
+done      <closed>/<total>
 pushed    <✓|✗|—>
 merged    <✓|✗|—>
 deployed  <✓|✗|—>
 next      <one act>
 ```
 
-- `done` — closed steps over total; a `1_canceled` step counts closed. A light run is `✓` when the
-  change is committed, with no count. `—` for `unplanned` and `cancelled`.
+- `done` — closed steps over total, no glyph (the count and the head say it); a `1_canceled` step
+  counts closed. A light run has no count: `done committed` when the change is committed, else
+  `done uncommitted`. `done —` for `unplanned` and `cancelled`.
 - `pushed` — `✗` when the tree is dirty, when local commits are not on the upstream, or when a
   branch has no upstream and carries commits; `—` when this work has no branch yet or the repo has
   no remote. *Behind* upstream does not flip it.
-- `merged` — `✓` when `git cherry <default> <branch>` leaves no patch, which counts a squash merge;
-  `✗` when patches remain; `—` when there is no branch.
+- `merged` — `✓` only when the branch exists, its tree is clean and `git cherry <default> <branch>`
+  leaves no patch, which counts a squash merge; `✗` when patches remain; `—` when there is no
+  branch or the tree is dirty (uncommitted work leaves no patch to cherry, which is not merged).
 - `deployed` — `—` without `deploy_url`, and while the branch is unmerged, since no commit of the
   card is on the deployed surface. `✓` when the probe answers 200 and its `deploy_expect` marker, or
   the sha it reports, is the commit that carries the work; `✗` otherwise. One GET, five seconds, one
@@ -86,7 +88,8 @@ next      <one act>
 
 ## Close
 
-`you can close the chat` replaces `next` only when the head is `archived` and no row is `✗`.
+`you can close the chat` replaces `next` only when the head is `archived` and neither `pushed`,
+`merged` nor `deployed` is `✗`.
 
 ## From a phase
 

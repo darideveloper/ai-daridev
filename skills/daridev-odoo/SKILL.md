@@ -45,7 +45,9 @@ Memory is created by the write that needs it, never as empty stubs: in the memor
 - First line of every phase: `Odoo: on · <project> · card #<id> "<name>"` or `Odoo: off · chat-only`.
 - Second line of every on session, before any other output:
   `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once,
-  never guess; with MCP unavailable the line is omitted.
+  never guess; with MCP unavailable the line is omitted. Both lines print once per session, in its
+  first message — never per step or turn; a campaign scheduler prints them once and relays child
+  results without them (§Report).
 - On with no `odoo_project` → ask for the exact project and offer the block line.
 - MCP unavailable → print what it would write, continue in chat, never guess an id. (Visual
   steps: §Evidence — no temp fallback while on.)
@@ -62,6 +64,30 @@ and stops has asked nothing.
 Without such a tool, print the question with its default and stop. A dismissed question takes the
 default as well — except `archive`'s double verification, where a dismissal is a no. A subagent has
 nobody to answer: take the phase's default, never a question it cannot get.
+
+## Report
+
+Chat is for decisions; the card is the record. Every phase's chat output follows this section; a
+phase adds only its own template lines (plan's render, pair's step and close shapes, review's
+table, archive's close, campaign's report, status rows) and never restates these rules.
+
+- **Outcomes, not artifacts.** Chat carries what changed and what I must do or decide. Card shapes
+  stay on the card: no `<code>` evidence lines, no HTML, no state or field names (`1_done`,
+  `03_approved`, `date_end`), no check/flip/re-read diary — the whole verification claim is
+  `check green`. Writes at a gate are named in plain words (move to Validated, add the Review
+  block), never as field=value lists; the exact fields are the apply instruction, not the report.
+- **Once, at the end.** A step or phase reports once when it finishes; nothing is narrated between
+  tool calls inside a step. Evidence or a probe already shown in a table or check line is not
+  repeated in a list beneath it.
+- **Headers once.** Mode and identity print in the session's first message only (§Mode). A campaign
+  scheduler prints both once; child results are relayed without them.
+- **Short names.** Inline, a step is `pN <short>` — a ≤6-word paraphrase naming its object
+  ("tasks persist locally", "filter buttons"); `pN` is the identifier and the short name a gloss,
+  so wording may vary by session. Full step titles print only in a `[you]` handoff, the close
+  checklist, and the plan render. A deferred, dropped or parked reason is stated once where it
+  happens; a progress line after that carries only its count (`· 1 deferred`).
+- **Progress.** `Plan <done>/<total> · next pN <short> ([agent|you])`. A finished plan has no next
+  line — close prints the checklist and the evidence line instead; `next close` never prints.
 
 ## Reads
 
@@ -211,7 +237,8 @@ for each check. `☑` is chat-only and never written to the card.
 under it as `  - ☐` / `  - ☑`. The card `Steps` keeps `- [ ]` and the `check:`/`files:` fields;
 `☑` is chat-only and never written to the card. A step named inline (a progress line, a table cell,
 an evidence label) keeps its inline form; an evidence label is never a step; a handoff's
-`what/files/check/then` are fields, not checks; a summary line may omit its checks. A dropped step
+`what/files/check/then` are fields, not checks; a summary line may omit its checks and names its
+step `pN <short>` (§Report). A dropped step
 stays `- ☐` and carries `(dropped)`.
 
 Headings: new writes use plain `Review` and `Evidence`. On read, `Review (daridev)`,

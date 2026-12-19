@@ -74,8 +74,10 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `Leave it`. Yes → stage only those paths, commit and push. Leave it or a dismissal → print the
    message and stop. Paths already dirty before this run are named, never staged. A subagent, or a
    session with no question tool, takes `Leave it`.
-8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Then end the turn
-   with the `../daridev-status/SKILL.md` §From a phase block, as the last output.
+8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Close prints
+   (§Report): the gate result in one plain line, the ADR line when one was written, the log entry
+   as appended, and the commit message when the offer was declined — never a writes/fields list.
+   Then end the turn with the `../daridev-status/SKILL.md` §From a phase block, as the last output.
 
 Off: no card, no stage; the step-2 temp check still applies — the log, the spec sentence and
 steps 4, 5 and 7 only.

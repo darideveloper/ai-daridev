@@ -296,10 +296,9 @@ _2 steps · 0 yours_
 Odoo: off · chat-only
 Worktree or current branch? current branch
 Pace: step by step · straight through · manual steps batched → run
-p1 Add the health route — [agent]
-Plan 1/2 · next p2 "Run the health test" ([agent])
-p2 Run the health test — [agent]
-Plan 2/2 · no open steps
+- ☑ p1 health route — route added. Check green.
+Plan 1/2 · next p2 health test ([agent])
+- ☑ p2 health test — one test passes. Check green.
 
 /daridev-archive
 Odoo: off · chat-only

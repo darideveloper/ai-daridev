@@ -142,6 +142,8 @@ is the write format; the mechanics stay behind `show writes`.
 - `Problem`, `Out of scope` and `Touched` print as the plan carries them; a plan without one says
   nothing there rather than inventing it. `Done when` is one bullet per surface, never one
   `;`-joined sentence.
+- A card render carries no `Read:` line and no card/stage line — the mode line names the card and
+  the gate line names the stage. A standalone check still reports what it read (§Check).
 - A step names what it touches in plain words and keeps the id only where it is shorter:
   `p3 Write the US-hosting decision record (0039)`. Never open a step with a bare number. The
   80-char action cap wins; when the name does not fit, the id moves to the `check` line.
@@ -155,7 +157,8 @@ is the write format; the mechanics stay behind `show writes`.
   satisfies with an open subtask stays `- [ ]` there and reads `already satisfied in code` in chat.
 - One check per line as `  - ☐`, one fence per check indented to that row's content column (4 spaces
   under `  - `), never at column 0 — a column-0 fence closes the list and flattens every step after
-  it — and never inline after the step as well. ≤6 change rows. Never fence the whole plan.
+  it — and never inline after the step as well. ≤6 change rows. Never fence the whole plan. A check
+  identical to the step above's prints `  - ☐ same check` with no fence and no repeated command.
 
 Before sending, assert: every step line starts `- [☐☑] pN ` and ends `— [agent|you]`; every line
 that starts `  - ` carries a box; no fence starts at column 0; and a card plan carries `Problem`,
@@ -165,14 +168,13 @@ never presents the plan's `expected:` clause as the result — `## Check` owns t
 
 ````markdown
 ## Plan: <title>
-_card #14842 "<name>" · <stage>_        <!-- or _standalone · no card_ -->
+_standalone · no card_        <!-- standalone only; a card render carries no such line -->
 
 **Problem:** <one sentence, observed, with the path or surface>
 **Done when:**
 - <outcome, one per surface>
 **Out of scope:** <one line>
 **Touched:** <files / systems>
-**Read:** <file, file> — no write.
 
 - ☐ p1 <verb> the <object in plain words> (<id>) — [agent]
   - ☐ `<path>` — what the check proves · <result>

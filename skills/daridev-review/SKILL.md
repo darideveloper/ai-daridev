@@ -43,7 +43,8 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
 6. Verdict table: each Done-when pass/fail/manual, each step pass/fail/not reached, one evidence
    line each. The probe grades the Done-when; the evidence line grades the gallery — FAIL for a
    bare visual step, `waived` for a waiver line (§Evidence), never a grade of image quality.
-7. **Gate.** Show the verdict and the exact writes.
+7. **Gate.** Show the verdict and the writes in plain words (§Report); apply them exactly — the
+   bullets are the apply instruction, fields and all:
    - Pass (probes pass and no evidence FAIL) → flip every step that passed to `1_done` (one update),
      then one card update (`03_approved`, validated column, `next:you` cleared if present) plus the
      `Review` block. A step that is not `1_done`/`1_canceled` blocks the green dot: list it instead
@@ -57,12 +58,11 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
      open step); stop from a later stage. Then the `Review`
      block, the failing steps to `02_changes_requested`, and missing work appended to `Steps` **and**
      created as new subtasks with `state=02_changes_requested` (yellow).
-8. Apply, then print the verdict and the checklist states: `- ☑ pN "<step>" — [agent|you]` for a
-   passed/`1_done` step and `- ☐ pN "<step>" — [agent|you]` for a failed, not-reached or
-   bare-evidence one, each
-   with the probe that proves it (its `check:` line or the Done-when probe) as `  - ☑`/`  - ☐`
-   and the observed result. The verdict table stays a table. Then the
-   `../daridev-status/SKILL.md` §From a phase block, after the checklist.
+8. Apply, then print the verdict and the checklist states only (§Report — the table carries the
+   probes and results; nothing repeats): `- ☑ pN <short> — [agent|you]` for a passed/`1_done` step
+   and `- ☐ pN <short> — [agent|you]` for a failed, not-reached or bare-evidence one. The verdict
+   table stays a table. Then the `../daridev-status/SKILL.md` §From a phase block, after the
+   checklist.
 
 Self mode is allowed; the block says `self-reviewed`.
 

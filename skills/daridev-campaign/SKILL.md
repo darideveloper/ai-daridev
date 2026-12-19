@@ -111,7 +111,9 @@ it the journal is live. Only the scheduler writes it; never in the repo, never c
 ## 4. Card loop
 
 One worktree per card, `--parallel` in flight, one closer. The card's own skills still decide what a
-step means. Where the loop starts is the card's entry: `03_approved` in the in-progress column → 4;
+step means. Child results are relayed in §Report shape (§§4.1, 7) — short lines, outcomes only, no
+mode/identity reprints (the scheduler printed both once); a deviation is labeled in one line. Where
+the loop starts is the card's entry: `03_approved` in the in-progress column → 4;
 parked at archive in the validated column → 5; anything else → 1.
 
 1. **Implementer** (up to the ready set): `worktree_create <repo>-<slug>` with an explicit name

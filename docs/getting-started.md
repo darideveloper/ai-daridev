@@ -122,7 +122,7 @@ If something breaks, see [Troubleshooting](troubleshooting.md).
 - **Mode line** — `Odoo: off · chat-only` or `Odoo: on · <project> · card #<id> "<name>"`. It is
   the first line of every phase.
 - **Plan gate** — the brief and steps; nothing is written until you approve.
-- **Step report** — `Plan 2/3 · next p3 "<step>" ([agent|you])`.
+- **Step report** — `Plan 2/3 · next p3 <short> ([agent|you])`.
 - **Status block** — five rows: done, pushed, merged, deployed, next. It closes every phase.
 
 You do not need the internals to use the flow. The phases ask the questions.
