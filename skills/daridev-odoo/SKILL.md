@@ -163,13 +163,14 @@ One card, one session: the in-progress column is the claim, and a session that f
 changed under it stops and reloads instead of continuing. Two sessions never work the same card; the
 second one says so in one line.
 
-One session, one card: the first card a writing phase (`plan` card mode, `pair`, `review`, `archive`)
-names binds the session, archived or not. A later writing phase naming another card stops before any
-write for it, in one line and without asking: `This chat already worked #14842 "retry upload" —
-one card per chat. Open a new chat for #14850 "billing export".` Exceptions: `campaign` (its own gate and
-batch), read-only `status` and plan `check` on another card (they neither bind nor break the rule),
-and `split`, which binds the session to its batch and ends there — a `pair` in the same chat stops as
-above.
+One session, one card: the first card a writing phase (`plan` card mode, workflow `plan check`,
+`pair`, `review`, `archive`) names binds the session, archived or not. A later writing phase naming
+another card stops before any write for it, in one line and without asking: `This chat already
+worked #14842 "retry upload" — one card per chat. Open a new chat for #14850 "billing export".`
+Exceptions: `campaign` (its own gate and batch), read-only `status`, and standalone plan `check`
+(no card and no writes — it never binds); workflow `plan check` binds like the other writing
+phases, so `plan` → `check` → `pair` on one card in one chat is the normal flow. `split` binds the
+session to its batch and ends there — a `pair` in the same chat stops as above.
 
 ## Branches
 

@@ -133,7 +133,8 @@ Fix the findings, approve the plan, then:
 /daridev-archive
 ```
 
-**Expected:** `check` reads the plan and the named files, writes nothing, and reports the state;
+**Expected:** `check` reads the plan and the named files, writes nothing, reports the state and
+lists its changes;
 `pair` consumes the approved plan from the conversation; `archive` writes the spec and log; no card
 is created.
 

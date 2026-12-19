@@ -71,9 +71,10 @@ the subtask shape are in [Odoo](odoo.md#the-card-description).
 1. **The plan.** Shown before the first write; nothing is written until you approve.
 2. **The close.** Every step green, then the green dot / validated move and the log.
 
-A step passing is reported, not asked. `step` pace adds a yes after every step. A `[you]` step is a
-handoff in any pace: the agent prints the command, files and check, then waits for `done` or
-`do it`.
+A step passing is reported, not asked. `plan check` asks action-changing gaps one at a time while
+auditing, and its plan gate lists the changes it made. `step` pace adds a yes after every step. A
+`[you]` step is a handoff in any pace: the agent prints the command, files and check, then waits
+for `done` or `do it`.
 
 ## Three paths
 

@@ -73,7 +73,8 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
 (the Evidence section of `../daridev-odoo/SKILL.md`) carries a two-space `visual: yes` field in the card `Steps`;
 absent means non-visual. Never invent; ask.
 4. Audit before the gate: coverage, scope creep, order, risk, visual marking, a simpler alternative.
-   Auto-fix the unambiguous; ask only what changes an action.
+   Work its gaps in the Check loop: auto-fix the unambiguous; ask one question at a time for each
+   gap that changes an action or needs missing data; fold each answer in before the gate.
 5. **Gate.** Show the brief and the steps, rendered as `## Render`, then one line naming what apply
    touches — the description top, N subtasks (M visual), the stage. The mechanics (the `<pre>`, `sequence`, the
    assignee list) print only on `show writes`. Stop.
@@ -102,6 +103,8 @@ absent means non-visual. Never invent; ask.
   description write; leave the legacy subtask text as history. A step a subtask has and `Steps`
   lacks is a finding, and the backfill appends it. Audit, then two gates — the plan, then the
   writes. Update only the description top, the subtasks and `next:you`. Never move or create a card.
+  When it writes updates it binds the session to that card (the one-card rule in
+  `../daridev-odoo/SKILL.md`); a standalone check never binds.
 - **Standalone** (no card): no Odoo, no MCP, no writes to the board or docs. It reads the files the
   plan names and runs the `check:` commands; outside a repo it audits the text only. Never asks
   about Odoo. The two-gate rule does not apply; ask one question at a time while auditing.
@@ -126,11 +129,25 @@ absent means non-visual. Never invent; ask.
   clause as the result. Filter a probe's own process before declaring it silent
   (`pgrep -af '[d]aily-master'`).
 - Select the plan: pasted → last ~20 messages → ask. Extract the intent verbatim. Audit coverage,
-  accuracy, scope creep, clarity, consistency, feasibility/order, risk, simpler alternative.
-  Auto-fix the unambiguous; ask only what changes an action; never invent; >10 gaps → stop.
+  accuracy, scope creep, clarity, consistency, feasibility/order, risk, simpler alternative —
+  including Done-when↔step↔check mapping (each check proves its outcome on its surface, never a
+  pre-existing lookalike state), step order and preconditions, `Touched`/`files:`/check targets
+  against the paths that exist or will exist, and Problem/Done-when/Out-of-scope against code,
+  spec and ADR facts. Work the gaps as a loop: auto-fix the unambiguous silently; for each gap
+  that changes an action, or needs data no source settles, ask one question at a time (question
+  tool, section Ask in `../daridev-odoo/SKILL.md`), fold the answer in, and continue — a datum the card,
+  spec, ADRs or your words settle is not re-asked, while one asserted only by the plan itself is a
+  question candidate. No user to answer → section Ask defaults, and unanswered items print as findings,
+  never invented answers. Campaign's `--no-tests` check never asks: an action-changing gap parks
+  the card naming the change (campaign section 4.1). Never invent; >10 gaps → stop.
 - Map every requirement to a step; the count belongs in `show audit`, never in the render. Render it
   as `## Render` says — never the write shape. A finding that changes no action still prints, one
   sentence under the steps; `show audit` / `full report` expands the detail.
+- **Changes.** When the check updates an existing plan (workflow, or standalone against its
+  selected source), its plan gate lists the changes above the render: one plain line per applied
+  change with its reason (a finding or your answer), `no changes` when none; a legacy backfill
+  counts as a change. A finding that changes no action stays a one-sentence finding, never a
+  change line. Approval then runs the writes gate as before.
 
 ## Render
 
@@ -154,6 +171,9 @@ is the write format; the mechanics stay behind `show writes`.
   already `1_done` or — in a standalone check — already satisfied, and for a check that passed. It
   never writes the glyph back: in a card the subtask is the status, so a step the code already
   satisfies with an open subtask stays `- [ ]` there and reads `already satisfied in code` in chat.
+  In a workflow check the step glyph is the subtask's state — an open subtask keeps `☐` even when
+  its check row reads `already satisfied in code`; the `☑` step glyph for a code-satisfied step is
+  standalone-only.
 - One check per line as `  - ☐`, one fence per check indented to that row's content column (4 spaces
   under `  - `), never at column 0 — a column-0 fence closes the list and flattens every step after
   it — and never inline after the step as well. ≤6 change rows. Never fence the whole plan. A check
@@ -185,7 +205,7 @@ _standalone · no card_        <!-- standalone only; a card render carries no su
 _<N> steps · <N> yours_
 ````
 
-Check render, same shape:
+Check render, same shape (standalone; a workflow check's step glyphs follow the subtasks):
 
 ````markdown
 - ☑ p1 <done action> — [agent]

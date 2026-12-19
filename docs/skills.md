@@ -39,9 +39,10 @@ user-facing skill also has a command wrapper; the contract has none.
 - **`split`** — one idea into ≤10 one-line briefs; the first is a walking skeleton. On approval
   with Odoo on it creates cards in the backlog with `sequence` max+10, the resolved tags, the
   assignee and `depend_on_ids`; off, it prints the briefs.
-- **`check`** — audits a plan read-only. A pasted multi-line block is standalone; a card inside makes
-  it the workflow check, which also backfills `Steps` and updates the subtasks. `--no-tests` reads
-  the code and skips the `check:` commands.
+- **`check`** — audits a plan against the code: asks action-changing gaps one at a time, auto-fixes
+  the rest, and lists its changes at the gate. A pasted multi-line block is standalone; a card
+  inside makes it the workflow check, which also backfills `Steps` and updates the subtasks on its
+  card. `--no-tests` reads the code and skips the `check:` commands.
 - **Card** — `Problem`, `Done when`, `Out of scope`, `Touched` and 3–7 steps with a check and an
   owner, visual steps marked `visual: yes`. The gate shows the brief and steps; on approval with
   Odoo on it writes the description,
