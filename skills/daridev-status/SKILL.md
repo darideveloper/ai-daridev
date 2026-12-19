@@ -31,7 +31,7 @@ Never invent a card from a branch name.
 ## Head
 
 `unplanned · planned · blocked · building · built · changes requested · reviewed · archived ·
-cancelled`.
+cancelled`. `<short>` names a step per `../daridev-odoo/SKILL.md` §Report.
 
 | Head | When | `next` |
 |---|---|---|
