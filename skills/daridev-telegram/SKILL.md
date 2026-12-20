@@ -42,13 +42,21 @@ the caller (campaign `--human`) owns what a verdict does to a card.
   requires `--card-name` (the loaded card name); missing → fail fast, never a bare id
   (`../daridev-odoo/SKILL.md`: never print a bare id). `--no-separator` opts out of the line only.
   In the private chat (no thread) there is never a separator.
-- **Reply keyboard (the `--human` default):** `send-package --reply-keyboard` puts the package's
-  buttons on the reply keyboard instead of inline ones — a tap *is* the user's own message in the
-  topic (`✅ 🟩 #17416 "[DEMO1] Footer and heading"`), persistent by construction, never a bare id.
-  `--also-card "id|emoji|name"` adds other awaiting cards to the same keyboard (one keyboard per
-  chat, latest wins). On a 🔧 button-text the dispatcher answers with a ForceReply prompt and the
-  correction arrives quoting it (`via: force_reply`, routed by the prompt registry). Close the
-  batch with `tg.py keyboard-remove --thread SLUG`. Inline buttons stay for one-shot smoke tests.
+- **Inline feedback (the `--human` default):** inline buttons are per-message, so topics never
+  mix. On tap, the dispatcher edits *that* message's keyboard (option B): the chosen button gets
+  `disabled` + `✓`, the rest `disabled` too — greyed, inert, no double vote; the text is
+  untouched. If a client rejects `disabled`, it retries without the field (chosen keeps `✓`).
+  Sends register `message_id ↔ {card_id, card_name}` in the runtime registry so the edit can
+  carry the name; a callback whose message text already names the card needs no registry hit.
+- **Reply keyboard (alternative):** `send-package --reply-keyboard` puts the buttons on the chat's
+  reply keyboard instead — a tap *is* the user's own message in the topic
+  (`✅ 🟩 #17416 "[DEMO1] Footer and heading"`), persistent by construction, never a bare id.
+  One keyboard per chat (latest wins, all topics share it) — `--also-card "id|emoji|name"` adds
+  other awaiting cards. On a 🔧 tap — inline callback or button-text — the dispatcher answers
+  with a ForceReply prompt naming the card and the correction arrives quoting it
+  (`via: force_reply`, routed by the prompt registry); `send-text --force-reply --card` from
+  the scheduler registers the same way. Close
+  the batch with `tg.py keyboard-remove --thread SLUG`.
 - `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
   `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
   then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the

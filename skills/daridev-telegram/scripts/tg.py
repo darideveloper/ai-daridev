@@ -301,11 +301,25 @@ def cmd_send_text(args):
     payload = {"chat_id": chat, "text": args.text}
     if thread:
         payload["message_thread_id"] = thread
-    if args.card:
+    if args.force_reply:
+        payload["reply_markup"] = {"force_reply": True,
+                                   "input_field_placeholder": args.placeholder or "Tu corrección…"}
+    elif args.card:
         payload["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     res = api(token, "sendMessage", payload)
     mid = (res.get("result") or {}).get("message_id")
-    if args.card:
+    if args.force_reply and args.card and mid:
+        fr_path = os.path.join(QUEUE_DIR, "forcereply.json")
+        try:
+            with open(fr_path) as fh:
+                fr = json.load(fh)
+        except (FileNotFoundError, ValueError):
+            fr = {}
+        fr[str(mid)] = {"card_id": int(args.card), "thread_id": thread}
+        os.makedirs(QUEUE_DIR, exist_ok=True)
+        with open(fr_path, "w") as fh:
+            json.dump(fr, fh)
+    elif args.card:
         register_message(mid, args.card, args.card_name or "", args.thread or "")
     print(json.dumps({"ok": res.get("ok"), "message_id": mid}))
 
@@ -383,8 +397,11 @@ def verdicts_from_updates(token, updates, fr_registry=None, registry=None):
             action, card_id = parse_callback(cb.get("data"))
             msg = cb.get("message") or {}
             chat = msg.get("chat") or {}
+            toast = {"approve": "✅ Autorizar registrado",
+                     "fix": "🔧 Escribe tu corrección en este topic",
+                     "pause": "⏸ Tarjeta pausada"}.get(action, "👍")
             try:
-                api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": "👍"})
+                api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": toast})
             except Exception:
                 pass
             mid = msg.get("message_id")
@@ -500,7 +517,8 @@ def cmd_dispatch(args):
                 return
             continue
         last_activity = time.time()
-        for verdict in verdicts_from_updates(token, updates, fr_registry, load_registry()):
+        reg_now = load_registry()
+        for verdict in verdicts_from_updates(token, updates, fr_registry, reg_now):
             slug = route_slug(verdict, by_thread, env)
             path = os.path.join(QUEUE_DIR, slug, "queue.jsonl")
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -512,12 +530,13 @@ def cmd_dispatch(args):
                                if v.get("card_id") != verdict["card_id"]}
                 with open(fr_path, "w") as fh:
                     json.dump(fr_registry, fh)
-            elif verdict.get("via") == "keyboard" and verdict["action"] == "fix":
+            elif verdict["action"] == "fix" and verdict.get("via") in ("keyboard", "callback"):
                 pending = any(v.get("card_id") == verdict["card_id"]
                               for v in fr_registry.values())
                 if not pending:
                     nm = re.search(r'"([^"]+)"', verdict["text"])
-                    short = nm.group(1) if nm else ""
+                    short = nm.group(1) if nm else (
+                        reg_now.get(str(verdict.get("message_id")), {}) or {}).get("card_name", "")
                     prompt = {
                         "chat_id": verdict["chat_id"],
                         "text": f'🔧 Escribe las correcciones para #{verdict["card_id"]} "{short}" respondiendo a este mensaje.',
@@ -612,6 +631,9 @@ def main():
     s.add_argument("--chat")
     s.add_argument("--thread")
     s.add_argument("--no-separator", action="store_true")
+    s.add_argument("--force-reply", action="store_true",
+                   help="reply_markup ForceReply; with --card the prompt routes user answers to that card")
+    s.add_argument("--placeholder", default="Tu corrección…")
     s.set_defaults(fn=cmd_send_text)
 
     s = sub.add_parser("send-package")
