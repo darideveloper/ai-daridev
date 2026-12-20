@@ -108,12 +108,33 @@ def api(token, method, payload=None, files=None, timeout=30):
         return json.load(resp)
 
 
-def buttons(card_id):
+ICON_EMOJI = {7322096: "🟦", 16766590: "🟨", 13338331: "🟪",
+              9367192: "🟩", 16749490: "🟥", 16478047: "🟧"}
+
+
+def buttons(card_id, with_id=False):
+    suffix = f" #{card_id}" if with_id else ""
     return {"inline_keyboard": [[
-        {"text": "✅ Autorizar", "callback_data": f"tg:ap:{card_id}"},
-        {"text": "🔧 Correcciones", "callback_data": f"tg:fx:{card_id}"},
-        {"text": "⏸ Pausar", "callback_data": f"tg:pz:{card_id}"},
+        {"text": f"✅ Autorizar{suffix}", "callback_data": f"tg:ap:{card_id}"},
+        {"text": f"🔧 Correcciones{suffix}", "callback_data": f"tg:fx:{card_id}"},
+        {"text": f"⏸ Pausar{suffix}", "callback_data": f"tg:pz:{card_id}"},
     ]]}
+
+
+def topic_entry(thread_value):
+    topics = load_topics()
+    if str(thread_value).lstrip("-").isdigit():
+        for entry in topics.values():
+            if int(entry.get("thread_id", -1)) == int(thread_value):
+                return entry
+        return None
+    return topics.get(thread_value)
+
+
+def separator_line(entry, card_id):
+    emoji = ICON_EMOJI.get(entry.get("icon_color"), "🟦") if entry else "🟦"
+    name = (entry or {}).get("name", "GATE").upper()
+    return f"┈┈ {emoji} {name} · #{card_id} ┈┈"
 
 
 def need_token(env):
@@ -124,22 +145,21 @@ def need_token(env):
 
 
 def resolve_target(env, chat_override, thread_value):
-    """Return (chat_id, thread_id|None). --thread slug resolves via topics mapping."""
+    """Return (chat_id, thread_id|None, topic_entry|None). --thread slug resolves via mapping."""
     if thread_value:
         group = chat_override or env.get("TELEGRAM_GROUP_ID", "")
         if not group:
             sys.exit("tg: --thread needs TELEGRAM_GROUP_ID in env (run: tg.py group-id --save)")
+        entry = topic_entry(thread_value)
         if str(thread_value).lstrip("-").isdigit():
-            return group, int(thread_value)
-        topics = load_topics()
-        entry = topics.get(thread_value)
+            return group, int(thread_value), entry
         if not entry:
             sys.exit(f"tg: unknown topic slug '{thread_value}' (run: tg.py topic-create --slug {thread_value} --name ...)")
-        return group, int(entry["thread_id"])
+        return group, int(entry["thread_id"]), entry
     chat = chat_override or env.get("TELEGRAM_CHAT_ID", "")
     if not chat:
         sys.exit("tg: no TELEGRAM_CHAT_ID (run: tg.py chat-id --save after writing /start to the bot)")
-    return chat, None
+    return chat, None, None
 
 
 def iter_chats(updates):
@@ -195,15 +215,26 @@ def cmd_topic_create(args):
     print(json.dumps({"slug": args.slug, **entry, "reused": False}))
 
 
+def maybe_separator(token, chat, thread, entry, card_id, enabled):
+    if not (enabled and thread and card_id):
+        return False
+    payload = {"chat_id": chat, "text": separator_line(entry, card_id),
+               "message_thread_id": thread}
+    api(token, "sendMessage", payload)
+    return True
+
+
 def cmd_send_text(args):
     env = load_env()
     token = need_token(env)
-    chat, thread = resolve_target(env, args.chat, args.thread)
+    chat, thread, entry = resolve_target(env, args.chat, args.thread)
+    separated = maybe_separator(token, chat, thread, entry, args.card,
+                                  not args.no_separator)
     payload = {"chat_id": chat, "text": args.text}
     if thread:
         payload["message_thread_id"] = thread
     if args.card:
-        payload["reply_markup"] = buttons(args.card)
+        payload["reply_markup"] = buttons(args.card, with_id=separated)
     res = api(token, "sendMessage", payload)
     print(json.dumps({"ok": res.get("ok"), "message_id": (res.get("result") or {}).get("message_id")}))
 
@@ -211,7 +242,9 @@ def cmd_send_text(args):
 def cmd_send_package(args):
     env = load_env()
     token = need_token(env)
-    chat, thread = resolve_target(env, args.chat, args.thread)
+    chat, thread, entry = resolve_target(env, args.chat, args.thread)
+    separated = maybe_separator(token, chat, thread, entry, args.card,
+                                  not args.no_separator)
     media = []
     for i, photo in enumerate(args.photo):
         item = {"type": "photo", "media": f"attach://photo{i}"}
@@ -229,7 +262,7 @@ def cmd_send_package(args):
         follow["message_thread_id"] = thread
     if ids:
         follow["reply_to_message_id"] = ids[-1]
-    follow["reply_markup"] = buttons(args.card)
+    follow["reply_markup"] = buttons(args.card, with_id=separated)
     sent = api(token, "sendMessage", follow)
     print(json.dumps({"ok": res.get("ok") and sent.get("ok"), "message_ids": ids}))
 
@@ -409,6 +442,7 @@ def main():
     s.add_argument("--card")
     s.add_argument("--chat")
     s.add_argument("--thread")
+    s.add_argument("--no-separator", action="store_true")
     s.set_defaults(fn=cmd_send_text)
 
     s = sub.add_parser("send-package")
@@ -418,6 +452,7 @@ def main():
     s.add_argument("--text")
     s.add_argument("--chat")
     s.add_argument("--thread")
+    s.add_argument("--no-separator", action="store_true")
     s.set_defaults(fn=cmd_send_package)
 
     s = sub.add_parser("poll")

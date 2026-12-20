@@ -36,6 +36,10 @@ the caller (campaign `--human`) owns what a verdict does to a card.
 
 - `tg.py send-text TEXT [--card ID] [--thread SLUG]` — one message. `--card` attaches the inline
   keyboard: ✅ `tg:ap:<cardId>`, 🔧 `tg:fx:<cardId>`, ⏸ `tg:pz:<cardId>` (`callback_data` ≤64 bytes).
+- **Separator (V1, default with `--thread`):** before the package, one line in the same thread —
+  `┈┈ 🟦 <TOPIC NAME> · #<cardId> ┈┈` (emoji from the topic's icon color) — and the buttons carry
+  the card id (`✅ Autorizar #17407`). `--no-separator` opts out. In the private chat (no thread)
+  there is never a separator.
 - `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
   `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
   then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
