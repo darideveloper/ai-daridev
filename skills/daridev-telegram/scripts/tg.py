@@ -265,6 +265,8 @@ def verdicts_from_updates(token, updates):
         msg = upd.get("message") or {}
         chat = msg.get("chat") or {}
         text = msg.get("text", "")
+        if not text:
+            continue  # service messages (topic created, joins) are not verdicts
         m = re.search(r"#(\d+)", text)
         verdicts.append({
             "update_id": upd["update_id"], "kind": "text",
