@@ -321,4 +321,8 @@ classification per step — never silently defaults to a `<code>` line.
 | `tag_ids` | plan at creation: `card_tag` + `card_tag_extra` + `agent`; `next:you` in the write that changes the next open step |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the
-only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`.
+only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`. Every human-facing card
+reference — chat, reports, Telegram separators and buttons — is `#<id> "<name>"`; holding only
+the id (a callback, a queue line) makes loading the name a precondition of mentioning the card.
+Tight spots (buttons) paraphrase the name to ≤6 words, like a step short name. Machine surfaces
+are exempt and stay id-only: the journal, verdict queues, `callback_data`.

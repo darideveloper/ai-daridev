@@ -112,12 +112,20 @@ ICON_EMOJI = {7322096: "🟦", 16766590: "🟨", 13338331: "🟪",
               9367192: "🟩", 16749490: "🟥", 16478047: "🟧"}
 
 
-def buttons(card_id, with_id=False):
-    suffix = f" #{card_id}" if with_id else ""
+def short_name(name):
+    return " ".join(str(name).split()[:6]).replace('"', "'")
+
+
+def buttons(card_id, card_name=None):
+    if card_name:
+        s = short_name(card_name)
+        labels = [f'✅ #{card_id} "{s}"', f'🔧 #{card_id} "{s}"', f'⏸ #{card_id} "{s}"']
+    else:
+        labels = ["✅ Autorizar", "🔧 Correcciones", "⏸ Pausar"]
     return {"inline_keyboard": [[
-        {"text": f"✅ Autorizar{suffix}", "callback_data": f"tg:ap:{card_id}"},
-        {"text": f"🔧 Correcciones{suffix}", "callback_data": f"tg:fx:{card_id}"},
-        {"text": f"⏸ Pausar{suffix}", "callback_data": f"tg:pz:{card_id}"},
+        {"text": labels[0], "callback_data": f"tg:ap:{card_id}"},
+        {"text": labels[1], "callback_data": f"tg:fx:{card_id}"},
+        {"text": labels[2], "callback_data": f"tg:pz:{card_id}"},
     ]]}
 
 
@@ -131,10 +139,11 @@ def topic_entry(thread_value):
     return topics.get(thread_value)
 
 
-def separator_line(entry, card_id):
+def separator_line(entry, card_id, card_name):
     emoji = ICON_EMOJI.get(entry.get("icon_color"), "🟦") if entry else "🟦"
     name = (entry or {}).get("name", "GATE").upper()
-    return f"┈┈ {emoji} {name} · #{card_id} ┈┈"
+    clean = str(card_name).replace('"', "'")
+    return f'┈┈ {emoji} {name} · #{card_id} "{clean}" ┈┈'
 
 
 def need_token(env):
@@ -215,10 +224,12 @@ def cmd_topic_create(args):
     print(json.dumps({"slug": args.slug, **entry, "reused": False}))
 
 
-def maybe_separator(token, chat, thread, entry, card_id, enabled):
+def maybe_separator(token, chat, thread, entry, card_id, card_name, enabled):
     if not (enabled and thread and card_id):
         return False
-    payload = {"chat_id": chat, "text": separator_line(entry, card_id),
+    if not card_name:
+        sys.exit(f"tg: --thread with --card #{card_id} needs --card-name (never a bare id)")
+    payload = {"chat_id": chat, "text": separator_line(entry, card_id, card_name),
                "message_thread_id": thread}
     api(token, "sendMessage", payload)
     return True
@@ -228,13 +239,13 @@ def cmd_send_text(args):
     env = load_env()
     token = need_token(env)
     chat, thread, entry = resolve_target(env, args.chat, args.thread)
-    separated = maybe_separator(token, chat, thread, entry, args.card,
+    separated = maybe_separator(token, chat, thread, entry, args.card, args.card_name,
                                   not args.no_separator)
     payload = {"chat_id": chat, "text": args.text}
     if thread:
         payload["message_thread_id"] = thread
     if args.card:
-        payload["reply_markup"] = buttons(args.card, with_id=separated)
+        payload["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     res = api(token, "sendMessage", payload)
     print(json.dumps({"ok": res.get("ok"), "message_id": (res.get("result") or {}).get("message_id")}))
 
@@ -243,7 +254,7 @@ def cmd_send_package(args):
     env = load_env()
     token = need_token(env)
     chat, thread, entry = resolve_target(env, args.chat, args.thread)
-    separated = maybe_separator(token, chat, thread, entry, args.card,
+    separated = maybe_separator(token, chat, thread, entry, args.card, args.card_name,
                                   not args.no_separator)
     media = []
     for i, photo in enumerate(args.photo):
@@ -262,7 +273,7 @@ def cmd_send_package(args):
         follow["message_thread_id"] = thread
     if ids:
         follow["reply_to_message_id"] = ids[-1]
-    follow["reply_markup"] = buttons(args.card, with_id=separated)
+    follow["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     sent = api(token, "sendMessage", follow)
     print(json.dumps({"ok": res.get("ok") and sent.get("ok"), "message_ids": ids}))
 
@@ -440,6 +451,7 @@ def main():
     s = sub.add_parser("send-text")
     s.add_argument("text")
     s.add_argument("--card")
+    s.add_argument("--card-name")
     s.add_argument("--chat")
     s.add_argument("--thread")
     s.add_argument("--no-separator", action="store_true")
@@ -447,6 +459,7 @@ def main():
 
     s = sub.add_parser("send-package")
     s.add_argument("--card", required=True)
+    s.add_argument("--card-name")
     s.add_argument("--photo", action="append", required=True)
     s.add_argument("--caption", default="")
     s.add_argument("--text")
