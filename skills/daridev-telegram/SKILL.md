@@ -61,6 +61,9 @@ the caller (campaign `--human`) owns what a verdict does to a card.
   `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
   then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
   same thread. Media groups take no `reply_markup` — buttons always ride the follow-up.
+  With `--odoo-base <instance-url>` the follow-up gains the canonical card link
+  `<base>/web#id=<cardId>&model=project.task&view_type=form` appended itself — a bare
+  `/web#id=` opens the board, never the record.
 - Captions name the step (`pN "<step>"`), never a bare id. The summary text is plain words —
   what the card must do — no field names, no states.
 - A failed send reports the API error in one line and stops that package; the caller parks,

@@ -203,7 +203,8 @@ approve → 5, fix → 1 with its yellows (§4a), pause → stays parked, remind
    consecutive review fails on one card park it `[you]` (§6). Approved → §4a.
 4a. **`--human` package and verdict.** Stop the dev server, then send the package
    (`../daridev-telegram/SKILL.md` §Send): every visual step's capture from staging, the
-   plain-words summary (Problem + Done when, no field names), the card link, and the branch link,
+   plain-words summary (Problem + Done when, no field names), the card link via `--odoo-base`
+   (canonical record URL, `../daridev-telegram/SKILL.md` §Send), and the branch link,
    with `--card-name` from the loaded card (never a bare id, `../daridev-odoo/SKILL.md`), inline
    buttons whose tap disables the chosen one in place (`../daridev-telegram/SKILL.md` §Send)
    — then park `awaiting-you` with `sentAt` in §3. Verdicts land only at safe boundaries (§6):

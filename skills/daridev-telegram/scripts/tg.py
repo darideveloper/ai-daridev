@@ -342,7 +342,11 @@ def cmd_send_package(args):
         payload["message_thread_id"] = thread
     res = api(token, "sendMediaGroup", payload, files=files)
     ids = [m.get("message_id") for m in res.get("result", [])]
-    follow = {"chat_id": chat, "text": args.text or "¿Autorizo esta tarjeta?"}
+    follow_text = args.text or "¿Autorizo esta tarjeta?"
+    if args.odoo_base and "Odoo:" not in follow_text:
+        base = args.odoo_base.rstrip("/")
+        follow_text += f"\nOdoo: {base}/web#id={args.card}&model=project.task&view_type=form"
+    follow = {"chat_id": chat, "text": follow_text}
     if thread:
         follow["message_thread_id"] = thread
     if ids:
@@ -647,6 +651,7 @@ def main():
     s.add_argument("--no-separator", action="store_true")
     s.add_argument("--reply-keyboard", action="store_true",
                    help="follow-up carries a reply keyboard (tap = user's own message)")
+    s.add_argument("--odoo-base", help="instance base URL; appends the canonical card link")
     s.add_argument("--also-card", action="append",
                    help='extra keyboard card "id|emoji|name" (repeatable)')
     s.set_defaults(fn=cmd_send_package)
