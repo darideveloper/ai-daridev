@@ -116,6 +116,21 @@ def short_name(name):
     return " ".join(str(name).split()[:6]).replace('"', "'")
 
 
+def reply_keyboard(cards):
+    """cards: list of (emoji, card_id, name). One row per action per card.
+
+    Tapping a button sends its exact text as the user's own message, e.g.
+    '✅ 🟩 #17416 \"[DEMO1] Footer and heading\"' — the tap IS the visible verdict.
+    """
+    rows = []
+    for emoji, card_id, name in cards:
+        s = short_name(name)
+        for glyph in ("✅", "🔧", "⏸"):
+            rows.append([{"text": f'{glyph} {emoji} #{card_id} "{s}"'}])
+    return {"keyboard": rows, "resize_keyboard": True,
+            "input_field_placeholder": "Veredicto o escribe tu texto…"}
+
+
 def buttons(card_id, card_name=None):
     if card_name:
         s = short_name(card_name)
@@ -273,7 +288,15 @@ def cmd_send_package(args):
         follow["message_thread_id"] = thread
     if ids:
         follow["reply_to_message_id"] = ids[-1]
-    follow["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
+    if args.reply_keyboard:
+        emoji = ICON_EMOJI.get((entry or {}).get("icon_color"), "🟦") if entry else "🟦"
+        cards = [(emoji, args.card, args.card_name or "")]
+        for spec in args.also_card or []:
+            cid, cemoji, cname = spec.split("|", 2)
+            cards.append((cemoji, cid, cname))
+        follow["reply_markup"] = reply_keyboard(cards)
+    else:
+        follow["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     sent = api(token, "sendMessage", follow)
     print(json.dumps({"ok": res.get("ok") and sent.get("ok"), "message_ids": ids}))
 
@@ -285,7 +308,11 @@ def parse_callback(data):
     return {"ap": "approve", "fx": "fix", "pz": "pause"}[m.group(1)], int(m.group(2))
 
 
-def verdicts_from_updates(token, updates):
+BUTTON_TEXT_RE = re.compile(r"^(✅|🔧|⏸)\s+(?:\S+\s+)?#(\d+)\b")
+BUTTON_ACTION = {"✅": "approve", "🔧": "fix", "⏸": "pause"}
+
+
+def verdicts_from_updates(token, updates, fr_registry=None):
     verdicts = []
     for upd in updates:
         cb = upd.get("callback_query")
@@ -298,7 +325,7 @@ def verdicts_from_updates(token, updates):
             except Exception:
                 pass
             verdicts.append({
-                "update_id": upd["update_id"], "kind": "callback",
+                "update_id": upd["update_id"], "kind": "callback", "via": "callback",
                 "card_id": card_id, "action": action or "text",
                 "text": cb.get("data") or "",
                 "chat_id": chat.get("id"), "thread_id": msg.get("message_thread_id"),
@@ -311,11 +338,23 @@ def verdicts_from_updates(token, updates):
         text = msg.get("text", "")
         if not text:
             continue  # service messages (topic created, joins) are not verdicts
-        m = re.search(r"#(\d+)", text)
+        via, action, card_id = "text", "text", None
+        bm = BUTTON_TEXT_RE.match(text)
+        if bm:
+            via = "keyboard"
+            action = BUTTON_ACTION[bm.group(1)]
+            card_id = int(bm.group(2))
+        else:
+            rt = msg.get("reply_to_message") or {}
+            hit = (fr_registry or {}).get(str(rt.get("message_id")))
+            if hit:
+                via, action, card_id = "force_reply", "fix", hit["card_id"]
+            else:
+                m = re.search(r"#(\d+)", text)
+                card_id = int(m.group(1)) if m else None
         verdicts.append({
-            "update_id": upd["update_id"], "kind": "text",
-            "card_id": int(m.group(1)) if m else None,
-            "action": "text", "text": text,
+            "update_id": upd["update_id"], "kind": "text", "via": via,
+            "card_id": card_id, "action": action, "text": text,
             "chat_id": chat.get("id"), "thread_id": msg.get("message_thread_id"),
         })
     return verdicts
@@ -364,6 +403,12 @@ def cmd_dispatch(args):
         except (ValueError, OSError):
             state = {"offset": 0}
     os.makedirs(QUEUE_DIR, exist_ok=True)
+    fr_path = os.path.join(QUEUE_DIR, "forcereply.json")
+    try:
+        with open(fr_path) as fh:
+            fr_registry = json.load(fh)
+    except (FileNotFoundError, ValueError):
+        fr_registry = {}
     last_activity = time.time()
     while True:
         topics = load_topics()
@@ -385,16 +430,58 @@ def cmd_dispatch(args):
                 return
             continue
         last_activity = time.time()
-        for verdict in verdicts_from_updates(token, updates):
+        for verdict in verdicts_from_updates(token, updates, fr_registry):
             slug = route_slug(verdict, by_thread, env)
             path = os.path.join(QUEUE_DIR, slug, "queue.jsonl")
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "a") as fh:
                 fh.write(json.dumps(verdict, ensure_ascii=False) + "\n")
             print(f"routed -> {slug}: {verdict['action']} card={verdict['card_id']}", flush=True)
+            if verdict.get("via") == "force_reply":
+                fr_registry = {k: v for k, v in fr_registry.items()
+                               if v.get("card_id") != verdict["card_id"]}
+                with open(fr_path, "w") as fh:
+                    json.dump(fr_registry, fh)
+            elif verdict.get("via") == "keyboard" and verdict["action"] == "fix":
+                pending = any(v.get("card_id") == verdict["card_id"]
+                              for v in fr_registry.values())
+                if not pending:
+                    nm = re.search(r'"([^"]+)"', verdict["text"])
+                    short = nm.group(1) if nm else ""
+                    prompt = {
+                        "chat_id": verdict["chat_id"],
+                        "text": f'🔧 Escribe las correcciones para #{verdict["card_id"]} "{short}" respondiendo a este mensaje.',
+                        "reply_markup": {"force_reply": True,
+                                         "input_field_placeholder": "Tu corrección…"},
+                    }
+                    if verdict.get("thread_id") is not None:
+                        prompt["message_thread_id"] = verdict["thread_id"]
+                    try:
+                        sent = api(token, "sendMessage", prompt)
+                        mid = (sent.get("result") or {}).get("message_id")
+                        if mid:
+                            fr_registry[str(mid)] = {"card_id": verdict["card_id"],
+                                                     "thread_id": verdict.get("thread_id")}
+                            with open(fr_path, "w") as fh:
+                                json.dump(fr_registry, fh)
+                    except Exception as exc:
+                        print(f"dispatch: prompt failed: {exc}", file=sys.stderr, flush=True)
         state["offset"] = max(u["update_id"] for u in updates) + 1
         with open(DISPATCH_STATE, "w") as fh:
             json.dump(state, fh)
+
+
+def cmd_keyboard_remove(args):
+    env = load_env()
+    token = need_token(env)
+    chat, thread, _entry = resolve_target(env, args.chat, args.thread)
+    payload = {"chat_id": chat,
+               "text": args.text or "⌨️ Veredictos cerrados — teclado retirado.",
+               "reply_markup": {"remove_keyboard": True}}
+    if thread:
+        payload["message_thread_id"] = thread
+    res = api(token, "sendMessage", payload)
+    print(json.dumps({"ok": res.get("ok")}))
 
 
 def cmd_dispatch_start(args):
@@ -466,7 +553,17 @@ def main():
     s.add_argument("--chat")
     s.add_argument("--thread")
     s.add_argument("--no-separator", action="store_true")
+    s.add_argument("--reply-keyboard", action="store_true",
+                   help="follow-up carries a reply keyboard (tap = user's own message)")
+    s.add_argument("--also-card", action="append",
+                   help='extra keyboard card "id|emoji|name" (repeatable)')
     s.set_defaults(fn=cmd_send_package)
+
+    s = sub.add_parser("keyboard-remove")
+    s.add_argument("--text")
+    s.add_argument("--chat")
+    s.add_argument("--thread")
+    s.set_defaults(fn=cmd_keyboard_remove)
 
     s = sub.add_parser("poll")
     s.add_argument("--state", required=True)

@@ -42,6 +42,13 @@ the caller (campaign `--human`) owns what a verdict does to a card.
   requires `--card-name` (the loaded card name); missing → fail fast, never a bare id
   (`../daridev-odoo/SKILL.md`: never print a bare id). `--no-separator` opts out of the line only.
   In the private chat (no thread) there is never a separator.
+- **Reply keyboard (the `--human` default):** `send-package --reply-keyboard` puts the package's
+  buttons on the reply keyboard instead of inline ones — a tap *is* the user's own message in the
+  topic (`✅ 🟩 #17416 "[DEMO1] Footer and heading"`), persistent by construction, never a bare id.
+  `--also-card "id|emoji|name"` adds other awaiting cards to the same keyboard (one keyboard per
+  chat, latest wins). On a 🔧 button-text the dispatcher answers with a ForceReply prompt and the
+  correction arrives quoting it (`via: force_reply`, routed by the prompt registry). Close the
+  batch with `tg.py keyboard-remove --thread SLUG`. Inline buttons stay for one-shot smoke tests.
 - `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
   `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
   then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
@@ -64,9 +71,11 @@ Telegram allows **one** `getUpdates` consumer per token. Two shapes, never both 
   `~/.config/opencode/telegram-gate-state.json`. Start it before the first package of a run;
   stop it when no `awaiting-you` card remains in any live journal. A second poller on the same
   token (another session, another machine) steals verdicts — never run one.
-- Verdict shape: `{"update_id", "kind", "card_id", "action", "text", "chat_id", "thread_id"}`.
-  Callbacks map to `approve | fix | pause` with the card id from the button. Text carries
-  `card_id` only when it names `#<id>`; free text is never classified here — the caller applies
+- Verdict shape: `{"update_id", "kind", "via", "card_id", "action", "text", "chat_id", "thread_id"}`.
+  `via` is `callback` (inline tap), `keyboard` (reply-keyboard tap — the text *is* the verdict,
+  action read from its leading ✅/🔧/⏸ and `#<id>`), `force_reply` (correction quoting the
+  dispatcher's prompt, card from the registry), or `text`. Other text carries `card_id` only when
+  it names `#<id>`; free text is never classified here — the caller applies
   the disambiguation rule (one pending card in that topic → that card; several → reply in the
   topic listing the awaiting cards and ask for the `#<id>`).
 - A campaign waits on its queue with a background shell loop (size growth → wake); it drains

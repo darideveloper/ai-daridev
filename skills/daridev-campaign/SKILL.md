@@ -204,8 +204,9 @@ approve → 5, fix → 1 with its yellows (§4a), pause → stays parked, remind
 4a. **`--human` package and verdict.** Stop the dev server, then send the package
    (`../daridev-telegram/SKILL.md` §Send): every visual step's capture from staging, the
    plain-words summary (Problem + Done when, no field names), the card link, and the branch link,
-   with `--card-name` from the loaded card (never a bare id, `../daridev-odoo/SKILL.md`)
-   — then park `awaiting-you` with `sentAt` in §3. Verdicts land only at safe boundaries (§6):
+   with `--card-name` from the loaded card (never a bare id, `../daridev-odoo/SKILL.md`), on the
+   reply keyboard — the tap is your message (`../daridev-telegram/SKILL.md` §Send); remove the
+   keyboard when the run closes — then park `awaiting-you` with `sentAt` in §3. Verdicts land only at safe boundaries (§6):
    - **approve** (button, or a session message naming the card and the yes) → step 5.
    - **fix + text** → the card returns to in-progress with `02_changes_requested`; the text
      mirrors into `Steps` as new/refused yellow steps (one per instruction line), exactly as a
