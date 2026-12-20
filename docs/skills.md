@@ -3,8 +3,8 @@
 Audience: a team member choosing a skill or a variant.
 Last verified: 2026-12-19
 
-daridev ships seven skills: six user-facing skills and one shared contract. In OpenCode each
-user-facing skill also has a command wrapper; the contract has none.
+daridev ships eight skills: six user-facing skills, one shared contract and one channel helper.
+In OpenCode each user-facing skill also has a command wrapper; the contract and the helper have none.
 
 ## Inventory
 
@@ -16,6 +16,7 @@ user-facing skill also has a command wrapper; the contract has none.
 | `daridev-archive` | phase | a card is green and validated, or self-verified | green close, `skip review`, ADR | `1_done`, `date_end`, the log, an ADR |
 | `daridev-campaign` | companion | a batch should run unattended | tags/cards/fresh, `--dry-run`, parallel/max, resume | one worktree per card, merge to `<user>`, park for promotion, deploy, review, archive |
 | `daridev-status` | companion | you need one screen on where the work stands | card, branch, list, light | nothing; read-only |
+| `daridev-telegram` | helper | never directly; campaign `--human` reads it | send package, poll verdicts | Telegram messages only; it owns the channel mechanics, never the cards |
 | `daridev-odoo` | contract | never directly; every phase reads it | on/off, identity, stages, tags, evidence | no writes of its own; it owns the rules, including the read contract |
 
 ## When to use
@@ -29,7 +30,9 @@ user-facing skill also has a command wrapper; the contract has none.
 | Someone else's card to verify | `/daridev-review` |
 | A green validated card to close | `/daridev-archive` |
 | A batch, unattended | `/daridev-campaign` |
+| A batch with your approval by phone | `/daridev-campaign --human` |
 | “Where am I?” | `/daridev-status` |
+| The Telegram gate mechanics | read [Campaign](campaign.md#the-telegram-gate); never invoke `daridev-telegram` |
 | The shared Odoo rules | read [Odoo](odoo.md); never invoke `daridev-odoo` |
 
 ## Plan
@@ -130,7 +133,9 @@ Follow-up: <only when a card exists — #id>
 `<user>`, park for your promotion to `<default>`, then wait for the deploy, re-capture, review,
 archive, and park what needs you. `<user>` is always the operator's branch — teammates' cards go
 manual `pair`. It never merges to `<default>`, skips review or waives evidence.
-Full contract: [Campaign](campaign.md).
+With `--human`, the promotion park becomes a Telegram approval gate: review runs on the worktree
+dev server, the evidence package asks on your phone, and only your approve archives. Full
+contract: [Campaign](campaign.md).
 
 ## Status
 
@@ -148,7 +153,7 @@ description zones, the subtasks and the evidence upload. The rules live in [Odoo
 ## Commands vs skills
 
 - OpenCode gets six command wrappers in `~/.config/opencode/commands`; each loads the matching skill.
-- The contract has no wrapper.
+- The contract and the Telegram helper have no wrapper.
 - Every skill sets `disable-model-invocation: true`; the model does not invoke it on its own.
 - Only OpenCode is verified. The other clients use the skill directly; see
   [Getting started](getting-started.md#agents).

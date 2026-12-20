@@ -16,6 +16,7 @@ card loop**. A campaign is always Odoo-on; no `odoo_project` stops in one line.
 /daridev-campaign cards:#14842 "#14850"
 /daridev-campaign fresh                     # ignore the journal
 /daridev-campaign --dry-run cards:#<id>
+/daridev-campaign --human cards:#14842    # Telegram gate, local surface, archive on your yes
 ```
 
 - Selection is the cards the invocation names, in order. None named → list the in-progress column,
@@ -51,6 +52,10 @@ the run asks nothing until the report. Ask only what the block and the selection
 default follows the `deploy_url` answer: a `skip` run has nothing to deploy, so the app root is probed
 and the surface is recorded unproven. Every answer worth keeping is printed as its block line.
 
+`--human` asks neither surface nor `deploy_url`: the surface is fixed `local`, and the run stops
+in one line before the gate when the root block lacks `dev_cmd` or the Telegram env file lacks its
+token/chat id (see [The Telegram gate](#the-telegram-gate)).
+
 ## The gate
 
 One table — card, next open step, owner, blockers, branch, worktree, and a park reason with no branch
@@ -74,7 +79,9 @@ One table — card, next open step, owner, blockers, branch, worktree, and a par
 
 It never skips review, waives evidence, archives drift, creates a visible `1_canceled`, runs a
 destructive non-code step, `rm -rf`s a worktree, force-pushes, or touches a card from another
-project. It parks instead.
+project. It parks instead. `--human` additionally authorizes the dev-server lifecycle, the
+Telegram sends, and creating/deleting the poller automation; the promotion bullet above never
+fires in that mode.
 
 ## The card loop
 
@@ -116,6 +123,28 @@ One worktree per card, `--parallel` in flight, one closer. Where the loop starts
    are discarded. Parked cards keep their worktree and temp.
 7. **Recompute.** The archive freed dependents; continue until nothing is ready, `--max` is reached,
    or three cards in a row end parked for a reason other than `awaiting-promotion`.
+
+## The Telegram gate (`--human`)
+
+`--human` replaces the promotion park with a human approval gate. The card loop runs as above
+through integration into `<user>`, then diverges: no deploy wait, no prod re-capture. Instead the
+scheduler raises the worktree dev server (`dev_cmd` with a free `PORT` recorded in the journal,
+readiness probed at `dev_url`), a fresh subagent reviews against it (recorded
+`pass · local — prod unproven`, permanently — you check prod yourself at promotion), the server
+stops, and the card parks `awaiting-you`. A Telegram package carries every visual capture plus a
+plain-words summary, the card link and the branch link, with ✅ Autorizar / 🔧 Correcciones /
+⏸ Pausar buttons.
+
+A one-minute automation (code action, token in `args`, state keeps the update offset and per-card
+`sentAt`/`reminded`) polls the bot and wakes this session with the first queued verdict; verdicts
+apply only at safe boundaries, never mid-step. Approve archives the card (the only path to
+`1_done`, so dependents stay blocked until you say yes); fix text mirrors into `Steps` as yellow
+steps and re-enters at the implementer with no round limit; pause parks only that card and
+suppresses its single ~6h reminder. A verdict typed in the session counts exactly like one by
+Telegram. The automation is deleted only when the `awaiting-you` queue empties, and the run
+summary plus dead-run alerts are sent by Telegram too. Channel mechanics live in
+`skills/daridev-telegram/SKILL.md`; config (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) lives in
+`~/.config/opencode/telegram-gate.env`, outside every repo.
 
 ## Park
 
@@ -176,5 +205,6 @@ Next: flip the [you] steps above; promote dari -> main (includes <k> log commits
 ## Sources
 
 - `skills/daridev-campaign/SKILL.md` — the contract.
+- `skills/daridev-telegram/SKILL.md` — the Telegram channel `--human` sends and polls through.
 - [Skills](skills.md) — the inventory and when to use it.
 - [Workflow](workflow.md) — the single-card flow it batch-runs.

@@ -31,6 +31,8 @@ marker-only block is valid for a files-only repo.
 | `card_tag_extra` | optional | A second tag, same matching rules. |
 | `deploy_url` | campaign | The deploy signal: after your promotion of `<user>` to main is detected, wait 100s and request it four times (~400s). `skip` means no wait and the app root is probed. |
 | `deploy_expect` | optional | A commit marker the deploy response must contain. |
+| `dev_cmd` | `--human` only | Command that raises the worktree dev server for the Telegram gate; run with `PORT` set. Absent, `--human` stops in pre-flight. |
+| `dev_url` | optional | Readiness probe URL for that server; `{port}` is substituted. Defaults to `http://127.0.0.1:{port}/`. |
 | `odoo_assignee_uid` | removed | Legacy. Delete it; identity is the MCP uid. |
 | `odoo_assignee_manual_uid` | removed | Legacy. Delete it. |
 | `odoo_assignee_manual_name` | removed | Legacy. Delete it. |

@@ -31,7 +31,9 @@ Do this once per project:
 ## Config
 
 The block lives in the repo’s `AGENTS.md`. It carries `odoo_project`, `odoo_stage_done`,
-`card_tag`, `card_tag_extra`, `deploy_url` and `deploy_expect`. The full matching rules, defaults
+`card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`, `dev_cmd` and `dev_url`. The last
+two raise the worktree dev server of a `--human` campaign (without `dev_cmd` that mode stops in
+pre-flight). The full matching rules, defaults
 and campaign signal are in [Reference → Config](reference.md#config).
 
 A marker-only block is valid for a files-only repo; the switch is per session, not in the block.

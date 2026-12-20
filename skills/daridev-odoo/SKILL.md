@@ -90,8 +90,10 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 
 ## Config
 
-Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`
-from the root block. The block keeps its tolerance: dashed or bare keys, an optional
+Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`,
+`dev_cmd`, `dev_url` from the root block. `dev_cmd`/`dev_url` name how the campaign `--human`
+loop raises the worktree dev server and detects readiness; absent, `--human` stops in pre-flight
+(§Campaign). The block keeps its tolerance: dashed or bare keys, an optional
 `## Workflow config` heading, keys alone with no prose. Identity is never read from it — it is the
 MCP uid (§Mode).
 

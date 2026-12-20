@@ -31,7 +31,7 @@ flowchart LR
 | `/daridev-pair` | Executes the approved steps: check red → minimum code → green → screenshot, then the green dot at the close. Asks the pace once; never implements a `[you]` step without `do it`. | Review itself, archive, move the card, set `1_done`, commit without your yes. |
 | `/daridev-review` | Runs the `Done when` probes as the lowest-privilege actor and writes one `Review` block. | Capture evidence, archive, invent a verdict. |
 | `/daridev-archive` | Closes a green validated card, or a self-verified one you release, and appends a 4-line log. | Set the green dot, cancel a card, invent a retro. |
-| `/daridev-campaign` | Runs the flow over a batch: one worktree per card, plan → pair → integrate to `<user>` → park for promotion → deploy → review → archive. | Merge to `<default>`, skip review, waive evidence, archive drift. |
+| `/daridev-campaign` | Runs the flow over a batch: one worktree per card, plan → pair → integrate to `<user>` → park for promotion → deploy → review → archive. `--human` swaps the promotion park for a Telegram approval gate on the local dev server. | Merge to `<default>`, skip review, waive evidence, archive drift. |
 | `/daridev-status` | Reads the card, the branch and the deploy, then prints one five-row block. | Write anything, probe a `Done when`, fetch, capture. |
 
 Each phase ends waiting for your approval — two gates per work item: the plan and the close.
@@ -221,7 +221,8 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 - `/daridev-plan check` — standalone; reads the code the plan names and runs its `check:` commands,
   no Odoo and no writes; on a card it also backfills `Steps` and updates the subtasks.
 - `/daridev-campaign` — runs the flow over a batch, unattended, one worktree per card. Full
-  contract: [Campaign](campaign.md).
+  contract: [Campaign](campaign.md). With `--human`, approvals arrive by Telegram instead of a
+  second promotion round in the PC.
 - `/daridev-plan split` — one idea into ≤10 one-line briefs and, with Odoo on, cards; off, it
   prints the briefs.
 - `/daridev-status` — read-only, no gate: one five-row block (done, pushed, merged, deployed,
