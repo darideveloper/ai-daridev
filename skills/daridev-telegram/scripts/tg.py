@@ -1,25 +1,39 @@
 #!/usr/bin/env python3
-"""Telegram gate helper for daridev --human sessions.
+"""Telegram gate helper for daridev --human sessions (forum-topics mode).
 
 Stdlib only. Reads ~/.config/opencode/telegram-gate.env (TELEGRAM_BOT_TOKEN,
-TELEGRAM_CHAT_ID); never reads the repo, never prints the token.
+TELEGRAM_CHAT_ID for the private chat, TELEGRAM_GROUP_ID for the forum group).
+Topic mapping lives in ~/.config/opencode/telegram-gate-topics.json.
+Never reads the repo, never prints the token.
 
 Subcommands:
   chat-id [--save]                      list chats that wrote to the bot; --save writes TELEGRAM_CHAT_ID
-  send-text TEXT [--card ID]            plain message; --card adds approve/fix/pause buttons
-  send-package --card ID --photo P...   media group of photos + follow-up message with buttons
+  group-id [--save]                     list supergroups seen; --save writes TELEGRAM_GROUP_ID
+  topic-create --slug S --name N        create (or reuse) the forum topic for a project slug
+  send-text TEXT [--card ID] [--thread SLUG|ID]
+  send-package --card ID --photo P... [--thread SLUG|ID]
   poll --state PATH                     one getUpdates pass -> verdict JSON array on stdout
+  dispatch [--idle-exit SECONDS]        long-poll daemon: routes verdicts by topic to queue files
+  dispatch-start / dispatch-stop        manage the dispatch daemon (pidfile under /tmp/opencode/gate)
 """
 import argparse
 import json
 import mimetypes
 import os
 import re
+import signal
+import subprocess
 import sys
+import time
 import urllib.request
 import uuid
 
 ENV_PATH = os.path.expanduser("~/.config/opencode/telegram-gate.env")
+TOPICS_PATH = os.environ.get(
+    "TG_TOPICS_PATH", os.path.expanduser("~/.config/opencode/telegram-gate-topics.json"))
+DISPATCH_STATE = os.path.expanduser("~/.config/opencode/telegram-gate-state.json")
+QUEUE_DIR = os.environ.get("TG_QUEUE_DIR", "/tmp/opencode/gate")
+DISPATCH_PID = os.path.join(QUEUE_DIR, "dispatch.pid")
 API = "https://api.telegram.org/bot{token}/{method}"
 
 
@@ -38,12 +52,40 @@ def load_env():
     return env
 
 
-def api(token, method, payload=None, files=None):
+def save_env_key(key, value):
+    lines = []
+    try:
+        with open(ENV_PATH) as fh:
+            lines = fh.read().splitlines()
+    except FileNotFoundError:
+        pass
+    lines = [l for l in lines if not l.startswith(key + "=")]
+    lines.append(f"{key}={value}")
+    with open(ENV_PATH, "w") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+def load_topics():
+    try:
+        with open(TOPICS_PATH) as fh:
+            return json.load(fh)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def save_topics(topics):
+    with open(TOPICS_PATH, "w") as fh:
+        json.dump(topics, fh, indent=2, ensure_ascii=False)
+
+
+def api(token, method, payload=None, files=None, timeout=30):
     url = API.format(token=token, method=method)
     if files:
         boundary = "----tg" + uuid.uuid4().hex
         body = b""
         for name, value in (payload or {}).items():
+            if value is None:
+                continue
             body += f"--{boundary}\r\n".encode()
             body += f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode()
             body += f"{value}\r\n".encode()
@@ -62,7 +104,7 @@ def api(token, method, payload=None, files=None):
         data = json.dumps(payload or {}).encode()
         req = urllib.request.Request(url, data=data, headers={
             "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         return json.load(resp)
 
 
@@ -81,44 +123,85 @@ def need_token(env):
     return token
 
 
-def need_chat(env, override=None):
-    chat = override or env.get("TELEGRAM_CHAT_ID", "")
+def resolve_target(env, chat_override, thread_value):
+    """Return (chat_id, thread_id|None). --thread slug resolves via topics mapping."""
+    if thread_value:
+        group = chat_override or env.get("TELEGRAM_GROUP_ID", "")
+        if not group:
+            sys.exit("tg: --thread needs TELEGRAM_GROUP_ID in env (run: tg.py group-id --save)")
+        if str(thread_value).lstrip("-").isdigit():
+            return group, int(thread_value)
+        topics = load_topics()
+        entry = topics.get(thread_value)
+        if not entry:
+            sys.exit(f"tg: unknown topic slug '{thread_value}' (run: tg.py topic-create --slug {thread_value} --name ...)")
+        return group, int(entry["thread_id"])
+    chat = chat_override or env.get("TELEGRAM_CHAT_ID", "")
     if not chat:
         sys.exit("tg: no TELEGRAM_CHAT_ID (run: tg.py chat-id --save after writing /start to the bot)")
-    return chat
+    return chat, None
 
 
-def cmd_chat_id(args):
+def iter_chats(updates):
+    for upd in updates:
+        msg = upd.get("message") or {}
+        cb = upd.get("callback_query") or {}
+        mcm = upd.get("my_chat_member") or {}
+        for src in (msg, cb.get("message") or {}, mcm):
+            chat = src.get("chat") or {}
+            if chat.get("id") is not None:
+                yield chat
+
+
+def cmd_chat_id(args, group=False):
     env = load_env()
     token = need_token(env)
     res = api(token, "getUpdates", {"limit": 100})
     seen = {}
-    for upd in res.get("result", []):
-        msg = upd.get("message") or (upd.get("callback_query") or {}).get("message") or {}
-        chat = msg.get("chat") or {}
-        if chat.get("id") is not None:
-            seen[chat["id"]] = {"chat_id": chat["id"], "type": chat.get("type"),
-                                "text": msg.get("text", "")}
+    for chat in iter_chats(res.get("result", [])):
+        seen[chat["id"]] = {"chat_id": chat["id"], "type": chat.get("type"),
+                            "title": chat.get("title"), "is_forum": chat.get("is_forum")}
+    if group:
+        seen = {k: v for k, v in seen.items() if v.get("type") in ("group", "supergroup")}
     print(json.dumps(list(seen.values()), ensure_ascii=False))
     if args.save and seen:
         chat_id = next(iter(seen))
-        lines = []
-        try:
-            with open(ENV_PATH) as fh:
-                lines = fh.read().splitlines()
-        except FileNotFoundError:
-            pass
-        lines = [l for l in lines if not l.startswith("TELEGRAM_CHAT_ID=")]
-        lines.append(f"TELEGRAM_CHAT_ID={chat_id}")
-        with open(ENV_PATH, "w") as fh:
-            fh.write("\n".join(lines) + "\n")
-        print(f"saved TELEGRAM_CHAT_ID to {ENV_PATH}", file=sys.stderr)
+        key = "TELEGRAM_GROUP_ID" if group else "TELEGRAM_CHAT_ID"
+        save_env_key(key, chat_id)
+        print(f"saved {key} to {ENV_PATH}", file=sys.stderr)
+
+
+def cmd_group_id(args):
+    cmd_chat_id(args, group=True)
+
+
+def cmd_topic_create(args):
+    env = load_env()
+    token = need_token(env)
+    group = args.chat or env.get("TELEGRAM_GROUP_ID", "")
+    if not group:
+        sys.exit("tg: no TELEGRAM_GROUP_ID in env (run: tg.py group-id --save)")
+    topics = load_topics()
+    if args.slug in topics:
+        print(json.dumps({"slug": args.slug, **topics[args.slug], "reused": True}))
+        return
+    res = api(token, "createForumTopic",
+              {"chat_id": group, "name": args.name, "icon_color": args.icon_color})
+    topic = res.get("result") or {}
+    entry = {"thread_id": topic.get("message_thread_id"), "name": args.name,
+             "icon_color": args.icon_color}
+    topics[args.slug] = entry
+    save_topics(topics)
+    print(json.dumps({"slug": args.slug, **entry, "reused": False}))
 
 
 def cmd_send_text(args):
     env = load_env()
-    token, chat = need_token(env), need_chat(env, args.chat)
+    token = need_token(env)
+    chat, thread = resolve_target(env, args.chat, args.thread)
     payload = {"chat_id": chat, "text": args.text}
+    if thread:
+        payload["message_thread_id"] = thread
     if args.card:
         payload["reply_markup"] = buttons(args.card)
     res = api(token, "sendMessage", payload)
@@ -127,7 +210,8 @@ def cmd_send_text(args):
 
 def cmd_send_package(args):
     env = load_env()
-    token, chat = need_token(env), need_chat(env, args.chat)
+    token = need_token(env)
+    chat, thread = resolve_target(env, args.chat, args.thread)
     media = []
     for i, photo in enumerate(args.photo):
         item = {"type": "photo", "media": f"attach://photo{i}"}
@@ -135,24 +219,60 @@ def cmd_send_package(args):
             item["caption"] = args.caption[:1024]
         media.append(item)
     files = [(f"photo{i}", p) for i, p in enumerate(args.photo)]
-    res = api(token, "sendMediaGroup",
-              {"chat_id": chat, "media": json.dumps(media)}, files=files)
+    payload = {"chat_id": chat, "media": json.dumps(media)}
+    if thread:
+        payload["message_thread_id"] = thread
+    res = api(token, "sendMediaGroup", payload, files=files)
     ids = [m.get("message_id") for m in res.get("result", [])]
-    sent = api(token, "sendMessage", {
-        "chat_id": chat,
-        "text": args.text or "¿Autorizo esta tarjeta?",
-        "reply_markup": buttons(args.card),
-        "reply_to_message_id": ids[-1] if ids else None,
-    })
+    follow = {"chat_id": chat, "text": args.text or "¿Autorizo esta tarjeta?"}
+    if thread:
+        follow["message_thread_id"] = thread
+    if ids:
+        follow["reply_to_message_id"] = ids[-1]
+    follow["reply_markup"] = buttons(args.card)
+    sent = api(token, "sendMessage", follow)
     print(json.dumps({"ok": res.get("ok") and sent.get("ok"), "message_ids": ids}))
 
 
 def parse_callback(data):
-    # tg:ap:14842 | tg:fx:14842 | tg:pz:14842
     m = re.match(r"^tg:(ap|fx|pz):(\d+)$", data or "")
     if not m:
         return None, None
     return {"ap": "approve", "fx": "fix", "pz": "pause"}[m.group(1)], int(m.group(2))
+
+
+def verdicts_from_updates(token, updates):
+    verdicts = []
+    for upd in updates:
+        cb = upd.get("callback_query")
+        if cb:
+            action, card_id = parse_callback(cb.get("data"))
+            msg = cb.get("message") or {}
+            chat = msg.get("chat") or {}
+            try:
+                api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": "👍"})
+            except Exception:
+                pass
+            verdicts.append({
+                "update_id": upd["update_id"], "kind": "callback",
+                "card_id": card_id, "action": action or "text",
+                "text": cb.get("data") or "",
+                "chat_id": chat.get("id"), "thread_id": msg.get("message_thread_id"),
+            })
+            continue
+        if "message" not in upd:
+            continue
+        msg = upd.get("message") or {}
+        chat = msg.get("chat") or {}
+        text = msg.get("text", "")
+        m = re.search(r"#(\d+)", text)
+        verdicts.append({
+            "update_id": upd["update_id"], "kind": "text",
+            "card_id": int(m.group(1)) if m else None,
+            "action": "text", "text": text,
+            "chat_id": chat.get("id"), "thread_id": msg.get("message_thread_id"),
+        })
+    return verdicts
 
 
 def cmd_poll(args):
@@ -167,38 +287,100 @@ def cmd_poll(args):
             state = {"offset": 0}
     res = api(token, "getUpdates",
               {"offset": state.get("offset", 0), "limit": 100, "timeout": 0})
-    verdicts = []
-    max_id = state.get("offset", 0)
-    for upd in res.get("result", []):
-        max_id = max(max_id, upd["update_id"] + 1)
-        cb = upd.get("callback_query")
-        if cb:
-            action, card_id = parse_callback(cb.get("data"))
-            try:
-                api(token, "answerCallbackQuery", {"callback_query_id": cb["id"],
-                                                   "text": "👍"})
-            except Exception:
-                pass
-            verdicts.append({
-                "update_id": upd["update_id"], "kind": "callback",
-                "card_id": card_id, "action": action or "text",
-                "text": cb.get("data") or "",
-            })
-            continue
-        msg = upd.get("message") or {}
-        text = msg.get("text", "")
-        m = re.search(r"#(\d+)", text)
-        verdicts.append({
-            "update_id": upd["update_id"], "kind": "text",
-            "card_id": int(m.group(1)) if m else None,
-            "action": "text", "text": text,
-        })
-    state["offset"] = max_id
+    verdicts = verdicts_from_updates(token, res.get("result", []))
+    if res.get("result"):
+        state["offset"] = max(state.get("offset", 0),
+                              max(u["update_id"] for u in res["result"]) + 1)
     parent = os.path.dirname(os.path.abspath(args.state))
     os.makedirs(parent, exist_ok=True)
     with open(args.state, "w") as fh:
         json.dump(state, fh)
     print(json.dumps(verdicts, ensure_ascii=False))
+
+
+def route_slug(verdict, topics_by_thread, env):
+    thread_id = verdict.get("thread_id")
+    if thread_id is not None and thread_id in topics_by_thread:
+        return topics_by_thread[thread_id]
+    if str(verdict.get("chat_id")) == str(env.get("TELEGRAM_GROUP_ID", "\0")):
+        return "general"
+    return "private"
+
+
+def cmd_dispatch(args):
+    env = load_env()
+    token = need_token(env)
+    state = {"offset": 0}
+    if os.path.exists(DISPATCH_STATE):
+        try:
+            with open(DISPATCH_STATE) as fh:
+                state = json.load(fh)
+        except (ValueError, OSError):
+            state = {"offset": 0}
+    os.makedirs(QUEUE_DIR, exist_ok=True)
+    last_activity = time.time()
+    while True:
+        topics = load_topics()
+        by_thread = {int(v["thread_id"]): k for k, v in topics.items()
+                     if v.get("thread_id") is not None}
+        try:
+            res = api(token, "getUpdates",
+                      {"offset": state.get("offset", 0), "limit": 100, "timeout": 25,
+                       "allowed_updates": ["message", "callback_query"]},
+                      timeout=40)
+        except Exception as exc:  # keep the daemon alive on transient errors
+            print(f"dispatch: {type(exc).__name__}: {exc}", file=sys.stderr, flush=True)
+            time.sleep(5)
+            continue
+        updates = res.get("result", [])
+        if not updates:
+            if args.idle_exit and time.time() - last_activity > args.idle_exit:
+                print("dispatch: idle exit", flush=True)
+                return
+            continue
+        last_activity = time.time()
+        for verdict in verdicts_from_updates(token, updates):
+            slug = route_slug(verdict, by_thread, env)
+            path = os.path.join(QUEUE_DIR, slug, "queue.jsonl")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "a") as fh:
+                fh.write(json.dumps(verdict, ensure_ascii=False) + "\n")
+            print(f"routed -> {slug}: {verdict['action']} card={verdict['card_id']}", flush=True)
+        state["offset"] = max(u["update_id"] for u in updates) + 1
+        with open(DISPATCH_STATE, "w") as fh:
+            json.dump(state, fh)
+
+
+def cmd_dispatch_start(args):
+    os.makedirs(QUEUE_DIR, exist_ok=True)
+    if os.path.exists(DISPATCH_PID):
+        try:
+            pid = int(open(DISPATCH_PID).read().strip())
+            os.kill(pid, 0)
+            print(json.dumps({"running": True, "pid": pid}))
+            return
+        except (ValueError, OSError):
+            pass
+    log = open(os.path.join(QUEUE_DIR, "dispatch.log"), "a")
+    proc = subprocess.Popen(
+        [sys.executable, os.path.abspath(__file__), "dispatch"],
+        stdout=log, stderr=log, start_new_session=True, cwd=os.path.dirname(QUEUE_DIR))
+    with open(DISPATCH_PID, "w") as fh:
+        fh.write(str(proc.pid))
+    print(json.dumps({"running": True, "pid": proc.pid}))
+
+
+def cmd_dispatch_stop(args):
+    if not os.path.exists(DISPATCH_PID):
+        print(json.dumps({"running": False}))
+        return
+    try:
+        pid = int(open(DISPATCH_PID).read().strip())
+        os.kill(pid, signal.SIGTERM)
+        os.remove(DISPATCH_PID)
+        print(json.dumps({"running": False, "pid": pid}))
+    except (ValueError, OSError):
+        print(json.dumps({"running": False}))
 
 
 def main():
@@ -209,10 +391,22 @@ def main():
     s.add_argument("--save", action="store_true")
     s.set_defaults(fn=cmd_chat_id)
 
+    s = sub.add_parser("group-id")
+    s.add_argument("--save", action="store_true")
+    s.set_defaults(fn=cmd_group_id)
+
+    s = sub.add_parser("topic-create")
+    s.add_argument("--slug", required=True)
+    s.add_argument("--name", required=True)
+    s.add_argument("--icon-color", type=int, default=7322096)
+    s.add_argument("--chat")
+    s.set_defaults(fn=cmd_topic_create)
+
     s = sub.add_parser("send-text")
     s.add_argument("text")
     s.add_argument("--card")
     s.add_argument("--chat")
+    s.add_argument("--thread")
     s.set_defaults(fn=cmd_send_text)
 
     s = sub.add_parser("send-package")
@@ -221,11 +415,22 @@ def main():
     s.add_argument("--caption", default="")
     s.add_argument("--text")
     s.add_argument("--chat")
+    s.add_argument("--thread")
     s.set_defaults(fn=cmd_send_package)
 
     s = sub.add_parser("poll")
     s.add_argument("--state", required=True)
     s.set_defaults(fn=cmd_poll)
+
+    s = sub.add_parser("dispatch")
+    s.add_argument("--idle-exit", type=int, default=0)
+    s.set_defaults(fn=cmd_dispatch)
+
+    s = sub.add_parser("dispatch-start")
+    s.set_defaults(fn=cmd_dispatch_start)
+
+    s = sub.add_parser("dispatch-stop")
+    s.set_defaults(fn=cmd_dispatch_stop)
 
     args = p.parse_args()
     args.fn(args)

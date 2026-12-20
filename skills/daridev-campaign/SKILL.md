@@ -79,8 +79,8 @@ worth keeping is printed as its root block line.
 
 `--human` asks neither surface nor `deploy_url`: the surface is `local`, fixed, and the run stops
 in one line before the gate when the root block lacks `dev_cmd` (`../daridev-odoo/SKILL.md`
-§Config) or when `~/.config/opencode/telegram-gate.env` lacks the token or chat id
-(`../daridev-telegram/SKILL.md` §Config).
+§Config) or when `~/.config/opencode/telegram-gate.env` lacks the token or the group id
+(`../daridev-telegram/SKILL.md` §Config, §Forum).
 
 Each card with a brief and neither `Steps` nor subtasks is planned by a subagent running
 `/daridev-plan` card mode up to its gate — text only, no write — against the pre-flight canonical (`<user>`)
@@ -115,10 +115,11 @@ and nothing else:
   `deploy_url`, ~400s), re-capture each visual step on that surface, and run review's probes on it.
   In `--human` this bullet never fires: review runs on the dev server before the package (§4), no
   deploy is waited on, and no step is re-captured on prod;
-- `--human` only: start the worktree dev server (`dev_cmd`, free port recorded in §3), probe
-  `dev_url` until ready, send each ready card's Telegram package, create the poller automation
-  (§6) and delete it when the `awaiting-you` queue empties, send the run summary and any
-  dead-run alert by Telegram (§7);
+- `--human` only: create/reuse this project's forum topic and ensure the dispatch daemon runs
+  (§6, `../daridev-telegram/SKILL.md` §Forum), start the worktree dev server (`dev_cmd`, free
+  port recorded in §3), probe `dev_url` until ready, send each ready card's package into the
+  topic, watch the project queue for verdicts, send the run summary and any dead-run alert by
+  Telegram (§7);
 - write the green dot in place at pair's close — green means built, awaiting validation — then let
   review add the validated move; review's fail is the only `03→02` write, on the card
   and its failing steps, and the park keeps it;
@@ -211,8 +212,8 @@ approve → 5, fix → 1 with its yellows (§4a), pause → stays parked, remind
      unlimited. Each new package carries **all** visual captures again.
    - **pause** → `paused` in §3, reminders suppressed; the card re-enters only on a later
      approve/fix. Nothing else in the run stops.
-   - **ambiguous text** (several cards awaiting, no `#<id>`) → the poller replies listing the
-     awaiting cards and asking for the `#<id>`; the card stays parked (§6).
+   - **ambiguous text** (several cards awaiting in this topic, no `#<id>`) → reply in the topic
+     listing the awaiting cards and asking for the `#<id>`; the card stays parked (§6).
 5. **Archive:** `/daridev-archive` on the card from the canonical checkout, never the card's
    worktree — its `log.md` append belongs to the repo root; then `docs: archive <slug>` on `<user>`
    and push — the log (and any ADR) rides your next promotion, never a commit by the agent on
@@ -272,16 +273,17 @@ Everything else — evidence shape, assignees, step states, one write per move, 
   cards per run; three cards in a row ending parked for a reason other than `awaiting-promotion`
   stop the run, and a card that does not park
   resets the count.
-- **`--human` poller.** One automation per run, created by this session at the gate: trigger
-  every minute, code action (no model), token and chat id in `args`, `expires` ~7 days. Its
-  `state` keeps the `getUpdates` offset, the verdict queue, and per-card `sentAt`/`reminded`
-  (the single ~6h reminder lives there; paused cards never remind). Each run emits at most one
-  verdict — `{ send: { prompt } }` naming card, action and text — and queues the rest; a
-  rejected send commits nothing and retries next minute. It is deleted only when the
-  `awaiting-you` queue reaches zero, never merely because the batch loop ended; a verdict that
-  arrives after the journal closed is reported in one line, never applied blind. Token and
-  chat id live only in `args` and the env file — never in the journal, never in a prompt the
-  model can repeat beyond the verdict line.
+- **`--human` dispatch.** Verdicts arrive through the one dispatch daemon
+  (`../daridev-telegram/SKILL.md` §Poll and dispatch), never a per-session automation: at the
+  gate, `topic-create` for this repo's slug and `dispatch-start` if the pidfile is dead. The
+  daemon routes by topic into `/tmp/opencode/gate/<slug>/queue.jsonl`; this session wakes on a
+  background watcher of that file's growth, drains it at safe boundaries, and truncates only
+  what it consumed. The single ~6h reminder is its own note here: the watcher also fires on the
+  deadline (`sentAt` in §3, `reminded` per card; paused cards never remind when the watcher
+  wakes on size alone — the deadline wake is a timer the scheduler arms per awaiting card).
+  Stop the daemon only when no live journal of any run still has `awaiting-you` cards; a
+  verdict that arrives after this journal closed is reported in one line, never applied blind.
+  Two dispatchers on one token steal each other's verdicts — the pidfile is the lock.
 - **`--human` verdicts land at safe boundaries.** A verdict never interrupts a step in flight
   (pair, integrate, dev-server review, capture); it queues and applies between cards or
   between §4 steps. A session message naming card and verdict applies exactly like its

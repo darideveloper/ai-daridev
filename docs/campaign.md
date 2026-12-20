@@ -80,8 +80,8 @@ One table — card, next open step, owner, blockers, branch, worktree, and a par
 It never skips review, waives evidence, archives drift, creates a visible `1_canceled`, runs a
 destructive non-code step, `rm -rf`s a worktree, force-pushes, or touches a card from another
 project. It parks instead. `--human` additionally authorizes the dev-server lifecycle, the
-Telegram sends, and creating/deleting the poller automation; the promotion bullet above never
-fires in that mode.
+Telegram sends, creating the project topic, and starting/stopping the dispatch daemon; the
+promotion bullet above never fires in that mode.
 
 ## The card loop
 
@@ -133,11 +133,13 @@ readiness probed at `dev_url`), a fresh subagent reviews against it (recorded
 `pass · local — prod unproven`, permanently — you check prod yourself at promotion), the server
 stops, and the card parks `awaiting-you`. A Telegram package carries every visual capture plus a
 plain-words summary, the card link and the branch link, with ✅ Autorizar / 🔧 Correcciones /
-⏸ Pausar buttons.
+⏸ Pausar buttons, posted into the project's forum topic in the «DariDev Gates» supergroup — one
+topic per project, so simultaneous campaigns in different projects never mix.
 
-A one-minute automation (code action, token in `args`, state keeps the update offset and per-card
-`sentAt`/`reminded`) polls the bot and wakes this session with the first queued verdict; verdicts
-apply only at safe boundaries, never mid-step. Approve archives the card (the only path to
+Verdicts arrive through one dispatch daemon per machine (the Bot API allows a single
+`getUpdates` consumer per token): it routes each answer by forum topic into a per-project queue
+file, and the session wakes on a background watcher of its own queue. Verdicts apply only at
+safe boundaries, never mid-step. Approve archives the card (the only path to
 `1_done`, so dependents stay blocked until you say yes); fix text mirrors into `Steps` as yellow
 steps and re-enters at the implementer with no round limit; pause parks only that card and
 suppresses its single ~6h reminder. A verdict typed in the session counts exactly like one by

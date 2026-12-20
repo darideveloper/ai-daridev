@@ -1,6 +1,6 @@
 ---
 name: daridev-telegram
-description: The Telegram channel every human gate shares — config outside the repo, evidence packages with approve/fix/pause buttons, and one-pass polling into verdicts. A helper, not a phase.
+description: The Telegram channel every human gate shares — config outside the repo, evidence packages with approve/fix/pause buttons, forum topics per project, and one dispatch poller routing verdicts to per-project queues. A helper, not a phase.
 disable-model-invocation: true
 ---
 
@@ -12,44 +12,65 @@ the caller (campaign `--human`) owns what a verdict does to a card.
 
 ## Config
 
-- `~/.config/opencode/telegram-gate.env` holds `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
-  Outside every repo, never committed, never printed. No token or no chat id → the send/poll
-  stops in one line naming the missing key; never guess an id.
-- Setup: `tg.py chat-id` lists chats that wrote to the bot; `--save` writes the first chat id
-  into the env file. A chat with no `/start` does not appear.
-- The token reaches the campaign poller (§Campaign `--human`) as automation `args`, never as a
-  script argument on a shared command line beyond that.
+- `~/.config/opencode/telegram-gate.env` holds `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (the
+  private chat) and `TELEGRAM_GROUP_ID` (the forum supergroup, negative). Outside every repo,
+  never committed, never printed. A missing key stops the send/poll in one line naming it.
+- `~/.config/opencode/telegram-gate-topics.json` maps project slug → `{thread_id, name,
+  icon_color}`, written by `topic-create`. Queue files live under `/tmp/opencode/gate/<slug>/`.
+- Setup: `tg.py chat-id --save` after a `/start` in the private chat; `tg.py group-id --save`
+  after any message in the group (the bot must be a member; converting a basic group to a
+  supergroup changes the id — re-run discovery after a migration).
+- The token reaches processes only through that env file. Never an `args` copy, never a prompt.
+
+## Forum (default for `--human`)
+
+- One supergroup with **Topics on**, the bot a **group admin with `can_manage_topics`** (an
+  admin bot also receives every message, privacy mode notwithstanding). One topic per project:
+  `tg.py topic-create --slug <repo-slug> --name "<Project>"` creates or reuses it and records
+  the mapping. `TELEGRAM_GROUP_ID` absent → `--human` stops in pre-flight.
+- Sends take `--thread <slug|id>`; the private chat (no thread) stays the fallback for smoke
+  tests and manual polls. General-topic traffic routes to the `general` queue and is ignored
+  by campaigns — verdicts live in project topics, where the buttons are.
 
 ## Send
 
-- `tg.py send-text TEXT [--card ID]` — one message. `--card` attaches the inline keyboard:
-  ✅ `tg:ap:<cardId>`, 🔧 `tg:fx:<cardId>`, ⏸ `tg:pz:<cardId>` (`callback_data` stays ≤64 bytes).
-- `tg.py send-package --card ID --photo P --photo P [--caption TEXT] [--text TEXT]` — the
-  evidence package: `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars
-  on the first photo carries the plain-words summary), then one follow-up `sendMessage`
-  replies to the last photo with the same keyboard. Media groups take no `reply_markup` —
-  the buttons always ride the follow-up.
+- `tg.py send-text TEXT [--card ID] [--thread SLUG]` — one message. `--card` attaches the inline
+  keyboard: ✅ `tg:ap:<cardId>`, 🔧 `tg:fx:<cardId>`, ⏸ `tg:pz:<cardId>` (`callback_data` ≤64 bytes).
+- `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
+  `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
+  then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
+  same thread. Media groups take no `reply_markup` — buttons always ride the follow-up.
 - Captions name the step (`pN "<step>"`), never a bare id. The summary text is plain words —
   what the card must do — no field names, no states.
 - A failed send reports the API error in one line and stops that package; the caller parks,
   never retries blind.
 
-## Poll
+## Poll and dispatch
 
-- `tg.py poll --state PATH` — one `getUpdates` pass. The state file keeps `{offset}`; consumed
-  updates are never re-read. Each callback is answered (`answerCallbackQuery`) so the button
-  stops spinning, then emitted. Stdout is a JSON array; nothing else prints there.
-- Verdict shape: `{"update_id", "kind": "callback"|"text", "card_id", "action", "text"}`.
-  - Callback: `action` is `approve | fix | pause`, `card_id` from the button payload.
-  - Text: `action` is `text`, `card_id` only when the text names `#<id>`; otherwise `null` —
-    the caller applies the disambiguation rule (one pending card → that card; several → ask
-    with a keyboard listing them). Free text is never classified here.
-- Polling is not a subscription: no webhook, no daemon. The campaign poller (§Campaign
-  `--human`) calls this shape on a one-minute automation; a settled session may also poll
-  once by hand (smoke test, resume).
+Telegram allows **one** `getUpdates` consumer per token. Two shapes, never both at once:
+
+- **Poll (one-shot, manual/smoke):** `tg.py poll --state PATH` — one pass; consumed updates are
+  never re-read; each callback is answered (`answerCallbackQuery`). Stdout is a JSON array.
+- **Dispatch (the campaign path):** `tg.py dispatch-start` spawns the daemon (`dispatch-stop`
+  ends it; pidfile `/tmp/opencode/gate/dispatch.pid`). It long-polls, answers callbacks, and
+  routes each verdict by `message_thread_id` → slug into `/tmp/opencode/gate/<slug>/queue.jsonl`
+  (unmapped group threads → `general`, the private chat → `private`). The offset lives in
+  `~/.config/opencode/telegram-gate-state.json`. Start it before the first package of a run;
+  stop it when no `awaiting-you` card remains in any live journal. A second poller on the same
+  token (another session, another machine) steals verdicts — never run one.
+- Verdict shape: `{"update_id", "kind", "card_id", "action", "text", "chat_id", "thread_id"}`.
+  Callbacks map to `approve | fix | pause` with the card id from the button. Text carries
+  `card_id` only when it names `#<id>`; free text is never classified here — the caller applies
+  the disambiguation rule (one pending card in that topic → that card; several → reply in the
+  topic listing the awaiting cards and ask for the `#<id>`).
+- A campaign waits on its queue with a background shell loop (size growth → wake); it drains
+  and truncates its own queue file at safe boundaries (§Campaign `--human`). Consumers never
+  touch the dispatcher's offset.
 
 ## Never
 
-Print or commit the token or chat id. Send to a chat that is not the configured one. Consume
-updates without emitting their verdicts. Classify free text into approve/fix here. Send a
-package without its buttons message. Attach photos from the repo — evidence temp only.
+Print or commit the token or any chat id. Send to a chat that is not the configured one. Run a
+second `getUpdates` consumer while dispatch runs. Consume updates without emitting/routing
+their verdicts. Classify free text into approve/fix here. Send a package without its buttons
+message, or outside its project topic when a forum is configured. Attach photos from the repo —
+evidence temp only.
