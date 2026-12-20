@@ -78,6 +78,26 @@ def save_topics(topics):
         json.dump(topics, fh, indent=2, ensure_ascii=False)
 
 
+def load_registry():
+    """message_id -> {card_id, card_name, slug} for inline packages awaiting a tap."""
+    try:
+        with open(os.path.join(QUEUE_DIR, "registry.json")) as fh:
+            return json.load(fh)
+    except (FileNotFoundError, ValueError):
+        return {}
+
+
+def register_message(message_id, card_id, card_name, slug):
+    if not message_id:
+        return
+    os.makedirs(QUEUE_DIR, exist_ok=True)
+    reg = load_registry()
+    reg[str(message_id)] = {"card_id": int(card_id), "card_name": card_name or "",
+                            "slug": slug or ""}
+    with open(os.path.join(QUEUE_DIR, "registry.json"), "w") as fh:
+        json.dump(reg, fh, ensure_ascii=False)
+
+
 def api(token, method, payload=None, files=None, timeout=30):
     url = API.format(token=token, method=method)
     if files:
@@ -152,6 +172,28 @@ def topic_entry(thread_value):
                 return entry
         return None
     return topics.get(thread_value)
+
+
+def feedback_keyboard(action, card_id, card_name, use_disabled=True):
+    """Post-tap keyboard (option B): one button per row (labels never truncate),
+    the chosen one first with ✓ prefix + color style; all disabled."""
+    glyph = {"approve": "✅", "fix": "🔧", "pause": "⏸"}
+    prefix = {"approve": "ap", "fix": "fx", "pause": "pz"}
+    style = {"approve": "success", "fix": "danger", "pause": "primary"}
+    rows = []
+    for act in ("approve", "fix", "pause"):
+        label = f'{glyph[act]} #{card_id}'
+        if card_name:
+            label += f' "{short_name(card_name)}"'
+        if act == action:
+            label = "✓ " + label
+        btn = {"text": label, "callback_data": f"tg:{prefix[act]}:{card_id}"}
+        if act == action:
+            btn["style"] = style[act]
+        if use_disabled:
+            btn["disabled"] = {}
+        rows.append([btn])
+    return {"inline_keyboard": rows}
 
 
 def separator_line(entry, card_id, card_name):
@@ -262,7 +304,10 @@ def cmd_send_text(args):
     if args.card:
         payload["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     res = api(token, "sendMessage", payload)
-    print(json.dumps({"ok": res.get("ok"), "message_id": (res.get("result") or {}).get("message_id")}))
+    mid = (res.get("result") or {}).get("message_id")
+    if args.card:
+        register_message(mid, args.card, args.card_name or "", args.thread or "")
+    print(json.dumps({"ok": res.get("ok"), "message_id": mid}))
 
 
 def cmd_send_package(args):
@@ -298,6 +343,9 @@ def cmd_send_package(args):
     else:
         follow["reply_markup"] = buttons(args.card, args.card_name if separated or args.card_name else None)
     sent = api(token, "sendMessage", follow)
+    if not args.reply_keyboard:
+        register_message((sent.get("result") or {}).get("message_id"),
+                         args.card, args.card_name or "", args.thread or "")
     print(json.dumps({"ok": res.get("ok") and sent.get("ok"), "message_ids": ids}))
 
 
@@ -312,7 +360,22 @@ BUTTON_TEXT_RE = re.compile(r"^(✅|🔧|⏸)\s+(?:\S+\s+)?#(\d+)\b")
 BUTTON_ACTION = {"✅": "approve", "🔧": "fix", "⏸": "pause"}
 
 
-def verdicts_from_updates(token, updates, fr_registry=None):
+def apply_feedback(token, chat_id, message_id, action, card_id, card_name):
+    """Edit the message keyboard: chosen button disabled+✓, the rest disabled (option B)."""
+    if not (message_id and action in ("approve", "fix", "pause")):
+        return
+    for use_disabled in (True, False):
+        try:
+            api(token, "editMessageReplyMarkup", {
+                "chat_id": chat_id, "message_id": message_id,
+                "reply_markup": feedback_keyboard(action, card_id, card_name, use_disabled)})
+            return
+        except Exception as exc:
+            print(f"feedback edit failed (disabled={use_disabled}) msg={message_id}: {exc}",
+                  file=sys.stderr, flush=True)
+
+
+def verdicts_from_updates(token, updates, fr_registry=None, registry=None):
     verdicts = []
     for upd in updates:
         cb = upd.get("callback_query")
@@ -324,10 +387,17 @@ def verdicts_from_updates(token, updates, fr_registry=None):
                 api(token, "answerCallbackQuery", {"callback_query_id": cb["id"], "text": "👍"})
             except Exception:
                 pass
+            mid = msg.get("message_id")
+            entry = (registry or {}).get(str(mid)) or {}
+            name = entry.get("card_name") or ""
+            if not name:
+                nm = re.search(r'#\d+\s+"([^"]+)"', msg.get("text") or "")
+                name = nm.group(1) if nm else ""
+            apply_feedback(token, chat.get("id"), mid, action, card_id, name)
             verdicts.append({
                 "update_id": upd["update_id"], "kind": "callback", "via": "callback",
                 "card_id": card_id, "action": action or "text",
-                "text": cb.get("data") or "",
+                "text": cb.get("data") or "", "message_id": mid,
                 "chat_id": chat.get("id"), "thread_id": msg.get("message_thread_id"),
             })
             continue
@@ -372,7 +442,7 @@ def cmd_poll(args):
             state = {"offset": 0}
     res = api(token, "getUpdates",
               {"offset": state.get("offset", 0), "limit": 100, "timeout": 0})
-    verdicts = verdicts_from_updates(token, res.get("result", []))
+    verdicts = verdicts_from_updates(token, res.get("result", []), registry=load_registry())
     if res.get("result"):
         state["offset"] = max(state.get("offset", 0),
                               max(u["update_id"] for u in res["result"]) + 1)
@@ -430,7 +500,7 @@ def cmd_dispatch(args):
                 return
             continue
         last_activity = time.time()
-        for verdict in verdicts_from_updates(token, updates, fr_registry):
+        for verdict in verdicts_from_updates(token, updates, fr_registry, load_registry()):
             slug = route_slug(verdict, by_thread, env)
             path = os.path.join(QUEUE_DIR, slug, "queue.jsonl")
             os.makedirs(os.path.dirname(path), exist_ok=True)
