@@ -12,7 +12,8 @@ demand and as the last output of every phase close.
 1. A card in the conversation → that card.
 2. No card, and a `feat/<user>/<slug>` branch (legacy `feat/<slug>`/`story/<slug>` read the same), or a
    `<repo>-<user>-<slug>` worktree (legacy `<repo>-<slug>` read) → the card `card/<slug>`.
-3. No match → list the active cards (not backlog, not validated), limit 20, and ask once.
+3. No match → list the active cards (not backlog, not validated), limit 20, and ask once with the
+   question tool (top subset as options plus free text; dismissed = no selection made).
 4. No card at all, or Odoo off → the light flow: `spec.md`, `log.md`, the commit.
 
 No `daridev:start` block → no memory root: the code rows and `done` still print, `archived` never

@@ -76,6 +76,19 @@ grep -qF "missing staging is never bare" skills/daridev-review/SKILL.md || fail 
 grep -qF "/tmp/opencode/daridev-evidence/<date>-<slug>/" skills/daridev-odoo/SKILL.md || fail "odoo evidence temp path"
 if grep -q "docs/records/evidence" skills/*/SKILL.md; then fail "skills require canonical local evidence copies"; fi
 
+# Gate contract: every write/selection gate binds the Ask section. Skill lines wrap
+# mid-sentence, so flatten whitespace before matching the fragment each gate carries.
+gate_fragment() {
+  tr '\n' ' ' < "skills/$1/SKILL.md" | tr -s ' ' | grep -qF "$2" || fail "gate binding missing in $1 ($2)"
+}
+gate_fragment daridev-odoo "Odoo not updated"
+gate_fragment daridev-plan "Show writes first"
+gate_fragment daridev-pair "Leave for later"
+gate_fragment daridev-review "Verdict only"
+gate_fragment daridev-archive "Create follow-up card now"
+gate_fragment daridev-status "no selection made"
+gate_fragment daridev-campaign "returns the line only"
+
 if [ "$rc" -eq 0 ]; then
   printf 'docs: ok\n'
 else

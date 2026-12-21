@@ -323,7 +323,8 @@ looked. `archive` closes a green card in the validated column, or a self-verifie
 explicitly release with **skip review** — that one lands in the validated column **without** the
 green dot. Every manual `archive` confirms twice with the question tool before any write — a
 dismissal is a no there, never the §Ask default — and `campaign`'s archive stays exempt under its
-own gate.
+own gate. Every write gate in every phase works the same way: the options name the Odoo consequence
+in plain words, a dismissal writes nothing, and the report prints one Odoo-not-updated line.
 
 A move is one write: `stage_id` + `state` together, plus `date_end` only when the state is `1_done`.
 `pair`’s close is the one state-only write.

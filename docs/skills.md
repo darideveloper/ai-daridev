@@ -32,24 +32,25 @@ In OpenCode each user-facing skill also has a command wrapper; the contract and 
 | A batch, unattended | `/daridev-campaign` |
 | A batch with your approval by phone | `/daridev-campaign --human` |
 | “Where am I?” | `/daridev-status` |
-| The Telegram gate mechanics | read [Campaign](campaign.md#the-telegram-gate); never invoke `daridev-telegram` |
+| The Telegram gate mechanics | read [Campaign](campaign.md#the-telegram-gate---human); never invoke `daridev-telegram` |
 | The shared Odoo rules | read [Odoo](odoo.md); never invoke `daridev-odoo` |
 
 ## Plan
 
 `daridev-plan` writes no code. It has five entry points:
 
-- **`split`** — one idea into ≤10 one-line briefs; the first is a walking skeleton. On approval
-  with Odoo on it creates cards in the backlog with `sequence` max+10, the resolved tags, the
+- **`split`** — one idea into ≤10 one-line briefs; the first is a walking skeleton. At the gate button (Create cards recommended; Esc = briefs only) with Odoo on it
+  creates cards in the backlog with `sequence` max+10, the resolved tags, the
   assignee and `depend_on_ids`; off, it prints the briefs.
 - **`check`** — audits a plan against the code: asks action-changing gaps one at a time, auto-fixes
-  the rest, and lists its changes at the gate. A pasted multi-line block is standalone; a card
+  the rest, and lists its changes at the gate, where the writes button decides Update Odoo / Chat
+  only. A pasted multi-line block is standalone; a card
   inside makes it the workflow check, which also backfills `Steps` and updates the subtasks on its
   card. `--no-tests` reads the code and skips the `check:` commands.
 - **Card** — `Problem`, `Done when`, `Out of scope`, `Touched` and 3–7 steps with a check and an
-  owner, visual steps marked `visual: yes`. The gate shows the brief and steps; on approval with
-  Odoo on it writes the description,
-  the subtasks and the sprint move; off, it prints the brief and steps.
+  owner, visual steps marked `visual: yes`. The gate shows the brief and steps; the button (Update
+  Odoo card recommended; Esc = chat only) with Odoo on writes the description, the subtasks and the
+  sprint move; off, it prints the brief and steps.
 - **One-liner** — card mode with Odoo off.
 - **Nothing** — asks whether you want to split, plan a card, or check a plan, then stops.
 
@@ -108,10 +109,10 @@ card payloads; `show audit` / `full report` expands the audit detail.
   card, then confirm the exact consequences; a no or a dismissal stops with zero writes. Every
   manual path (normal, **skip review**, **archive anyway**, off-mode); campaign exempt.
 - Green validated → `state=1_done`, `date_end` if empty, `next:you` cleared.
-- Active column, all steps closed, and you say **skip review** → one write with
+- Active column, all steps closed, and you pick **Archive skipping review** at Q1 → one write with
   `stage_id=<validated>`, `state=1_done`, `date_end`; **no green dot**.
-- A behaviour change with no spec sentence, or a bare visual step, is drift; it asks for
-  **archive anyway**, and the log's `Shipped:` line records the evidence state.
+- A behaviour change with no spec sentence, or a bare visual step, is drift; continuing takes the
+  **Archive anyway** button at Q1, and the log's `Shipped:` line records the evidence state.
 - Ask once `Lasting decision on this card? [y/N]`; a yes writes an ADR.
 - Log format, 4 lines:
 

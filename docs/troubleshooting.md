@@ -22,7 +22,7 @@ Last verified: 2026-12-15
 | The agent does not invoke a skill | every skill sets `disable-model-invocation: true`; invoke it yourself or via the command wrapper |
 | `/daridev-plan` works but `/daridev-pair` does not | check that the command file exists in `~/.config/opencode/commands`; re-run the installer |
 | An agent is unverified | OpenCode is the verified client; Claude Code, Codex, Gemini, Continue, Windsurf, Kiro and Devin are documented but unverified |
-| A skill prints a question and waits | use an agent with a question tool; without one, the skill prints the question and stops, and a subagent or a dismissed question takes the documented default |
+| A skill prints a question and waits | use an agent with a question tool; without one, the skill prints numbered options and stops. Dismissed outcomes are per gate: write gates write nothing, selection makes no pick, information asks take their documented default |
 
 ## Odoo MCP
 

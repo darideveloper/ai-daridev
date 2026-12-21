@@ -29,19 +29,26 @@ mode, stages, moves, assignees, the subtasks and the description zones. Never re
    line is tried as a card name before rule 5; unmatched, it falls through and is never an error.
 4. A pasted block with a step list, headings or more than one line → check, standalone.
 5. A one-liner → card mode, Odoo off.
-6. Nothing → ask: "An idea to split, a card to plan, or a plan to check?" and stop.
+6. Nothing → ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`):
+   "An idea to split, a card to plan, or a plan to check?" — options **Split / Plan a card / Check a
+   plan (Recommended)**, dismissed = stop.
 
 `check --no-tests` → code-only: read the code, skip the `check:` commands (campaign mode).
 
-Ambiguous 4/5 → ask once. A bare number is not a card: `14842` → say so and continue standalone.
+Ambiguous 4/5 → ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`).
+A bare number is not a card: `14842` → say so and continue standalone.
 
 ## Split
 
-One question at a time, recommended answer first. New project → stack only, not architecture. Ask
-about the expensive decisions (tenancy, roles, offline/sync, i18n/currency) without designing them.
+One question at a time, recommended answer first (the Ask section of `../daridev-odoo/SKILL.md`).
+New project → stack only, not architecture. Ask about the expensive decisions (tenancy, roles,
+offline/sync, i18n/currency) without designing them.
 Output: `Context` + ≤10 one-line briefs as plain bullets (they are scope, not steps), first one a
-walking skeleton; `Requires: #N` only when a story cannot stand alone. On
-approval (Odoo on) create the cards: backlog stage, `sequence` max+10, the resolved `card_tag`,
+walking skeleton; `Requires: #N` only when a story cannot stand alone. Gate: Ask once with the
+question tool (the Ask section) — on: `Create N cards in Odoo backlog?` with **Create cards
+(Recommended) / Briefs only / Cancel** (dismissed = Briefs only, print the Odoo-not-updated line);
+off: `Approve these briefs in chat?` with **Approve (Recommended) / Cancel**. Approved and on:
+create the cards: backlog stage, `sequence` max+10, the resolved `card_tag`,
 `card_tag_extra` and `agent` tags as `tag_ids: [[6, 0, [<ids>]]]` (the Tags section of `../daridev-odoo/SKILL.md`), assignee `[[6, 0, [<uid>]]]`, `Requires` as `depend_on_ids`, description
 `<h1>{title}</h1><p>{problem}</p><p><em>daridev: card/{slug}</em></p>`, no subtasks.
 After the batch, re-read each card's `tag_ids` and fix a mismatch before the report. Off → print
@@ -71,14 +78,23 @@ the block. Guards: no self-link, no duplicate, same project, no cycle, never rem
    inside one `<pre>`, so keep the two-space `check:`/`files:` fields and never fence a command
    here; the chat render (`## Render`) shows each check as `  - ☐`. A visual step
 (the Evidence section of `../daridev-odoo/SKILL.md`) carries a two-space `visual: yes` field in the card `Steps`;
-absent means non-visual. Never invent; ask.
+absent means non-visual. Never invent; ask once with the question tool (the Ask section of
+`../daridev-odoo/SKILL.md`), options **visual: yes / not visual** plus the free-text escape.
 4. Audit before the gate: coverage, scope creep, order, risk, visual marking, a simpler alternative.
-   Work its gaps in the Check loop: auto-fix the unambiguous; ask one question at a time for each
-   gap that changes an action or needs missing data; fold each answer in before the gate.
+   Work its gaps in the Check loop: auto-fix the unambiguous; ask one question at a time (question
+   tool, the Ask section) for each gap that changes an action or needs missing data; fold each answer
+   in before the gate.
 5. **Gate.** Show the brief and the steps, rendered as `## Render`, then one line naming what apply
-   touches — the description top, N subtasks (M visual), the stage. The mechanics (the `<pre>`, `sequence`, the
-   assignee list) print only on `show writes`. Stop.
-6. Apply. On: one description write carrying the whole brief and `Steps` (preserving the review
+   touches — the description top, N subtasks (M visual), the stage. The mechanics (the `<pre>`,
+   `sequence`, the assignee list) print only on `show writes`. Then Ask once with the question tool
+   (the Ask section): on — `Apply this plan to #<id> "<name>" in Odoo?` with **Update Odoo card
+   (Recommended) / Chat only — don't write / Show writes first** (dismissed = Chat only + the
+   Odoo-not-updated line; Show writes prints the mechanics and re-asks the gate); off — `Approve
+   this plan in chat?` with **Approve (Recommended) / Edit / Cancel** (dismissed = Cancel). Invoked
+   by a campaign → never ask (the Ask section: the campaign gate already answered). Only an approval
+   applies; a chat-only answer prints the brief and steps and writes nothing.
+6. Apply (approval only; a chat-only gate answer already printed the brief and stops here). On: one
+   description write carrying the whole brief and `Steps` (preserving the review
    block, the evidence gallery, the slug line and any legacy tail) and `next:you` — set when p1 is
    `[you]`, cleared otherwise — + the subtasks in the
    shape given in the Subtasks section of `../daridev-odoo/SKILL.md`, each with an empty description, + the move to the
@@ -102,14 +118,19 @@ absent means non-visual. Never invent; ask.
   the Evidence section of `../daridev-odoo/SKILL.md` and adding `visual: yes` where it applies, shown in the plan gate, then the one
   description write; leave the legacy subtask text as history. A step a subtask has and `Steps`
   lacks is a finding, and the backfill appends it. Audit, then two gates — the plan, then the
-  writes. Update only the description top, the subtasks and `next:you`. Never move or create a card.
+  writes (each Ask once with the question tool, the Ask section; the writes gate is the Changes
+  gate below). Update only the description top, the subtasks and `next:you`. Never move or create
+  a card.
   When it writes updates it binds the session to that card (the one-card rule in
   `../daridev-odoo/SKILL.md`); a standalone check never binds.
 - **Standalone** (no card): no Odoo, no MCP, no writes to the board or docs. It reads the files the
   plan names and runs the `check:` commands; outside a repo it audits the text only. Never asks
-  about Odoo. The two-gate rule does not apply; ask one question at a time while auditing.
-- A card named but MCP off or unavailable → ask once "treat it as standalone?" and continue.
-- **Read the code.** `Touched:` and every path in the steps. None named → ask once which files.
+  about Odoo. The two-gate rule does not apply; ask one question at a time (question tool, the Ask
+  section) while auditing.
+- A card named but MCP off or unavailable → ask once with the question tool (the Ask section)
+  "treat it as standalone?" and continue.
+- **Read the code.** `Touched:` and every path in the steps. None named → ask once with the question
+  tool (the Ask section; free text) which files.
   Report `Read: file1, file2 — no write.` A missing file, a step the code already does, or a plan
   that contradicts the code is a finding.
 - **Run the checks.** Unless `--no-tests`, the `check:` commands named in the steps, in order. Only
@@ -117,7 +138,8 @@ absent means non-visual. Never invent; ask.
   `not yet written — expected`; an existing failure the plan does not address is a finding (a red
   baseline the plan is meant to fix is expected); a manual check is `manual — not run`. A Django
   test DB is throwaway; the product DB, Odoo and `docs/records/` are untouched. No `check:`
-  commands → ask once: run the suite or read-only. Timeout per command. Report
+  commands → ask once with the question tool (the Ask section): run the suite or read-only
+  (dismissed = read-only). Timeout per command. Report
   `step · command · result · implication`.
 - **Report the state, not the plan.** In a standalone check, a step whose outcome already holds is
   `already satisfied` — `- ☑` with its checks `  - ☑`, a finding, never a to-do; a partial
@@ -128,7 +150,8 @@ absent means non-visual. Never invent; ask.
   carries what you observed (command output or code read); never present the plan's `expected:`
   clause as the result. Filter a probe's own process before declaring it silent
   (`pgrep -af '[d]aily-master'`).
-- Select the plan: pasted → last ~20 messages → ask. Extract the intent verbatim. Audit coverage,
+- Select the plan: pasted → last ~20 messages → ask once with the question tool (the Ask section;
+  free text names the source). Extract the intent verbatim. Audit coverage,
   accuracy, scope creep, clarity, consistency, feasibility/order, risk, simpler alternative —
   including Done-when↔step↔check mapping (each check proves its outcome on its surface, never a
   pre-existing lookalike state), step order and preconditions, `Touched`/`files:`/check targets
@@ -147,7 +170,11 @@ absent means non-visual. Never invent; ask.
   selected source), its plan gate lists the changes above the render: one plain line per applied
   change with its reason (a finding or your answer), `no changes` when none; a legacy backfill
   counts as a change. A finding that changes no action stays a one-sentence finding, never a
-  change line. Approval then runs the writes gate as before.
+  change line. Then the writes gate (workflow only): Ask once with the question tool (the Ask
+  section) — `Update #<id> "<name>" in Odoo with the changes above?` with **Update Odoo card
+  (Recommended) / Chat only — no write / Show writes first** (dismissed = Chat only + the
+  Odoo-not-updated line; Show writes prints the payloads and re-asks). Campaign's `--no-tests`
+  check never asks (above); standalone has no writes gate.
 
 ## Render
 

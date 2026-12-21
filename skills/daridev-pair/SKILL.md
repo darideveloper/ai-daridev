@@ -20,8 +20,10 @@ mode, stages, moves, assignees and the evidence upload. Never restate it.
 
 - Card via MCP, or the brief pasted, or the plan already approved in this conversation. No plan →
   propose one with `/daridev-plan`'s rules, one gate, continue.
-- Worktree: in the canonical checkout, ask `Worktree or current branch? [worktree]` before p1 and
-  follow the `AGENTS.md` worktree block — it owns when to ask and what follows. At creation the
+- Worktree: in the canonical checkout, ask once with the question tool (the Ask section of
+  `../daridev-odoo/SKILL.md`) `Worktree or current branch? [worktree]` — options **Worktree
+  (Recommended) / Current branch**, dismissed = Worktree — before p1, and follow the `AGENTS.md`
+  worktree block — it owns when to ask and what follows. At creation the
   origin branch is canonical's current branch (`../daridev-odoo/SKILL.md` §Branches): it must be the
   dedicated `<user>` branch — not `<default>`, a `feat/...` card branch, or detached — else stop in
   one line before p1, zero writes. Worktree → `<repo>-<user>-<slug>` on `feat/<user>/<slug>` from that
@@ -49,14 +51,17 @@ One question per session, after the worktree answer and before p1 — asked with
 
 - `run` (default) — every step in order; a `[you]` step is the handoff below, and nothing after it
   starts until I answer.
-- `step` — the same run, stopped after every step for my yes: the report line first, then wait.
+- `step` — the same run; after every step, the report line first, then Ask once with the question
+  tool (the Ask section): `pN done. Check green. Continue?` with **Continue (Recommended) / Fix
+  something / Stop here** (Fix something takes the free-text correction and re-opens the step;
+  dismissed = Stop here — nothing stages, the run ends).
 - `batch` — every `[agent]` step first, then the `[you]` ones as one block, but only those nothing
   later depends on; a manual step a later step needs is handed off in place and the line says why.
   When unsure, in place. Verify them in order and flip as each passes; the first red leaves it and
   everything after it open.
 
 My words already answer it — do not ask again, and never twice in one session. No answer (a
-subagent) → `run`. My words set or change the pace for the session; the card is never rewritten.
+subagent, or a dismissed question) → `run`. My words set or change the pace for the session; the card is never rewritten.
 Switching pace mid-run never drops a deferred step — it still arrives as the one block.
 
 **Staging (`stage`).** `stage` in the same words (`/daridev-pair step stage`) makes each yes stage
@@ -93,22 +98,27 @@ command. Capture the result read-only on the chosen surface, asking the screensh
 this is the first visual step; a proof that needs a click that writes, or a login I do not hold, is my
 screenshot, labelled `[you]`. Never touch the files a `[you]`
 step names while it is open. A legacy step with no `files:` or `check:` line prints what the subtask
-carries, asks once for the missing check, and omits an empty line. A step the plan gave you and I run
+carries, asks once with the question tool (the Ask section; free text) for the missing check, and
+omits an empty line. A step the plan gave you and I run
 reports `p5 done by agent (planned [you])`; the card text is never rewritten.
 
 ## Per step — no stop unless the pace or the owner says so
 
-A `[you]` step prints the handoff above and waits: on "done" verify and flip, never implement it. In
-`step` pace, stop after the report line and wait for my yes; a staging run stages (Pace) before the
-next check runs, and a `[you]` step stages at that same yes.
+A `[you]` step prints the handoff above, then Asks once with the question tool (the Ask section):
+**Done / Do it — agent takes pN / Leave for later** (Done takes the free-text output; dismissed =
+Leave for later, the step stays open). On "done" verify and flip, never implement it. In `step`
+pace, the per-step Ask above is that same wait; a staging run stages (Pace) before the next check
+runs, and a `[you]` step stages at that same yes.
 
 1. Write the check named in the plan.
 2. Show it fail.
 3. Minimum code to pass.
 4. Show it pass.
 5. Visual step (`visual: yes` in `Steps`, or classified visual per the Evidence section of `../daridev-odoo/SKILL.md`
-   on an unmarked step — report the classification) → before the first one, ask once
-   `Screenshots from prod, staging or local? [prod]` (default prod when deployed, local when not)
+   on an unmarked step — report the classification) → before the first one, ask once with the
+   question tool (the Ask section of `../daridev-odoo/SKILL.md`)
+   `Screenshots from prod, staging or local? [prod]` — options **prod / staging / local**, recommended
+   per the default (prod when deployed, local when not; dismissed = that default)
    and keep it. Capture impossible (no browser/`playwright-cli`, a login I do not hold, surface
    unreachable) → stop in one line and hand the capture off as `[you]`; never flip a visual step
    on a `<code>` line alone. Capture on that surface at 1600×1000, mask client data, save to temp
@@ -130,9 +140,10 @@ next check runs, and a `[you]` step stages at that same yes.
 Stop immediately on: a design decision not in the plan; adding something not asked; a change that
 needs a test changed, skipped or deleted; two attempts without green; >50 lines or >3 files; a
 visual capture that is impossible (step 5). A
-missing or wrong check is a plan change — stop and ask.
+missing or wrong check is a plan change — stop and Ask once with the question tool (the Ask
+section; the free-text escape carries the direction).
 
-## Close (only when every step is green and I say yes)
+## Close (only when every step is green; the green dot waits for the batch Ask below)
 
 - List open steps as `- ☐ pN "<step>" — [agent|you]`; a flipped one prints `- ☑`, a dropped one
   stays `- ☐` with `(dropped)`, never deleted (`1_canceled`).
@@ -141,16 +152,23 @@ missing or wrong check is a plan change — stop and ask.
   verify by the gallery `/web/image/{id}` ids (the Evidence section) and discard the staging temp; off,
   verify the temp file exists and its label printed. On + MCP unavailable: no green dot, the
   handed-off steps stay `[you]` (the Evidence section). Print `Evidence: N/M visual steps attached · K waived`
-  (off: `Evidence: N/M temp · uploaded 0`). A bare visual step → no green dot: list it
-  and stop the close — capture it, waive it on my word, or leave it open as `[you]`.
-- **Green dot.** On, once no step is open and I said yes: one write `state=03_approved`, stage
-  untouched, no `date_end`, `next:you` cleared if present — green in the column it already sits in,
-  never the validated column.
-  Report it as `green dot set` (the Report section), never by its fields.
-  Skip an archived, cancelled, validated or already-green card. It is not a review pass: only the
-  `Review` block proves that.
-- Propose one sentence for `docs/records/spec.md` under `## <domain>` when behaviour changed; on
-  yes, create the file (`# Spec` header) when missing instead of only printing the line.
+  (off: `Evidence: N/M temp · uploaded 0`). A bare visual step → no green dot: list it, then Ask
+  once with the question tool (the Ask section): **Capture it now / Waive it / Leave open as
+  `[you]`** (Waive takes the free-text reason, on my word; dismissed = Leave open) — and stop the
+  close unless it is captured or waived.
+- **Green dot + spec — one batch Ask.** Once no step is open, Ask once with the question tool in one
+  batch call (the Ask section): entry 1 (on-mode only) — `Set the green dot on #<id> "<name>"?` with
+  **Set green dot (Recommended) / Leave open**; entry 2 (only when behaviour changed) — propose one
+  sentence for `docs/records/spec.md` under `## <domain>` in the question text, with **Add it
+  (Recommended) / No spec sentence** (its yes creates the file, `# Spec` header, when missing instead
+  of only printing the line). A dismissed batch = Leave open + No spec sentence (print the
+  Odoo-not-updated line for the green entry); declining either entry never cancels the commit offer
+  below. Invoked by a campaign → never ask: green is set (the campaign gate is the yes) and the spec
+  sentence is returned as a line only, not created (the campaign section 5 defaults). Green yes,
+  on-mode: one write `state=03_approved`, stage untouched, no `date_end`, `next:you` cleared if
+  present — green in the column it already sits in, never the validated column. Report it as
+  `green dot set` (the Report section), never by its fields. Skip an archived, cancelled, validated
+  or already-green card. It is not a review pass: only the `Review` block proves that.
 - **Commit offer.** When this run left uncommitted changes — unstaged, or already staged by a
   `stage` run — ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`) after the spec
   sentence and before the worktree line: the branch, the paths, then `Commit these N files on
@@ -165,7 +183,7 @@ missing or wrong check is a plan change — stop and ask.
   that never printed it), no force and no
   checkout; a base push rejected because `<user>` was created meanwhile does not stop the card push.
   Leave it or a dismissal → print the message and
-  stop; never ask twice in the same turn. A subagent, or a session with no question tool, takes
+  stop; never re-ask the commit offer. A subagent, or a session with no question tool, takes
   `Leave it`. A clean tree, or changes from an earlier turn, prints the message only.
 - Print the handoff: what shipped, the spec line, `worktree: removed|kept <path>`, and — when the
   offer was declined or never applied — the commit message for me to run. Then end the turn with the

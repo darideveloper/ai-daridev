@@ -7,7 +7,11 @@ Investigate → plan → validate → do → verify → archive. Two approvals: 
 Everything else is reported.
 
 Every ask is a question-tool call — the phase’s prompt as the question, one call per question or one
-call for a batch — never a prompt printed and waited behind.
+call for a batch — never a prompt printed and waited behind. Each gate names its own dismissed
+outcome: information asks take their documented default, selection asks make no pick, and a
+dismissed or declined write gate writes nothing and prints one plain line (`Odoo not updated — …`).
+Options adapt to the mode line (off shows chat-only choices, never an Odoo button); a phase invoked
+by a campaign never asks, the campaign defaults apply instead.
 
 `pair` asks once for the pace before p1: step by step, straight through, or manual steps batched.
 `run` is the default; two gates is the norm and `step` adds one per step, only when you ask for it.
@@ -76,8 +80,7 @@ the subtask shape are in [Odoo](odoo.md#the-card-description).
 
 A step passing is reported, not asked. `plan check` asks action-changing gaps one at a time while
 auditing, and its plan gate lists the changes it made. `step` pace adds a yes after every step. A
-`[you]` step is a handoff in any pace: the agent prints the command, files and check, then waits
-for `done` or `do it`.
+`[you]` step is a handoff in any pace: the agent prints the command, files and check, then asks Done / Do it / Leave for later as buttons (Done carries your output as free text).
 
 ## Three paths
 

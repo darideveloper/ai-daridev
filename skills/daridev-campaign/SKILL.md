@@ -35,7 +35,9 @@ promote and check prod yourself. Your answer in this session counts exactly like
   the in-progress column
   (`limit`/`offset`, paging with `offset` until the column is exhausted, excluding archived,
   canceled, hidden subtasks, backlog and validated, except a parked card whose `[you]` step is now
-  `1_done` and a journal-parked card re-entering per §6) and ask once. Never auto-start a batch.
+  `1_done` and a journal-parked card re-entering per §6) then Ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`): top subset
+(first 4 by relevance) as options plus the free-text escape for `#id`s/tags (dismissed = no
+selection made: stop). Never auto-start a batch.
 - Read the last journal (§3) before selection: journal-parked cards (`awaiting-promotion`,
   `review-failed-on-main`) join the batch for their §6 check even when unnamed — entry order in §4
   puts them first, and an unpromoted one is only re-parked and reported, never reviewed. In
@@ -91,8 +93,9 @@ card with nothing to plan from is a park (section 6), never an invented plan.
 ## 2. The gate
 
 One table — card, next open step with the brief of a card planned in pre-flight, owner, blockers,
-branch, worktree, and a park reason (a journal-parked card names its park state and branch) — then one
-question. Print the surface and the `deploy_url` (or `skip`) the run will use; `--human` prints
+branch, worktree, and a park reason (a journal-parked card names its park state and branch) — then
+one question with the question tool (the Ask section). Print the surface and the `deploy_url` (or
+`skip`) the run will use; `--human` prints
 `surface: local · Telegram gate` instead. Authorized: the
 writes below, plus every local action section 4 names — worktree create and remove, session move, install,
 dev-server start/stop and readiness probe (`--human` only), prune, `branch -d`, `fetch -p`, evidence temp discard (section 4.6) —
@@ -247,6 +250,7 @@ approve → 5, fix → 1 with its yellows (section 4a), pause → stays parked, 
 | review (`--human`) | moves only with my approval | probes the dev server and never asks; pass records `local — prod unproven` permanently, then section 4a parks `awaiting-you` |
 | archive | waits for my yes, asks about the decision | automatic when green and proven; drift parks; the answered park step is the answer, so it asks nothing and writes the ADR that step names; its log commit lands on `<user>`, pending promotion |
 | archive (`--human`) | waits for my yes, asks about the decision | the approve verdict (Telegram or session) is the yes; fix rounds are unlimited; no deploy, re-capture or promotion machinery runs |
+| gates in subagents | each phase gate is a question-tool Ask; dismissed write gates write nothing | never ask — this gate already answered: pace `run` (dismissed too), surface = pre-flight, step-yes skipped, a `[you]` step returns partial and parks, green set at pair close, spec returns the line only and never creates `spec.md`, review applies its verdict, archive follow-up dropped (a lasting decision parks instead) |
 | all | never commit, never merge | branch commits, the merge into `<user>` and `log.md` belong here; `<default>` is promoted to only by you, and the run parks for it |
 | all | moves only when I ask | the invocation is the turn |
 

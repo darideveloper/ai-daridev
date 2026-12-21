@@ -44,26 +44,40 @@ Memory is created by the write that needs it, never as empty stubs: in the memor
 - `--no-odoo` beats a card: off, and the card is ignored in one line.
 - First line of every phase: `Odoo: on · <project> · card #<id> "<name>"` or `Odoo: off · chat-only`.
 - Second line of every on session, before any other output:
-  `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once,
-  never guess; with MCP unavailable the line is omitted. Both lines print once per session, in its
+  `Identity: <username> (uid <n>)` — both from `odoo_connection_info`. No such tool → ask once (the
+  Ask section below; free text), never guess; with MCP unavailable the line is omitted. Both lines print once per session, in its
   first message — never per step or turn; a campaign scheduler prints them once and relays child
   results without them (the Report section).
-- On with no `odoo_project` → ask for the exact project and offer the block line.
+- On with no `odoo_project` → ask for the exact project (the Ask section; free text) and offer the
+  block line.
 - MCP unavailable → print what it would write, continue in chat, never guess an id. (Visual
   steps: the Evidence section — no temp fallback while on.)
 
 ## Ask
 
-An ask is a tool call, not a paragraph. When the harness has a question tool (OpenCode: `question`),
-use it: one question per call — or one call with the batch when the phase already asks a batch —
-the phase's literal prompt string as the question, the recommended option first and labelled
-`(Recommended)`, and the harness's free-text escape as the way out. The backticked prompt in a phase
-is that question, never text to print and then wait behind: a session that prints `Pace: …` as prose
-and stops has asked nothing.
+An ask is a tool call, not a paragraph. When the harness has a structured user-input tool (whatever
+it is called there — OpenCode's is `question`), use it: one question per call — or one call with the
+batch only when the phase defines the batch (campaign pre-flight; pair close's green+spec) — the
+phase's literal prompt string as the question, the recommended option first and labelled
+`(Recommended)`, and the harness's free-text escape as the way out. Long lists (cards, stages, tags)
+offer only a short recommended subset as options plus the free-text escape for the rest. The
+backticked prompt in a phase is that question, never text to print and then wait behind: a session
+that prints `Pace: …` as prose and stops has asked nothing. Showing the thing a gate offers to show
+(`show writes`) and re-asking the same gate is that gate continuing, not a second ask.
 
-Without such a tool, print the question with its default and stop. A dismissed question takes the
-default as well — except `archive`'s double verification, where a dismissal is a no. A subagent has
-nobody to answer: take the phase's default, never a question it cannot get.
+Without such a tool, print the question with NUMBERED options and its default, then stop. Every gate
+names its own dismissed outcome: an information ask takes its documented default; a write gate takes
+NO write (the `archive` double verification is the model — a dismissal is a no there and at every
+write gate); a selection ask makes no selection (print the list and stop, never default-pick);
+pair's per-step yes dismissed stops the run and stages nothing. A declined or dismissed write gate
+prints one plain line: `Odoo not updated — <what> stays in chat only` (the Report section).
+
+Write-gate options name the Odoo consequence in plain words and adapt to the mode line: off shows
+chat-only choices and no Odoo button; on with MCP unavailable there is no gate question at all —
+print what it would write and continue in chat (the Mode section). Invoked by a campaign, a gate is
+already answered by the campaign gate: never ask — the campaign defaults table (its Deviations
+section) says what each ask becomes. A subagent has nobody to answer: take the phase's or campaign's
+default, never a question it cannot get.
 ## Report
 
 Chat is for decisions; the card is the record. Every phase's chat output follows this section; a
@@ -75,6 +89,7 @@ table, archive's close, campaign's report, status rows) and never restates these
   `03_approved`, `date_end`), no check/flip/re-read diary — the whole verification claim is
   `check green`. Writes at a gate are named in plain words (move to Validated, add the Review
   block), never as field=value lists; the exact fields are the apply instruction, not the report.
+  A declined or dismissed write gate prints `Odoo not updated — <what> stays in chat only`.
 - **Once, at the end.** A step or phase reports once when it finishes; nothing is narrated between
   tool calls inside a step. Evidence or a probe already shown in a table or check line is not
   repeated in a list beneath it.
@@ -123,8 +138,9 @@ loop raises the worktree dev server and detects readiness; absent, `--human` sto
 MCP uid (the Mode section).
 
 Resolve the project by exact name, and each tag by exact name inside it — a tag matches when its
-`project_ids` is empty or contains the project; 0 or 2+ → stop and list. No `card_tag` on an on
-session → ask once, never guess. Resolve stages inside that project (`project.task.type` whose
+`project_ids` is empty or contains the project; 0 or 2+ → stop and list as Ask options (top subset +
+custom escape). No `card_tag` on an on session → ask once with the question tool (the Ask section),
+never guess. Resolve stages inside that project (`project.task.type` whose
 `project_ids` contains it). Backlog = lowest `sequence`; sprint = name matches `sprint backlog`;
 in progress = `in progress` (case-insensitive); validated = `odoo_stage_done`. Cards are found by
 `<p><em>daridev: card/<slug></em></p>`; legacy `story/`, `ai-daridev: story/` and `engram: story/`

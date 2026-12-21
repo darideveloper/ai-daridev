@@ -59,7 +59,8 @@ token/chat id (see [The Telegram gate](#the-telegram-gate)).
 ## The gate
 
 One table — card, next open step, owner, blockers, branch, worktree, and a park reason with no branch
-— then one question. Print the surface and the `deploy_url` (or `skip`). The gate authorizes:
+— then one question with the question tool. Print the surface and the `deploy_url` (or `skip`). The
+gate authorizes:
 
 - moving each card to the in-progress column (`stage_id` + `state=01_in_progress`); a card already at
   `03_approved` keeps that state, and one re-entering from the validated column keeps its column;

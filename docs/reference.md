@@ -107,15 +107,14 @@ the model does not invoke it on its own.
 ## Legacy
 
 - `docs/ai-daridev/` is read in place; the skill prints `git mv docs/ai-daridev docs/records`. If
-  both exist, stop and ask; never merge two memories.
+  both exist, `docs/records/` wins and the stale folder is reported in one line; never merge two
+  memories.
 - Old blocks (`ai-daridev:start`), old slugs (`ai-daridev: story/<slug>`, `engram:`) and suffixed
   `Review (daridev)` / `Review (ai-daridev)` / `Evidence (daridev)` headings are read as the same
   sections; new writes use plain `Review` / `Evidence` headings and normalise on the next write to
   the section.
 - `decisions.md` is retired and read-only. The first ADR freezes it: `mkdir -p docs/decisions` and
   `git mv` it to `docs/decisions/legacy-decisions.md` unless that file already exists.
-- The first skill that writes asks once about folding an existing `openspec/` into the memory; the
-  originals stay as history.
 - An old `Evidence (ai-daridev)` tail is preserved unless you approve collapsing it to one
   attachment pointer.
 - Legacy assignee keys are deleted; the MCP uid is the identity.

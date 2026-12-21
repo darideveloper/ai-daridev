@@ -103,8 +103,8 @@ Create a card in Backlog.
 /daridev-archive #<id>
 ```
 
-Approve the plan, run the steps, then say **skip review** at archive and confirm both archive
-questions.
+Approve the plan, run the steps, then pick **Archive skipping review** at archive and confirm both
+archive questions.
 
 **Expected:** the card moves to `Sprint Backlog`, then `In Progress`; the subtasks mirror the
 steps; `pair` sets the green dot at its close; `archive` moves the card to the validated column and
@@ -296,7 +296,7 @@ _2 steps · 0 yours_
 
 /daridev-pair
 Odoo: off · chat-only
-Worktree or current branch? current branch
+Worktree or current branch? → [current branch]
 Pace: step by step · straight through · manual steps batched → run
 - ☑ p1 health route — route added. Check green.
 Plan 1/2 · next p2 health test ([agent])

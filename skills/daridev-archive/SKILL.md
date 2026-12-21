@@ -37,8 +37,9 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    Step 2 decides eligibility only; nothing is written until step 5 passes. Refuse an open step, a
    cancelled card, an archived card, another project. List what frees and
    what stays blocked.
-3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continue
-   only on "archive anyway".
+3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continuing past
+   drift takes the **Archive anyway** option at Q1 below (without the question tool: only on the
+   explicit words "archive anyway" in chat).
 4. **Decision.** Ask once with the question tool (the Ask section of `../daridev-odoo/SKILL.md`)
    `Lasting decision on this card? [y/N]`. Yes → propose the ADR at the
    close, before the log: `docs/decisions/NNNN-<slug>.md` (next = highest existing + 1, `0001` when
@@ -49,7 +50,10 @@ mode, stages, moves, assignees and the close variants. Never restate it.
 5. **Double verification.** Ask twice with the question tool (the Ask section of `../daridev-odoo/SKILL.md`), after
    the gates, the drift word and the ADR answer, and before any write — `1_done`, `date_end`, the log,
    an ADR, the commit offer:
-   - Q1: `Archive #<id> "<name>"?` (off: the slug or brief name).
+   - Q1: `Archive #<id> "<name>"?` with **Archive (Recommended) / Cancel**, plus — only when it
+     applies — **Archive skipping review** (an active-column card on step 2's skip-review path) or
+     **Archive anyway** (drift listed at step 3) as options. Off: the slug or brief name, same
+     options minus the Odoo writes.
    - Q2: `Confirm: <on: 1_done + date_end <date> | off: no card write> · log.md 4 lines · review
      <pass <date> | skipped — proof <probe> | none> · evidence <N/M attached · K waived | temp N/M> ·
      ADR <path | none> · drift <archive anyway | none>.`
@@ -83,7 +87,12 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    session with no question tool, takes `Leave it`. Never offer that push on `<default>`: canonical
    on `<default>` prints the message only — the offer runs from the card worktree or canonical on
    `<user>`.
-8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Close prints
+8. **Follow-up Ask.** When a follow-up matters, Ask once with the question tool (the Ask section):
+   on — `Create follow-up card now?` with **Create follow-up card now (Recommended) / Drop it**
+   (dismissed = Drop it; Create makes one backlog card exactly like a split card — resolved tags,
+   assignee, brief from the log's Follow-up line, no subtasks); off — **Print brief in chat
+   (Recommended) / Drop it** (never a card in an off session). Campaign → never ask: drop it (a
+   lasting decision parks instead). No prose backlog. Close prints
    (the Report section): the gate result in one plain line, the ADR line when one was written, the log entry
    as appended, and the commit message when the offer was declined — never a writes/fields list.
    Then end the turn with the 'From a phase block' section of `../daridev-status/SKILL.md`, as the last output.

@@ -9,7 +9,8 @@ disable-model-invocation: true
 One screen. Read live; the conversation is never proof.
 
 **Mode first, only when called alone.** A card, slug or flag decides; nothing → the card in the
-conversation, else `card/<slug>` from the branch, else ask. The literal first line:
+conversation, else `card/<slug>` from the branch, else ask once with the question tool (the Ask
+section of `../daridev-odoo/SKILL.md`; dismissed = no selection made, stop). The literal first line:
 `Odoo: on · <project> · card #<id> "<name>"` or `Odoo: off · chat-only`.
 
 Read `../daridev-odoo/SKILL.md` before the first read: it owns the root, mode, stages, states and
@@ -22,7 +23,9 @@ assignees. Never restate it.
    `<repo>-<user>-<slug>` worktree (legacy `<repo>-<slug>` read) → the card `card/<slug>`. The slug
    is the branch's last path segment; a worktree resolves by its branch, never by parsing its
    folder name.
-3. No match → list the active cards (not backlog, not validated), limit 20, ask once.
+3. No match → list the active cards (not backlog, not validated), limit 20, then Ask once with the
+   question tool (the Ask section): top subset (first 4 by relevance) as options plus the free-text
+   escape for `#id`/name (dismissed = no selection made: print the list and stop).
 4. No card at all, or Odoo off → the light flow: `spec.md`, `log.md`, the commit.
 
 No `daridev:start` block → no memory root: the code rows and `done` still print, `archived` never
