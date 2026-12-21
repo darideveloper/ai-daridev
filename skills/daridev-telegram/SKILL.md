@@ -58,8 +58,9 @@ the caller (campaign `--human`) owns what a verdict does to a card.
   the scheduler registers the same way. Close
   the batch with `tg.py keyboard-remove --thread SLUG`.
 - `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
-  `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo),
-  then one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
+  `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo;
+  `--photo-caption` repeated gives one caption per photo — the multi-capture album shape), then
+  one follow-up `sendMessage` replies to the last photo with the same keyboard, in the
   same thread. Media groups take no `reply_markup` — buttons always ride the follow-up.
   With `--odoo-base <instance-url>` the follow-up gains the canonical card link
   `<base>/web#id=<cardId>&model=project.task&view_type=form` appended itself — a bare

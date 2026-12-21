@@ -333,7 +333,9 @@ def cmd_send_package(args):
     media = []
     for i, photo in enumerate(args.photo):
         item = {"type": "photo", "media": f"attach://photo{i}"}
-        if i == 0 and args.caption:
+        if args.photo_caption and i < len(args.photo_caption):
+            item["caption"] = args.photo_caption[i][:1024]
+        elif i == 0 and args.caption:
             item["caption"] = args.caption[:1024]
         media.append(item)
     files = [(f"photo{i}", p) for i, p in enumerate(args.photo)]
@@ -645,6 +647,8 @@ def main():
     s.add_argument("--card-name")
     s.add_argument("--photo", action="append", required=True)
     s.add_argument("--caption", default="")
+    s.add_argument("--photo-caption", action="append",
+                   help="per-photo caption in --photo order (repeatable; overrides --caption)")
     s.add_argument("--text")
     s.add_argument("--chat")
     s.add_argument("--thread")
