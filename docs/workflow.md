@@ -1,7 +1,7 @@
 # Workflow
 
 Audience: a developer or reviewer learning the phases.
-Last verified: 2026-12-15
+Last verified: 2026-12-19
 
 Investigate → plan → validate → do → verify → archive. Two approvals: the plan and the close.
 Everything else is reported.
@@ -31,7 +31,7 @@ flowchart LR
 | `/daridev-pair` | Executes the approved steps: check red → minimum code → green → screenshot, then the green dot at the close. Asks the pace once; never implements a `[you]` step without `do it`. | Review itself, archive, move the card, set `1_done`, commit without your yes. |
 | `/daridev-review` | Runs the `Done when` probes as the lowest-privilege actor and writes one `Review` block. | Capture evidence, archive, invent a verdict. |
 | `/daridev-archive` | Closes a green validated card, or a self-verified one you release, and appends a 4-line log. | Set the green dot, cancel a card, invent a retro. |
-| `/daridev-campaign` | Runs the flow over a batch: one worktree per card, plan → pair → integrate → deploy → review → archive. | Skip review, waive evidence, archive drift. |
+| `/daridev-campaign` | Runs the flow over a batch: one worktree per card, plan → pair → integrate to `<user>` → park for promotion → deploy → review → archive. `--human` swaps the promotion park for a Telegram approval gate on the local dev server. | Merge to `<default>`, skip review, waive evidence, archive drift. |
 | `/daridev-status` | Reads the card, the branch and the deploy, then prints one five-row block. | Write anything, probe a `Done when`, fetch, capture. |
 
 Each phase ends waiting for your approval — two gates per work item: the plan and the close.
@@ -44,7 +44,10 @@ The shared `daridev-odoo` contract is not a command; see [Skills](skills.md).
 ## Commit offer
 
 When a run leaves uncommitted changes, `pair` and `archive` ask once with the branch, the explicit
-paths and the message: `Commit and push` (recommended), `Commit, no push`, `Leave it`. A dismissal
+paths and the message: `Commit and push` (recommended), `Commit, no push`, `Leave it`. The push
+targets the card branch `feat/<user>/<slug>` (or `<user>` itself on a current-branch run) only —
+never `<default>`, never a merge; a missing
+`origin/<user>` also receives the exact base sha. A dismissal
 is `Leave it` and is not re-asked; a subagent takes it. A clean tree, or changes from an earlier
 turn, prints the message only. A `step stage` run arrives with the index already built: its yes
 commits the index and its `N` counts `git diff --cached`.
@@ -153,11 +156,21 @@ The in-progress column is the claim. A session that finds the card changed under
 reloads; two sessions never work the same card. A card owned by another uid keeps its owner and is
 reported, never stolen.
 
+One session, one card: the first card a writing phase names binds the session, archived or not; a
+second card stops in one line and sends you to a new chat — exceptions: `campaign`, read-only
+`status` and standalone `check`; `split` unbound ends the chat there, bound it stops too, and
+off-mode slugs bind as well. The contract owns the exact wording.
+
 ## Worktree, not branch
 
 `pair` and ad-hoc edits ask once `Worktree or current branch? [worktree]` before the first write,
-after the mode line, and keep the answer. A worktree is a sibling of the canonical checkout, named
-`<repo>-<slug>` and on `feat/<slug>`; the close reports `worktree: removed|kept <path>`.
+after the mode line, and keep the answer. At creation the origin branch is canonical's current
+branch: it must be your dedicated `<user>` branch (single token, never `<default>`), else `pair`
+stops before p1. A worktree is a sibling of the canonical checkout, named `<repo>-<user>-<slug>` and
+on `feat/<user>/<slug>` branched from canonical's committed HEAD — the middle segment is the merge target.
+`pair` never merges; you merge the card into `<user>` after review and promote `<user>` → `<default>`
+yourself. Integrate and promote with fast-forward or merge commit, never a multi-commit squash —
+patch detection cannot see it. The close reports `worktree: removed|kept <path>`.
 
 Read-only phases, documentation-only writes and `/daridev-campaign` never ask. OpenCode removes
 nothing by itself: removal is `worktree_remove`, or `git worktree remove` + `prune` + `branch -d`
@@ -209,7 +222,8 @@ Legacy paths and blocks: [Reference → Legacy](reference.md#legacy).
 - `/daridev-plan check` — standalone; reads the code the plan names and runs its `check:` commands,
   no Odoo and no writes; on a card it also backfills `Steps` and updates the subtasks.
 - `/daridev-campaign` — runs the flow over a batch, unattended, one worktree per card. Full
-  contract: [Campaign](campaign.md).
+  contract: [Campaign](campaign.md). With `--human`, approvals arrive by Telegram instead of a
+  second promotion round in the PC.
 - `/daridev-plan split` — one idea into ≤10 one-line briefs and, with Odoo on, cards; off, it
   prints the briefs.
 - `/daridev-status` — read-only, no gate: one five-row block (done, pushed, merged, deployed,

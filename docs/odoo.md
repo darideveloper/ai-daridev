@@ -1,7 +1,7 @@
 # Odoo
 
 Audience: a developer or admin enabling the optional Odoo board.
-Last verified: 2026-12-15
+Last verified: 2026-12-19
 
 ## Is Odoo for me?
 
@@ -31,7 +31,9 @@ Do this once per project:
 ## Config
 
 The block lives in the repo’s `AGENTS.md`. It carries `odoo_project`, `odoo_stage_done`,
-`card_tag`, `card_tag_extra`, `deploy_url` and `deploy_expect`. The full matching rules, defaults
+`card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`, `dev_cmd` and `dev_url`. The last
+two raise the worktree dev server of a `--human` campaign (without `dev_cmd` that mode stops in
+pre-flight). The full matching rules, defaults
 and campaign signal are in [Reference → Config](reference.md#config).
 
 A marker-only block is valid for a files-only repo; the switch is per session, not in the block.
@@ -296,6 +298,11 @@ The second line of an on session is `Identity: <username> (uid <n>)`, from `odoo
 If the server exposes no uid, the skill asks once; it never guesses. With MCP unavailable, it
 prints what it would write, continues in chat, and never invents an id.
 
+One session, one card: the first card a writing phase names binds the session; a second card stops
+in one line and sends you to a new chat, archived or not. `campaign`, read-only `status` and standalone `check` are the exceptions; `split` unbound ends
+the chat there and bound stops like any writing phase, and off-mode slugs bind too. The contract
+owns the exact line.
+
 One account per developer: the card’s assignee is the MCP uid, written at creation and when the
 card has none. A card owned by another person keeps its owner and is reported, never stolen.
 
@@ -314,7 +321,9 @@ The **green dot** is `state=03_approved` with the stage untouched. `pair` sets i
 you accept; it means built, not reviewed. The **validated column** is what proves someone else
 looked. `archive` closes a green card in the validated column, or a self-verified card you
 explicitly release with **skip review** — that one lands in the validated column **without** the
-green dot.
+green dot. Every manual `archive` confirms twice with the question tool before any write — a
+dismissal is a no there, never the §Ask default — and `campaign`'s archive stays exempt under its
+own gate.
 
 A move is one write: `stage_id` + `state` together, plus `date_end` only when the state is `1_done`.
 `pair`’s close is the one state-only write.

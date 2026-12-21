@@ -20,5 +20,5 @@ Last verified: 2026-12-09
 | **Slug** | The kebab-case name under `daridev: card/<slug>`; it links the branch, the card and the log. |
 | **Step** | One action in `Steps`, with an owner (`[agent]` or `[you]`), a check and its files. A visual step carries a `visual: yes` marking. |
 | **Validated column** | The `odoo_stage_done` stage. Only `review` moves a card there; the column proves someone else looked. |
-| **Worktree** | A sibling checkout named `<repo>-<slug>` on `feat/<slug>`, so the step work does not disturb the canonical checkout. |
+| **Worktree** | A sibling checkout named `<repo>-<user>-<slug>` on `feat/<user>/<slug>`, so the step work does not disturb the canonical checkout. |
 | **`[you]`** | A step only you can do. `pair` hands it over with the exact command, files and check; it never implements it. |

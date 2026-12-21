@@ -103,7 +103,8 @@ Create a card in Backlog.
 /daridev-archive #<id>
 ```
 
-Approve the plan, run the steps, then say **skip review** at the archive gate.
+Approve the plan, run the steps, then say **skip review** at archive and confirm both archive
+questions.
 
 **Expected:** the card moves to `Sprint Backlog`, then `In Progress`; the subtasks mirror the
 steps; `pair` sets the green dot at its close; `archive` moves the card to the validated column and
@@ -303,6 +304,8 @@ Plan 1/2 · next p2 health test ([agent])
 
 /daridev-archive
 Odoo: off · chat-only
+Archive? → yes
+Confirm: log 4 lines, no card write → yes
 Shipped: the app has a health endpoint.
 Spec: `GET /health` returns 200 and `{"ok": true}`.
 ```

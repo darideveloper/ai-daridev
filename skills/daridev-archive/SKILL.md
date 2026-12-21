@@ -27,13 +27,15 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    verify by the gallery `/web/image/{id}` ids (the Evidence section); a bare step is drift (step 3),
    `1_canceled` exempt. Off, every visual step's temp file exists with a matching label
    (the Evidence section); missing is drift. Then:
-   - card in `odoo_stage_done` and green → `state=1_done`, `date_end` if empty, `next:you` cleared;
-   - card in an active column, all steps closed, and I say **skip review** → one write:
+   - card in `odoo_stage_done` and green → close applied after step 5: `state=1_done`, `date_end` if
+     empty, `next:you` cleared;
+   - card in an active column, all steps closed, and I say **skip review** → close applied after step 5, one write:
      `stage_id=odoo_stage_done`, `state=1_done`, `date_end`, `next:you` cleared. **No green dot.**
      Skip review only when the Done-when were probed on the accepted surface. A card proven only
      locally goes through review, which greens it and records `surface: local — prod unproven`.
 
-   Refuse an open step, a cancelled card, an archived card, another project. List what frees and
+   Step 2 decides eligibility only; nothing is written until step 5 passes. Refuse an open step, a
+   cancelled card, an archived card, another project. List what frees and
    what stays blocked.
 3. Drift: a behaviour change with no spec sentence, or a bare visual step, is listed; continue
    only on "archive anyway".
@@ -41,7 +43,8 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `Lasting decision on this card? [y/N]`. Yes → propose the ADR at the
    close, before the log: `docs/decisions/NNNN-<slug>.md` (next = highest existing + 1, `0001` when
    none), ≤15 lines: `# <title>`, `Decided: <date>`, `Because:`, `Alternatives:`, `Consequence:`.
-   On approval write it; on refusal the log gets no `Decided:` line. Never append to a legacy
+   On approval record it for step 5's Q2 and write it (with the legacy freeze) only after step 5
+   passes; on refusal the log gets no `Decided:` line. Never append to a legacy
    `decisions.md` — freeze it per `../daridev-odoo/SKILL.md` first.
 5. **Double verification.** Ask twice with the question tool (the Ask section of `../daridev-odoo/SKILL.md`), after
    the gates, the drift word and the ADR answer, and before any write — `1_done`, `date_end`, the log,
@@ -50,11 +53,15 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    - Q2: `Confirm: <on: 1_done + date_end <date> | off: no card write> · log.md 4 lines · review
      <pass <date> | skipped — proof <probe> | none> · evidence <N/M attached · K waived | temp N/M> ·
      ADR <path | none> · drift <archive anyway | none>.`
-   A no or a dismissed question at either ask stops with zero writes and prints the
+   Without the question tool, print Q1 and Q2 and stop: two explicit yeses in chat are required, and
+   print-and-stop or silence is a no. A no or a dismissed question at either ask stops with zero
+   writes and prints the
    ready-to-archive packet (closed steps, the review verdict or the skip-review proof, the evidence
-   state, the branch and any uncommitted paths); a dismissal is a no here, never the default of the Ask section. The
+   state, the branch and any uncommitted paths); a dismissal is a no here, never the Ask section's
+   default. The
    gate covers every manual archive — normal, `skip review`, `archive anyway`, off-mode — and never
-   campaign's archive, whose gate already authorizes it.
+   campaign's archive, whose gate already authorizes it. Only after both yeses: apply the step-2
+   close and write an approved ADR with its freeze; then step 6.
 6. **Log** — create the log in the memory root (`docs/records/log.md`, or `docs/ai-daridev/log.md`
    when that is the memory) with a `# Log` header when missing, then append 4 lines max:
 
@@ -73,7 +80,9 @@ mode, stages, moves, assignees and the close variants. Never restate it.
    `Commit these N files on <branch>?` with `Commit and push` (recommended), `Commit, no push`,
    `Leave it`. Yes → stage only those paths, commit and push. Leave it or a dismissal → print the
    message and stop. Paths already dirty before this run are named, never staged. A subagent, or a
-   session with no question tool, takes `Leave it`.
+   session with no question tool, takes `Leave it`. Never offer that push on `<default>`: canonical
+   on `<default>` prints the message only — the offer runs from the card worktree or canonical on
+   `<user>`.
 8. A follow-up that matters becomes a card now or is dropped; no prose backlog. Close prints
    (the Report section): the gate result in one plain line, the ADR line when one was written, the log entry
    as appended, and the commit message when the offer was declined — never a writes/fields list.

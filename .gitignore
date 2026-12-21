@@ -4,4 +4,4 @@
 __pycache__/
 *.pyc
 temp.md
-.playwright-cli
+.playwright-cli/

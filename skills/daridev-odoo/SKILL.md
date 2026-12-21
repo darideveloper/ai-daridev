@@ -64,7 +64,6 @@ and stops has asked nothing.
 Without such a tool, print the question with its default and stop. A dismissed question takes the
 default as well — except `archive`'s double verification, where a dismissal is a no. A subagent has
 nobody to answer: take the phase's default, never a question it cannot get.
-
 ## Report
 
 Chat is for decisions; the card is the record. Every phase's chat output follows this section; a
@@ -116,8 +115,10 @@ Every read is shaped: `fields`, `order`, `limit`. Without `fields` a read return
 
 ## Config
 
-Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`
-from the root block. The block keeps its tolerance: dashed or bare keys, an optional
+Read `odoo_project`, `odoo_stage_done`, `card_tag`, `card_tag_extra`, `deploy_url`, `deploy_expect`,
+`dev_cmd`, `dev_url` from the root block. `dev_cmd`/`dev_url` name how the campaign `--human`
+loop raises the worktree dev server and detects readiness; absent, `--human` stops in pre-flight
+(§Campaign). The block keeps its tolerance: dashed or bare keys, an optional
 `## Workflow config` heading, keys alone with no prose. Identity is never read from it — it is the
 MCP uid (the Mode section).
 
@@ -163,29 +164,34 @@ One card, one session: the in-progress column is the claim, and a session that f
 changed under it stops and reloads instead of continuing. Two sessions never work the same card; the
 second one says so in one line.
 
-One session, one card: the first card a writing phase (`plan` card mode, workflow `plan check`,
-`pair`, `review`, `archive`) names binds the session, archived or not. A later writing phase naming
-another card stops before any write for it, in one line and without asking: `This chat already
-worked #14842 "retry upload" — one card per chat. Open a new chat for #14850 "billing export".`
-Exceptions: `campaign` (its own gate and batch), read-only `status`, and standalone plan `check`
-(no card and no writes — it never binds); workflow `plan check` binds like the other writing
-phases, so `plan` → `check` → `pair` on one card in one chat is the normal flow. `split` binds the
-session to its batch and ends there — a `pair` in the same chat stops as above.
+One session, one card: the first card a writing phase (`plan` card mode, `split`, `pair`, `review`,
+`archive`, workflow `check`) names binds the session — by `#id`, or by slug/brief off-mode —
+archived or not. A later writing phase naming another card stops before any write for it, in one
+line and without asking: `This chat already worked #14842 "retry upload" — one card per chat. Open
+a new chat for #14850 "billing export".` Exceptions: `campaign` (its own gate and batch), read-only
+`status`, and standalone plan `check` with no card writes (they neither bind nor break the rule);
+workflow `check` binds like the other writing phases, so `plan` → `check` → `pair` on one card in
+one chat is the normal flow. `split` unbound binds the session to its batch and ends there — a
+`pair` in the same chat stops as above; already bound, `split` stops too.
 
 ## Branches
 
 - `<default>` — the remote's default branch: `origin/HEAD` without the `origin/` prefix; else
   `main`, else `master`; else unresolved — never guess another name. Unresolved, `pair` still
-  refuses the literal names `main`/`master` as `<user>`.
+  refuses the literal names `main`/`master` as `<user>`. Unresolved, `status` prints
+  `merged`/`deployed` as `—` and campaign parks its promotion check; every phase reads
+  `origin/<name>` refs for `<default>`, never a bare local name.
 - `<user>` — the dedicated branch of whoever is working: a single-token name (no `/`), never
   `<default>`, never a `feat/...` or `story/...` card branch. Read at creation from
-  `git branch --show-current` in the canonical checkout; on resume inside `<user>/<slug>`, the
-  prefix before `/`. No Odoo note, no config key, no identity lookup.
-- Card branch `<user>/<slug>`, worktree `<repo>-<user>-<slug>`, merge target `<user>` — the prefix
-  is the target, re-derivable from the name on any machine, in any later chat. Creation branches
+  `git branch --show-current` in the canonical checkout; on resume inside `feat/<user>/<slug>`, the
+  segment between the two slashes. No Odoo note, no config key, no identity lookup.
+- Card branch `feat/<user>/<slug>`, worktree `<repo>-<user>-<slug>`, merge target `<user>` — the middle
+  segment is the target, re-derivable from the name on any machine, in any later chat. Creation branches
   from canonical's committed HEAD; uncommitted changes stay in canonical, never carried into the
-  worktree. `<default>` receives a promotion only from you, outside the skills; `campaign` parks
-  for it (the campaign skill owns that flow).
+  worktree. Integrate and promote with fast-forward or merge commit, never a multi-commit squash —
+  `git cherry` cannot see a combined patch as merged. `<default>` receives a promotion only from
+  you, outside the skills; `campaign` parks
+  for it (§Campaign owns that flow).
 
 ## Assignees
 
@@ -342,4 +348,8 @@ classification per step — never silently defaults to a `<code>` line.
 | `tag_ids` | plan at creation: `card_tag` + `card_tag_extra` + `agent`; `next:you` in the write that changes the next open step |
 
 Never print a bare id — the uid on the identity line and a `uid <n>` in an assignee report are the
-only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`.
+only exceptions: `p4 "<step>"`, `#14842 "<name>"`, `covers p4 "<step>"`. Every human-facing card
+reference — chat, reports, Telegram separators and buttons — is `#<id> "<name>"`; holding only
+the id (a callback, a queue line) makes loading the name a precondition of mentioning the card.
+Tight spots (buttons) paraphrase the name to ≤6 words, like a step short name. Machine surfaces
+are exempt and stay id-only: the journal, verdict queues, `callback_data`.
