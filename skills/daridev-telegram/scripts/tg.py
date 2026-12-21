@@ -295,13 +295,13 @@ def cmd_topic_create(args):
 
 def maybe_separator(token, chat, thread, entry, card_id, card_name, enabled):
     if not (enabled and thread and card_id):
-        return False
+        return None
     if not card_name:
         sys.exit(f"tg: --thread with --card #{card_id} needs --card-name (never a bare id)")
     payload = {"chat_id": chat, "text": separator_line(entry, card_id, card_name),
                "message_thread_id": thread}
-    api(token, "sendMessage", payload)
-    return True
+    res = api(token, "sendMessage", payload)
+    return (res.get("result") or {}).get("message_id")
 
 
 def cmd_send_text(args):
@@ -337,31 +337,44 @@ def cmd_send_text(args):
 
 
 def send_singles(token, chat, thread, photos, captions, first_caption, step_headers):
-    """A1+ format: one sendPhoto per capture, step header when the caption's pN changes."""
+    """A1+ format: one sendPhoto per capture, step header when the caption's pN changes.
+
+    On any failure mid-package, everything sent so far is deleted (rollback) so a
+    retry never duplicates separators/headers/photos in the topic.
+    """
     ids = []
     last_step = None
-    for i, path in enumerate(photos):
-        caption = ""
-        if captions and i < len(captions):
-            caption = captions[i][:1024]
-        elif i == 0 and first_caption:
-            caption = first_caption[:1024]
-        m = re.match(r"^(p\d+)\b", caption)
-        step = m.group(1) if m else None
-        if step and step != last_step:
-            title = step_headers.get(step, step)
-            payload = {"chat_id": chat, "text": f"━━ {step} {title} ━━".replace("  ", " ")}
+    try:
+        for i, path in enumerate(photos):
+            caption = ""
+            if captions and i < len(captions):
+                caption = captions[i][:1024]
+            elif i == 0 and first_caption:
+                caption = first_caption[:1024]
+            m = re.match(r"^(p\d+)\b", caption)
+            step = m.group(1) if m else None
+            if step and step != last_step:
+                title = step_headers.get(step, step)
+                payload = {"chat_id": chat, "text": f"━━ {step} {title} ━━".replace("  ", " ")}
+                if thread:
+                    payload["message_thread_id"] = thread
+                res = api(token, "sendMessage", payload)
+                ids.append((res.get("result") or {}).get("message_id"))
+                last_step = step
+            payload = {"chat_id": chat}
             if thread:
                 payload["message_thread_id"] = thread
-            api(token, "sendMessage", payload)
-            last_step = step
-        payload = {"chat_id": chat}
-        if thread:
-            payload["message_thread_id"] = thread
-        if caption:
-            payload["caption"] = caption
-        res = api(token, "sendPhoto", payload, files=[("photo", path)])
-        ids.append((res.get("result") or {}).get("message_id"))
+            if caption:
+                payload["caption"] = caption
+            res = api(token, "sendPhoto", payload, files=[("photo", path)])
+            ids.append((res.get("result") or {}).get("message_id"))
+    except Exception:
+        for mid in [i for i in ids if i]:
+            try:
+                api(token, "deleteMessage", {"chat_id": chat, "message_id": mid})
+            except Exception:
+                pass
+        raise
     return [i for i in ids if i]
 
 
@@ -376,8 +389,16 @@ def cmd_send_package(args):
         for spec in args.step_header or []:
             k, _, v = spec.partition("|")
             step_headers[k.strip()] = v.strip()
-        ids = send_singles(token, chat, thread, args.photo,
-                            args.photo_caption, args.caption, step_headers)
+        try:
+            ids = send_singles(token, chat, thread, args.photo,
+                                args.photo_caption, args.caption, step_headers)
+        except Exception:
+            if separated:
+                try:
+                    api(token, "deleteMessage", {"chat_id": chat, "message_id": separated})
+                except Exception:
+                    pass
+            raise
         follow_text = args.text or "¿Autorizo esta tarjeta?"
         if args.odoo_base and "Odoo:" not in follow_text:
             base = args.odoo_base.rstrip("/")
