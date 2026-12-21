@@ -25,6 +25,7 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import uuid
 
@@ -124,8 +125,19 @@ def api(token, method, payload=None, files=None, timeout=30):
         data = json.dumps(payload or {}).encode()
         req = urllib.request.Request(url, data=data, headers={
             "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as exc:
+        if exc.code != 429:
+            raise
+        try:
+            retry_after = int(json.load(exc).get("parameters", {}).get("retry_after", 5))
+        except Exception:
+            retry_after = 5
+        time.sleep(min(max(retry_after, 1), 30))
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.load(resp)
 
 
 ICON_EMOJI = {7322096: "🟦", 16766590: "🟨", 13338331: "🟪",
