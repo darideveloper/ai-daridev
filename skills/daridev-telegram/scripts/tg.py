@@ -324,12 +324,73 @@ def cmd_send_text(args):
     print(json.dumps({"ok": res.get("ok"), "message_id": mid}))
 
 
+def send_singles(token, chat, thread, photos, captions, first_caption, step_headers):
+    """A1+ format: one sendPhoto per capture, step header when the caption's pN changes."""
+    ids = []
+    last_step = None
+    for i, path in enumerate(photos):
+        caption = ""
+        if captions and i < len(captions):
+            caption = captions[i][:1024]
+        elif i == 0 and first_caption:
+            caption = first_caption[:1024]
+        m = re.match(r"^(p\d+)\b", caption)
+        step = m.group(1) if m else None
+        if step and step != last_step:
+            title = step_headers.get(step, step)
+            payload = {"chat_id": chat, "text": f"━━ {step} {title} ━━".replace("  ", " ")}
+            if thread:
+                payload["message_thread_id"] = thread
+            api(token, "sendMessage", payload)
+            last_step = step
+        payload = {"chat_id": chat}
+        if thread:
+            payload["message_thread_id"] = thread
+        if caption:
+            payload["caption"] = caption
+        res = api(token, "sendPhoto", payload, files=[("photo", path)])
+        ids.append((res.get("result") or {}).get("message_id"))
+    return [i for i in ids if i]
+
+
 def cmd_send_package(args):
     env = load_env()
     token = need_token(env)
     chat, thread, entry = resolve_target(env, args.chat, args.thread)
     separated = maybe_separator(token, chat, thread, entry, args.card, args.card_name,
                                   not args.no_separator)
+    if args.singles:
+        step_headers = {}
+        for spec in args.step_header or []:
+            k, _, v = spec.partition("|")
+            step_headers[k.strip()] = v.strip()
+        ids = send_singles(token, chat, thread, args.photo,
+                            args.photo_caption, args.caption, step_headers)
+        follow_text = args.text or "¿Autorizo esta tarjeta?"
+        if args.odoo_base and "Odoo:" not in follow_text:
+            base = args.odoo_base.rstrip("/")
+            follow_text += f"\nOdoo: {base}/web#id={args.card}&model=project.task&view_type=form"
+        follow = {"chat_id": chat, "text": follow_text}
+        if thread:
+            follow["message_thread_id"] = thread
+        if ids:
+            follow["reply_to_message_id"] = ids[-1]
+        if args.reply_keyboard:
+            emoji = ICON_EMOJI.get((entry or {}).get("icon_color"), "🟦") if entry else "🟦"
+            cards = [(emoji, args.card, args.card_name or "")]
+            for spec in args.also_card or []:
+                cid, cemoji, cname = spec.split("|", 2)
+                cards.append((cemoji, cid, cname))
+            follow["reply_markup"] = reply_keyboard(cards)
+        else:
+            follow["reply_markup"] = buttons(
+                args.card, args.card_name if separated or args.card_name else None)
+        sent = api(token, "sendMessage", follow)
+        if not args.reply_keyboard:
+            register_message((sent.get("result") or {}).get("message_id"),
+                             args.card, args.card_name or "", args.thread or "")
+        print(json.dumps({"ok": True, "message_ids": ids, "singles": True}))
+        return
     media = []
     for i, photo in enumerate(args.photo):
         item = {"type": "photo", "media": f"attach://photo{i}"}
@@ -655,6 +716,10 @@ def main():
     s.add_argument("--no-separator", action="store_true")
     s.add_argument("--reply-keyboard", action="store_true",
                    help="follow-up carries a reply keyboard (tap = user's own message)")
+    s.add_argument("--singles", action="store_true",
+                   help="one sendPhoto per capture with per-step headers (A1+ format)")
+    s.add_argument("--step-header", action="append",
+                   help='step header title "p1|Title" (repeatable)')
     s.add_argument("--odoo-base", help="instance base URL; appends the canonical card link")
     s.add_argument("--also-card", action="append",
                    help='extra keyboard card "id|emoji|name" (repeatable)')

@@ -206,7 +206,8 @@ approve → 5, fix → 1 with its yellows (§4a), pause → stays parked, remind
    plain-words summary (Problem + Done when, no field names), the card link via `--odoo-base`
    (canonical record URL, `../daridev-telegram/SKILL.md` §Send), and the branch link,
    with `--card-name` from the loaded card (never a bare id, `../daridev-odoo/SKILL.md`), inline
-   buttons whose tap disables the chosen one in place (`../daridev-telegram/SKILL.md` §Send)
+   buttons whose tap disables the chosen one in place (`../daridev-telegram/SKILL.md` §Send),
+   captures as numbered singles under per-step headers (`--singles`)
    — then park `awaiting-you` with `sentAt` in §3. Verdicts land only at safe boundaries (§6):
    - **approve** (button, or a session message naming the card and the yes) → step 5.
    - **fix + text** (the dispatcher prompts for the text quoting the package,

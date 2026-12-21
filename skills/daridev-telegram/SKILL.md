@@ -57,6 +57,12 @@ the caller (campaign `--human`) owns what a verdict does to a card.
   (`via: force_reply`, routed by the prompt registry); `send-text --force-reply --card` from
   the scheduler registers the same way. Close
   the batch with `tg.py keyboard-remove --thread SLUG`.
+- **Singles (A1+, default for `--human` multi-capture packages):** `send-package --singles`
+  sends one `sendPhoto` per capture instead of an album — full width, own caption
+  (`pN [i/n] <phase> — <what to check>`). A step header (`━━ pN <title> ━━`, from
+  `--step-header "pN|Title"`) precedes each step's first capture; the follow-up text+buttons
+  replies to the last photo. Relation foto↔subtarea is caption prefix + step header, never
+  position alone.
 - `tg.py send-package --card ID --photo P [--thread SLUG]` — the evidence package:
   `sendMediaGroup` carries every visual step's capture (caption ≤1024 chars on the first photo;
   `--photo-caption` repeated gives one caption per photo — the multi-capture album shape), then
